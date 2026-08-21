@@ -1,6 +1,7 @@
 import { Link } from "@tanstack/react-router";
 import {
   ArrowUpRight,
+  Component,
   DoorOpen,
   Route as RouteIcon,
   Waves,
@@ -55,6 +56,7 @@ const accentStyles = {
 const graphicIcons = {
   depths: DoorOpen,
   endurance: RouteIcon,
+  storybook: Component,
   wallpaper: Waves,
 } satisfies Record<PlaygroundGraphic, LucideIcon>;
 
@@ -241,6 +243,30 @@ const DepthsVisual = () => (
   </div>
 );
 
+const StorybookVisual = () => (
+  <div
+    aria-hidden="true"
+    className="relative my-7 h-32 overflow-hidden rounded-xl border bg-surface-sunken"
+  >
+    <div className="absolute inset-y-2 left-2 w-10 rounded-md border bg-card p-1.5">
+      <span className="block h-1 w-5 rounded-full bg-primary/60" />
+      <span className="mt-1.5 block h-1 w-6 rounded-full bg-muted-foreground/25" />
+      <span className="mt-1.5 block h-1 w-4 rounded-full bg-muted-foreground/20" />
+      <span className="mt-1.5 block h-1 w-6 rounded-full bg-muted-foreground/20" />
+      <span className="mt-1.5 block h-1 w-5 rounded-full bg-muted-foreground/20" />
+    </div>
+    <div className="absolute inset-y-2 left-15 right-2 rounded-md border bg-card p-2 [background-image:radial-gradient(color-mix(in_oklch,var(--border)_80%,transparent)_1px,transparent_1px)] [background-size:8px_8px]">
+      <span className="block h-6 w-16 rounded-md bg-primary shadow-elevation-1 transition-transform duration-300 ease-out group-hover/card:-translate-y-0.5" />
+      <span className="mt-1.5 flex gap-1.5">
+        <span className="h-4 w-9 rounded-full bg-info/25 ring-1 ring-info/30" />
+        <span className="h-4 w-12 rounded-full bg-success/20 ring-1 ring-success/25" />
+        <span className="h-4 w-7 rounded-full bg-destructive/15 ring-1 ring-destructive/25" />
+      </span>
+      <span className="mt-2 block h-8 rounded-md border bg-surface-sunken/60" />
+    </div>
+  </div>
+);
+
 const PlaygroundVisual = ({ graphic }: { graphic: PlaygroundGraphic }) => {
   switch (graphic) {
     case "wallpaper": {
@@ -251,6 +277,9 @@ const PlaygroundVisual = ({ graphic }: { graphic: PlaygroundGraphic }) => {
     }
     case "depths": {
       return <DepthsVisual />;
+    }
+    case "storybook": {
+      return <StorybookVisual />;
     }
     default: {
       const exhaustiveGraphic: never = graphic;

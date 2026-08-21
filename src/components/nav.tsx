@@ -58,7 +58,7 @@ type NavSubitem =
   | {
       description: string;
       title: string;
-      to: "/75-hard" | "/depths" | "/wallpaper-lab";
+      to: "/75-hard" | "/depths" | "/storybook" | "/wallpaper-lab";
     }
   | {
       description: string;

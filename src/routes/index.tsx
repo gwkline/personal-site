@@ -4,6 +4,7 @@ import { ArrowRight } from "lucide-react";
 import { Comments } from "@/components/comments";
 import { ProjectCard } from "@/components/content-preview";
 import { DitheredLandscape } from "@/components/home/dithered-landscape";
+import { GitHubActivity } from "@/components/home/github-activity";
 import { Eyebrow } from "@/components/page-header";
 import { PlaygroundCard } from "@/components/playground-card";
 import { Badge } from "@/components/ui/badge";
@@ -182,6 +183,7 @@ const HomePage = () => {
     <div className="space-y-24 pb-8 sm:space-y-28">
       <Hero />
       <FeaturedWork projects={featuredProjects} />
+      <GitHubActivity />
       <LabPreview />
       <Guestbook />
     </div>
