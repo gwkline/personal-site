@@ -404,7 +404,7 @@ export const MarathonCourseGraphic = ({
           transform={`translate(${tooltip.x} ${tooltip.y})`}
         >
           <rect className="fill-foreground" height="27" rx="7" width="112" />
-          <text className="fill-background font-mono text-[8px]" x="8" y="17">
+          <text className="fill-background font-mono text-femto" x="8" y="17">
             Day {hoveredDay.dayIndex} · {getMarkerLabel(hoveredDay)}
           </text>
         </g>

@@ -67,8 +67,12 @@ for (const sitePage of SITE_PAGES) {
       scrollHeight: el.scrollHeight,
     }));
     if (scrollHeight > clientHeight + 200) {
-      await scroll.evaluate((el) =>
-        el.scrollTo({ behavior: "instant", top: el.scrollHeight })
+      // Anchor to the footer so data-driven height changes above cannot
+      // reframe the shot.
+      await page.evaluate(() =>
+        document
+          .querySelector("footer")
+          ?.scrollIntoView({ behavior: "instant", block: "end" })
       );
       await page.waitForTimeout(500);
       await shot("bottom");
