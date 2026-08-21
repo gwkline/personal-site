@@ -453,7 +453,10 @@ export const Comments = ({
     ));
   };
   return (
-    <section className={cn("space-y-6", compact && "space-y-4")}>
+    <section
+      className={cn("space-y-6", compact && "space-y-4")}
+      data-testid="comments-thread"
+    >
       {!compact && (
         <SectionHeader
           action={

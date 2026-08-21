@@ -10,6 +10,7 @@ import { PlaygroundCard } from "@/components/playground-card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
+import { Grid } from "@/components/ui/grid";
 import { SectionHeader } from "@/components/ui/section-header";
 import { playgroundItems } from "@/lib/playground";
 import { getProjects } from "@/lib/projects";
@@ -99,7 +100,7 @@ const FeaturedWork = ({ projects }: { projects: Project[] }) => {
         title="Current work and momentum"
       />
 
-      <div className="grid gap-4 lg:grid-cols-2">
+      <Grid cols="2" from="lg">
         {primaryProjects.map((project) => (
           <ProjectCard
             className="min-h-72"
@@ -108,10 +109,10 @@ const FeaturedWork = ({ projects }: { projects: Project[] }) => {
             showGraphic
           />
         ))}
-      </div>
+      </Grid>
 
       {supportProjects.length > 0 ? (
-        <div className="grid gap-4 md:grid-cols-2">
+        <Grid cols="2" from="md">
           {supportProjects.map((project) => (
             <ProjectCard
               compact
@@ -120,7 +121,7 @@ const FeaturedWork = ({ projects }: { projects: Project[] }) => {
               showGraphic
             />
           ))}
-        </div>
+        </Grid>
       ) : null}
     </section>
   );
@@ -145,11 +146,11 @@ const LabPreview = () => (
       title="Experiments and other live wires"
     />
 
-    <div className="grid gap-4 lg:grid-cols-3">
+    <Grid cols="3" from="lg">
       {playgroundItems.map((item) => (
         <PlaygroundCard compact item={item} key={item.to} />
       ))}
-    </div>
+    </Grid>
   </section>
 );
 

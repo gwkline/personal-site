@@ -1,6 +1,6 @@
 import { clsx } from "clsx";
-import { extendTailwindMerge } from "tailwind-merge";
 import type { ClassValue } from "clsx";
+import { extendTailwindMerge } from "tailwind-merge";
 
 /**
  * Custom theme scales from styles.css must join their conflict groups or
@@ -10,8 +10,8 @@ const twMerge = extendTailwindMerge({
   extend: {
     classGroups: {
       "font-size": [{ text: ["micro", "nano", "pico", "femto"] }],
-      tracking: [{ tracking: ["label", "tag", "eyebrow"] }],
       "max-w": [{ "max-w": ["page", "article"] }],
+      tracking: [{ tracking: ["label", "tag", "eyebrow"] }],
     },
   },
 });

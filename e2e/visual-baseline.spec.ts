@@ -21,6 +21,7 @@ const ALWAYS_HIDDEN = [
   '[data-testid="dithered-landscape"]',
   '[data-testid="github-activity"]',
   '[data-testid="live-stats-nav"]',
+  '[data-testid="comments-thread"]',
   "aside",
 ];
 
@@ -38,7 +39,7 @@ for (const sitePage of SITE_PAGES) {
       .catch(() => {});
 
     await page.addStyleTag({
-      content: `${ALWAYS_HIDDEN.join(", ")} { visibility: hidden !important; }`,
+      content: `${ALWAYS_HIDDEN.join(", ")} { visibility: hidden !important; }\nhtml { scroll-behavior: auto !important; }`,
     });
 
     await page.evaluate(() =>
@@ -66,7 +67,9 @@ for (const sitePage of SITE_PAGES) {
       scrollHeight: el.scrollHeight,
     }));
     if (scrollHeight > clientHeight + 200) {
-      await scroll.evaluate((el) => el.scrollTo(0, el.scrollHeight));
+      await scroll.evaluate((el) =>
+        el.scrollTo({ top: el.scrollHeight, behavior: "instant" })
+      );
       await page.waitForTimeout(500);
       await shot("bottom");
     }
