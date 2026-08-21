@@ -68,7 +68,7 @@ for (const sitePage of SITE_PAGES) {
     }));
     if (scrollHeight > clientHeight + 200) {
       await scroll.evaluate((el) =>
-        el.scrollTo({ top: el.scrollHeight, behavior: "instant" })
+        el.scrollTo({ behavior: "instant", top: el.scrollHeight })
       );
       await page.waitForTimeout(500);
       await shot("bottom");
