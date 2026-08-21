@@ -34,7 +34,7 @@ for (const sitePage of SITE_PAGES) {
     await gotoReady(page, sitePage);
     await page.waitForLoadState("load").catch(() => {});
     await page
-      .waitForLoadState("networkidle", { timeout: 2_500 })
+      .waitForLoadState("networkidle", { timeout: 2500 })
       .catch(() => {});
 
     await page.addStyleTag({
@@ -44,38 +44,31 @@ for (const sitePage of SITE_PAGES) {
     await page.evaluate(() =>
       Promise.all([
         document.fonts.ready,
-        Promise.all(
-          Array.from(document.images)
-            .filter((img) => !img.complete)
-            .map(
-              (img) =>
-                new Promise((resolve) => {
-                  img.onload = img.onerror = resolve;
-                })
-            )
-        ),
+        ...[...document.images]
+          .filter((img) => !img.complete)
+          .map((img) => img.decode().catch(() => {})),
       ])
     );
     // Let hydration and the injected style settle before measuring.
-    await page.waitForTimeout(1_000);
+    await page.waitForTimeout(1000);
 
     const scroll = page.locator("#app-scroll-container");
-    const { scrollHeight, clientHeight } = await scroll.evaluate((el) => ({
-      scrollHeight: el.scrollHeight,
-      clientHeight: el.clientHeight,
-    }));
-
-    const offsets = [0];
-    if (scrollHeight > clientHeight + 200) offsets.push(scrollHeight - clientHeight);
-    const names = ["top", "bottom"];
-
-    for (const [i, offset] of offsets.entries()) {
-      await scroll.evaluate((el, y) => el.scrollTo(0, y), offset);
-      await page.waitForTimeout(500);
-      await expect(page).toHaveScreenshot(`${sitePage.id}-${names[i]}.png`, {
+    const shot = (name: string) =>
+      expect(page).toHaveScreenshot(`${sitePage.id}-${name}.png`, {
         animations: "disabled",
         fullPage: false,
       });
+
+    await shot("top");
+
+    const { scrollHeight, clientHeight } = await scroll.evaluate((el) => ({
+      clientHeight: el.clientHeight,
+      scrollHeight: el.scrollHeight,
+    }));
+    if (scrollHeight > clientHeight + 200) {
+      await scroll.evaluate((el) => el.scrollTo(0, el.scrollHeight));
+      await page.waitForTimeout(500);
+      await shot("bottom");
     }
   });
 }
