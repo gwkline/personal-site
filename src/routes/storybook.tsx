@@ -39,9 +39,12 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
+import { Container } from "@/components/ui/container";
+import { Grid } from "@/components/ui/grid";
 import { Input } from "@/components/ui/input";
 import { Kbd, KbdGroup } from "@/components/ui/kbd";
 import { Label } from "@/components/ui/label";
+import { MonoLabel } from "@/components/ui/mono-label";
 import {
   Progress,
   ProgressLabel,
@@ -72,6 +75,8 @@ const sections = [
   { id: "tabs", label: "Tabs" },
   { id: "feedback", label: "Feedback" },
   { id: "identity", label: "Identity" },
+  { id: "layout", label: "Layout" },
+  { id: "micro-type", label: "Micro-type" },
   { id: "tokens", label: "Tokens" },
 ];
 
@@ -131,6 +136,12 @@ const EyebrowShowcase = () => (
     </span>
     <span className="font-mono text-sm">Mono body 0123456789</span>
     <span className="text-sm">Sans body — the quick brown fox.</span>
+  </div>
+);
+
+const Box = ({ children }: { children: React.ReactNode }) => (
+  <div className="flex min-h-14 items-center justify-center rounded-lg border bg-surface-sunken/60 p-3 text-muted-foreground text-xs">
+    {children}
   </div>
 );
 
@@ -599,6 +610,107 @@ const StorybookPage = () => {
               </TooltipTrigger>
               <TooltipContent>Tooltips float above</TooltipContent>
             </Tooltip>
+          </Variant>
+        </VariantGrid>
+      </StorySection>
+
+      <StorySection
+        description="Page width and column primitives. Every layout on the site composes from these."
+        id="layout"
+        name="Layout"
+      >
+        <div className="space-y-8">
+          <VariantGrid>
+            <Variant label="Container · shell / narrow">
+              <div className="w-full space-y-2">
+                <Container
+                  className="rounded-lg border bg-surface-sunken/60 p-2"
+                  padding="none"
+                >
+                  <Box>shell (max-w-page)</Box>
+                </Container>
+                <Container
+                  className="rounded-lg border bg-surface-sunken/60 p-2"
+                  padding="none"
+                  width="narrow"
+                >
+                  <Box>narrow (max-w-article)</Box>
+                </Container>
+              </div>
+            </Variant>
+            <Variant label='Grid · cols={2} / cols={3} from="md"'>
+              <Grid className="w-full" cols="2">
+                <Box>1</Box>
+                <Box>2</Box>
+              </Grid>
+              <Grid className="w-full" cols="3" from="md">
+                <Box>1</Box>
+                <Box>2</Box>
+                <Box>3</Box>
+              </Grid>
+            </Variant>
+            <Variant label="Grid gap · tight / default / loose / section">
+              <Grid className="w-full" cols="3" gap="tight">
+                <Box>t</Box>
+                <Box>t</Box>
+                <Box>t</Box>
+              </Grid>
+              <Grid className="w-full" cols="3" gap="section">
+                <Box>s</Box>
+                <Box>s</Box>
+                <Box>s</Box>
+              </Grid>
+            </Variant>
+          </VariantGrid>
+          <VariantGrid>
+            <Variant label='Grid split="sidebar-left"'>
+              <Grid className="w-full" split="sidebar-left">
+                <Box>0.7fr</Box>
+                <Box>1.3fr</Box>
+              </Grid>
+            </Variant>
+            <Variant label='Grid split="sidebar-right"'>
+              <Grid className="w-full" split="sidebar-right">
+                <Box>1.3fr</Box>
+                <Box>0.7fr</Box>
+              </Grid>
+            </Variant>
+            <Variant label='Grid split="hero"'>
+              <Grid className="w-full" split="hero">
+                <Box>0.9fr</Box>
+                <Box>min 22rem · 0.78fr</Box>
+              </Grid>
+            </Variant>
+            <Variant label='Grid split="rail"'>
+              <Grid className="w-full" split="rail">
+                <Box>0.26fr</Box>
+                <Box>1fr</Box>
+              </Grid>
+            </Variant>
+          </VariantGrid>
+        </div>
+      </StorySection>
+
+      <StorySection
+        description="Mono uppercase labels. Sizes and tracking come from theme tokens; Eyebrow is a MonoLabel."
+        id="micro-type"
+        name="Micro-type"
+      >
+        <VariantGrid>
+          <Variant label="size · default / xs / 2xs">
+            <MonoLabel>micro 0.6875rem</MonoLabel>
+            <MonoLabel size="xs">nano 0.625rem</MonoLabel>
+            <MonoLabel size="2xs">pico 0.5625rem</MonoLabel>
+          </Variant>
+          <Variant label="tracking · tag / label / eyebrow">
+            <MonoLabel tracking="tag">tag 0.12em</MonoLabel>
+            <MonoLabel tracking="label">label 0.08em</MonoLabel>
+            <MonoLabel tracking="eyebrow">eyebrow 0.16em</MonoLabel>
+          </Variant>
+          <Variant label="tone · muted / primary / inherit">
+            <MonoLabel>muted label</MonoLabel>
+            <MonoLabel tone="primary">primary label</MonoLabel>
+            <MonoLabel tone="inherit">inherit label</MonoLabel>
           </Variant>
         </VariantGrid>
       </StorySection>
