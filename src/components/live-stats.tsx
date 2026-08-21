@@ -119,7 +119,7 @@ export const LiveStatsNav = () => {
   const { toggle, isOpen } = useCommentSidebar();
   usePresence();
   return (
-    <div className="flex items-center gap-1">
+    <div className="flex items-center gap-1" data-testid="live-stats-nav">
       <Tooltip>
         <TooltipTrigger
           render={

@@ -99,7 +99,7 @@ const GitHubActivity = () => {
   }
 
   return (
-    <section className="space-y-7" id="github">
+    <section className="space-y-7" id="github" data-testid="github-activity">
       <SectionHeader
         action={
           <Button
