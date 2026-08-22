@@ -125,7 +125,7 @@ const PlantryGraphic = () => (
 const PersonalSiteGraphic = () => (
   <div
     aria-hidden="true"
-    className="h-24 overflow-hidden rounded-xl border bg-[#07080c]"
+    className="h-24 overflow-hidden rounded-xl border bg-art-panel"
   >
     <svg className="size-full" viewBox="0 0 320 96">
       <rect fill="#07080c" height="96" width="320" />

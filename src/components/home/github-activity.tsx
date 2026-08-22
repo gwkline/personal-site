@@ -147,7 +147,7 @@ const GitHubActivity = () => {
                         {event.repo}
                       </a>
                     </p>
-                    <p className="mt-0.5 font-mono text-[0.6875rem] text-muted-foreground uppercase tracking-[0.08em]">
+                    <p className="mt-0.5 font-mono text-micro text-muted-foreground uppercase tracking-[0.08em]">
                       {formatDistanceToNow(new Date(event.createdAt), {
                         addSuffix: true,
                       })}

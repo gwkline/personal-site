@@ -80,7 +80,7 @@ export const Variant = ({
     className={cn("flex min-w-0 flex-col gap-2.5", className)}
     data-slot="variant"
   >
-    <span className="font-mono text-[0.625rem] text-muted-foreground uppercase tracking-[0.12em]">
+    <span className="font-mono text-nano text-muted-foreground uppercase tracking-[0.12em]">
       {label}
     </span>
     <div className="flex flex-wrap items-center gap-2">{children}</div>

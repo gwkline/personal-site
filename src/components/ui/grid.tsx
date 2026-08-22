@@ -41,7 +41,6 @@ const gridVariants = cva("grid", {
       none: "",
       rail: "lg:grid-cols-[0.26fr_1fr] lg:gap-12",
       "sidebar-left": "lg:grid-cols-[0.7fr_1.3fr] lg:items-start",
-      "sidebar-right": "lg:grid-cols-[1.3fr_0.7fr] lg:items-start",
     },
   },
 });

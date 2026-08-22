@@ -262,7 +262,7 @@ export const MarathonCourseGraphic = ({
         strokeWidth="1"
       />
 
-      <g className="fill-muted-foreground font-mono text-[7px] uppercase tracking-[0.16em]">
+      <g className="fill-muted-foreground font-mono text-femto uppercase tracking-[0.16em]">
         <text x="18" y="315">
           Staten Island
         </text>
@@ -387,7 +387,7 @@ export const MarathonCourseGraphic = ({
         <circle className="fill-current" r="3" />
       </g>
 
-      <g className="fill-muted-foreground font-mono text-[7px] uppercase tracking-wider">
+      <g className="fill-muted-foreground font-mono text-femto uppercase tracking-wider">
         <circle className="fill-primary" cx="48" cy="296" r="3" />
         <text x="16" y="285">
           Start

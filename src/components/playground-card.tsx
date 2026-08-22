@@ -63,11 +63,11 @@ const graphicIcons = {
 const WallpaperVisual = () => (
   <div
     aria-hidden="true"
-    className="relative my-7 h-32 overflow-hidden rounded-xl border bg-[#070914]"
+    className="relative my-7 h-32 overflow-hidden rounded-xl border bg-lab-night"
   >
     <div className="absolute inset-0 bg-[radial-gradient(circle_at_18%_20%,rgba(247,241,227,0.1),transparent_30%),radial-gradient(circle_at_82%_74%,rgba(255,92,53,0.12),transparent_36%),linear-gradient(135deg,#070914_0%,#0d0c14_46%,#16100f_100%)]" />
-    <div className="absolute -top-16 left-4 h-36 w-64 rotate-[-18deg] rounded-full bg-[#f7f1e3]/8 blur-2xl transition-transform duration-300 ease-out group-hover/card:translate-x-4" />
-    <div className="absolute right-0 -bottom-14 h-32 w-56 rotate-[16deg] rounded-full bg-[#ff5c35]/12 blur-2xl transition-transform duration-300 ease-out group-hover/card:-translate-x-3" />
+    <div className="absolute -top-16 left-4 h-36 w-64 rotate-[-18deg] rounded-full bg-lab-cream/8 blur-2xl transition-transform duration-300 ease-out group-hover/card:translate-x-4" />
+    <div className="absolute right-0 -bottom-14 h-32 w-56 rotate-[16deg] rounded-full bg-lab-flame/12 blur-2xl transition-transform duration-300 ease-out group-hover/card:-translate-x-3" />
     <svg
       className="absolute inset-0 size-full"
       preserveAspectRatio="none"
@@ -131,7 +131,7 @@ const WallpaperVisual = () => (
       </g>
     </svg>
     <div className="absolute inset-0 bg-[repeating-linear-gradient(0deg,transparent_0,transparent_2px,rgba(247,241,227,0.035)_3px)] opacity-70 mix-blend-screen" />
-    <span className="absolute top-3 left-3 font-mono text-[0.5625rem] text-[#ffc857] uppercase tracking-[0.14em]">
+    <span className="absolute top-3 left-3 font-mono text-pico text-lab-amber uppercase tracking-[0.14em]">
       Flow / granite field
     </span>
     <div className="absolute right-3 bottom-3 flex gap-1.5">
@@ -190,10 +190,10 @@ const EnduranceVisual = () => (
         strokeWidth="1.5"
       />
     </svg>
-    <span className="absolute top-3 left-3 font-mono text-[0.5625rem] text-primary uppercase tracking-[0.14em]">
+    <span className="absolute top-3 left-3 font-mono text-pico text-primary uppercase tracking-[0.14em]">
       NYC / 26.2 miles
     </span>
-    <span className="absolute right-3 bottom-3 rounded-md border bg-card/80 px-2 py-1 font-mono text-[0.5625rem] text-muted-foreground backdrop-blur">
+    <span className="absolute right-3 bottom-3 rounded-md border bg-card/80 px-2 py-1 font-mono text-pico text-muted-foreground backdrop-blur">
       DAY 01 → 75
     </span>
   </div>
@@ -237,7 +237,7 @@ const DepthsVisual = () => (
         strokeOpacity="0.28"
       />
     </svg>
-    <span className="absolute top-3 left-3 font-mono text-[0.5625rem] text-amber-700 uppercase tracking-[0.14em] dark:text-amber-200">
+    <span className="absolute top-3 left-3 font-mono text-pico text-amber-700 uppercase tracking-[0.14em] dark:text-amber-200">
       Choose a door
     </span>
   </div>
@@ -338,7 +338,7 @@ export const PlaygroundCard = ({
 
       <p
         className={cn(
-          "mb-2 font-mono text-[0.6875rem] font-medium uppercase tracking-[0.16em]",
+          "mb-2 font-mono text-micro font-medium uppercase tracking-[0.16em]",
           styles.eyebrow
         )}
       >

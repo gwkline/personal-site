@@ -128,6 +128,36 @@ const colorTokens = [
   "--surface-sunken",
 ] as const;
 
+const brandTokens = [
+  { name: "hero-night", note: "hero background" },
+  { name: "hero-deep", note: "hero overlay" },
+  { name: "hero-navy", note: "" },
+  { name: "hero-blue", note: "" },
+  { name: "hero-sand", note: "hero text" },
+  { name: "hero-mist", note: "" },
+  { name: "hero-haze", note: "" },
+  { name: "hero-glow", note: "brand orange" },
+  { name: "hero-ember", note: "" },
+  { name: "hero-light", note: "" },
+  { name: "depths-abyss", note: "HUD background" },
+  { name: "depths-cave", note: "" },
+  { name: "depths-panel", note: "" },
+  { name: "depths-stone", note: "" },
+  { name: "depths-shard", note: "" },
+  { name: "depths-glow", note: "" },
+  { name: "depths-parchment", note: "HUD text" },
+  { name: "depths-bone", note: "" },
+  { name: "depths-lilac", note: "HUD muted" },
+  { name: "depths-mauve", note: "" },
+  { name: "depths-slate", note: "" },
+  { name: "lab-night", note: "visual backdrop" },
+  { name: "lab-cream", note: "" },
+  { name: "lab-flame", note: "accent" },
+  { name: "lab-amber", note: "accent" },
+  { name: "lab-gold", note: "accent" },
+  { name: "art-panel", note: "graphic frame" },
+] as const;
+
 const EyebrowShowcase = () => (
   <div className="flex flex-wrap items-center gap-6">
     <Eyebrow>Eyebrow label</Eyebrow>
@@ -669,12 +699,6 @@ const StorybookPage = () => {
                 <Box>1.3fr</Box>
               </Grid>
             </Variant>
-            <Variant label='Grid split="sidebar-right"'>
-              <Grid className="w-full" split="sidebar-right">
-                <Box>1.3fr</Box>
-                <Box>0.7fr</Box>
-              </Grid>
-            </Variant>
             <Variant label='Grid split="hero"'>
               <Grid className="w-full" split="hero">
                 <Box>0.9fr</Box>
@@ -727,11 +751,27 @@ const StorybookPage = () => {
                 className="h-12 rounded-md border shadow-inner"
                 style={{ backgroundColor: `var(${token})` }}
               />
-              <p className="truncate font-mono text-[0.625rem] text-muted-foreground">
+              <p className="truncate font-mono text-nano text-muted-foreground">
                 {token.replace("--", "")}
               </p>
             </div>
           ))}
+        </div>
+        <div className="space-y-2">
+          <MonoLabel>Brand palettes</MonoLabel>
+          <div className="grid grid-cols-2 gap-3 sm:grid-cols-4 lg:grid-cols-8">
+            {brandTokens.map((token) => (
+              <div className="space-y-1.5" key={token.name}>
+                <div
+                  className="h-12 rounded-md border shadow-inner"
+                  style={{ backgroundColor: `var(--color-${token.name})` }}
+                />
+                <p className="truncate font-mono text-nano text-muted-foreground">
+                  {token.note || token.name}
+                </p>
+              </div>
+            ))}
+          </div>
         </div>
       </StorySection>
 
