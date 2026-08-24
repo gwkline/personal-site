@@ -110,12 +110,12 @@ const cardVariants = [
 ] as const;
 
 const cardIntents: Record<(typeof cardVariants)[number], string> = {
-  default: "Everyday surface. Elevation 1.",
-  feature: "Hero moments. Larger radius, primary ring, elevation 2.",
-  glass: "Over imagery. Translucent with backdrop blur.",
-  interactive: "Clickable. Hover lifts and rings primary.",
-  muted: "Quiet secondary content on a tinted surface.",
-  sunken: "Wells and insets. Pressed-in inner shadow.",
+  default: "Baseline surface. Elevation 1.",
+  feature: "default + larger radius, primary ring, elevation 2.",
+  glass: "Translucent (78%) with backdrop blur. For sitting on imagery.",
+  interactive: "default + hover lift and primary ring.",
+  muted: "45% muted tint. Quiet secondary content.",
+  sunken: "Pressed-in well. Opaque, darker, inner shadow.",
 };
 
 const colorTokens = [
@@ -342,27 +342,23 @@ const StorybookPage = () => {
       </StorySection>
 
       <StorySection
-        description="Surface treatments from flat to floating, shown over glows so translucency and tints read. Interactive lifts on hover."
+        description="Surface treatments over one vivid strip. Glass and muted are translucent; sunken is a pressed-in well; feature and interactive change elevation, radius and ring."
         id="cards"
         name="Card"
       >
-        <div className="relative overflow-hidden rounded-xl">
+        <div className="relative overflow-hidden rounded-xl border">
           <div
             aria-hidden
-            className="pointer-events-none absolute inset-0"
+            className="absolute inset-0"
             style={{
               backgroundImage:
-                "radial-gradient(circle at 12% 18%, color-mix(in oklch, var(--color-hero-glow) 24%, transparent), transparent 42%), radial-gradient(circle at 88% 82%, color-mix(in oklch, var(--color-depths-lilac) 22%, transparent), transparent 48%)",
+                "linear-gradient(115deg, var(--color-hero-glow), var(--color-hero-ember) 28%, var(--color-depths-lilac) 62%, var(--color-hero-blue))",
             }}
           />
-          <VariantGrid className="relative">
+          <div className="relative grid gap-4 p-4 sm:p-6 md:grid-cols-2 xl:grid-cols-3">
             {cardVariants.map((variant) => (
-              <Variant
-                className="w-full flex-col"
-                key={variant}
-                label={variant}
-              >
-                <Card className="w-full" variant={variant}>
+              <div className="flex flex-col gap-2" key={variant}>
+                <Card variant={variant}>
                   <CardHeader>
                     <CardTitle>{variant}</CardTitle>
                     <CardDescription>
@@ -379,12 +375,12 @@ const StorybookPage = () => {
                     </Button>
                   </CardFooter>
                 </Card>
-                <p className="text-muted-foreground text-xs">
+                <p className="w-fit rounded-md bg-background/85 px-2 py-1 text-xs text-muted-foreground backdrop-blur-sm">
                   {cardIntents[variant]}
                 </p>
-              </Variant>
+              </div>
             ))}
-          </VariantGrid>
+          </div>
         </div>
       </StorySection>
 
