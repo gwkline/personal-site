@@ -109,6 +109,15 @@ const cardVariants = [
   "sunken",
 ] as const;
 
+const cardIntents: Record<(typeof cardVariants)[number], string> = {
+  default: "Everyday surface. Elevation 1.",
+  feature: "Hero moments. Larger radius, primary ring, elevation 2.",
+  glass: "Over imagery. Translucent with backdrop blur.",
+  interactive: "Clickable. Hover lifts and rings primary.",
+  muted: "Quiet secondary content on a tinted surface.",
+  sunken: "Wells and insets. Pressed-in inner shadow.",
+};
+
 const colorTokens = [
   "--background",
   "--card",
@@ -178,34 +187,46 @@ const Box = ({ children }: { children: React.ReactNode }) => (
 const useActiveSection = (ids: readonly string[]) => {
   const [active, setActive] = useState(ids[0] ?? "");
   useEffect(() => {
-    const observer = new IntersectionObserver(
-      (entries) => {
-        const visible = entries
-          .filter((entry) => entry.isIntersecting)
-          .toSorted(
-            (a, b) => a.boundingClientRect.top - b.boundingClientRect.top
-          );
-        if (visible[0]) {
-          setActive(visible[0].target.id);
-        }
-      },
-      { rootMargin: "-20% 0px -70% 0px" }
-    );
-    for (const id of ids) {
-      const element = document.querySelector<HTMLElement>(`#${id}`);
-      if (element) {
-        observer.observe(element);
-      }
+    const container = document.querySelector("#app-scroll-container");
+    if (!container) {
+      return;
     }
+    // Sections rest at scroll-mt-32 (128px) when scrolled to; the reading
+    // line must sit below that or the active pill lags one section behind.
+    const line = 140;
+    let raf = 0;
+    const update = () => {
+      raf = 0;
+      let current = ids[0] ?? "";
+      for (const id of ids) {
+        const element = document.querySelector(`#${id}`);
+        if (element && element.getBoundingClientRect().top <= line) {
+          current = id;
+        }
+      }
+      setActive(current);
+    };
+    const onScroll = () => {
+      if (!raf) {
+        raf = requestAnimationFrame(update);
+      }
+    };
+    container.addEventListener("scroll", onScroll, { passive: true });
+    update();
     return () => {
-      observer.disconnect();
+      container.removeEventListener("scroll", onScroll);
+      if (raf) {
+        cancelAnimationFrame(raf);
+      }
     };
   }, [ids]);
   return active;
 };
 
+const sectionIds = sections.map((section) => section.id);
+
 const StorybookPage = () => {
-  const activeSection = useActiveSection(sections.map((section) => section.id));
+  const activeSection = useActiveSection(sectionIds);
   return (
     <div className="space-y-12 sm:space-y-16">
       <PageHeader
@@ -321,30 +342,49 @@ const StorybookPage = () => {
       </StorySection>
 
       <StorySection
-        description="Surface treatments from flat to floating. Interactive lifts on hover."
+        description="Surface treatments from flat to floating, shown over glows so translucency and tints read. Interactive lifts on hover."
         id="cards"
         name="Card"
       >
-        <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
-          {cardVariants.map((variant) => (
-            <Card key={variant} variant={variant}>
-              <CardHeader>
-                <CardTitle>{variant}</CardTitle>
-                <CardDescription>
-                  The quick brown fox jumps over the lazy dog.
-                </CardDescription>
-              </CardHeader>
-              <CardContent className="text-muted-foreground">
-                Body copy sits here so you can judge contrast against each
-                surface.
-              </CardContent>
-              <CardFooter>
-                <Button size="sm" variant="outline">
-                  Action
-                </Button>
-              </CardFooter>
-            </Card>
-          ))}
+        <div className="relative overflow-hidden rounded-xl">
+          <div
+            aria-hidden
+            className="pointer-events-none absolute inset-0"
+            style={{
+              backgroundImage:
+                "radial-gradient(circle at 12% 18%, color-mix(in oklch, var(--color-hero-glow) 24%, transparent), transparent 42%), radial-gradient(circle at 88% 82%, color-mix(in oklch, var(--color-depths-lilac) 22%, transparent), transparent 48%)",
+            }}
+          />
+          <VariantGrid className="relative">
+            {cardVariants.map((variant) => (
+              <Variant
+                className="w-full flex-col"
+                key={variant}
+                label={variant}
+              >
+                <Card className="w-full" variant={variant}>
+                  <CardHeader>
+                    <CardTitle>{variant}</CardTitle>
+                    <CardDescription>
+                      The quick brown fox jumps over the lazy dog.
+                    </CardDescription>
+                  </CardHeader>
+                  <CardContent className="text-muted-foreground">
+                    Body copy sits here so you can judge contrast against each
+                    surface.
+                  </CardContent>
+                  <CardFooter>
+                    <Button size="sm" variant="outline">
+                      Action
+                    </Button>
+                  </CardFooter>
+                </Card>
+                <p className="text-muted-foreground text-xs">
+                  {cardIntents[variant]}
+                </p>
+              </Variant>
+            ))}
+          </VariantGrid>
         </div>
       </StorySection>
 

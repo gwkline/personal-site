@@ -22,6 +22,8 @@ const ALWAYS_HIDDEN = [
   '[data-testid="github-activity"]',
   '[data-testid="live-stats-nav"]',
   '[data-testid="comments-thread"]',
+  '[data-testid="marathon-runner"]',
+  'button[class^="go"]',
   "aside",
 ];
 

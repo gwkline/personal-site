@@ -369,6 +369,7 @@ export const MarathonCourseGraphic = ({
 
       <g
         className="pointer-events-none text-primary transition-transform duration-700 ease-in-out will-change-transform motion-reduce:transition-none"
+        data-testid="marathon-runner"
         filter="url(#runner-shadow)"
         style={{ transform: `translate(${runner.x}px, ${runner.y}px)` }}
       >

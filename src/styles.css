@@ -262,6 +262,11 @@ kbd {
   --tracking-label: 0.08em;
   --tracking-tag: 0.12em;
   --tracking-eyebrow: 0.16em;
+}
+
+/* Static brand palettes. Non-inline so the --color-* vars are emitted to
+   :root and readable via var() as well as via generated utilities. */
+@theme {
   --color-hero-night: #061633;
   --color-hero-deep: #031024;
   --color-hero-navy: #0b3f98;
