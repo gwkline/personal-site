@@ -147,6 +147,12 @@ export const Route = createRootRouteWithContext<{
         href: "/manifest.json",
         rel: "manifest",
       },
+      {
+        href: "/rss.xml",
+        rel: "alternate",
+        title: "Gavin Kline — Writing",
+        type: "application/rss+xml",
+      },
     ],
     meta: [
       {

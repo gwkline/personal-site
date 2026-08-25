@@ -1,9 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import {
-  loadMarkdownEntries,
-  requireFrontmatterString,
-} from "./markdown";
+import { loadMarkdownEntries, requireFrontmatterString } from "./markdown";
 
 describe("loadMarkdownEntries", () => {
   it("extracts slug from the file path", () => {
@@ -36,7 +33,7 @@ describe("loadMarkdownEntries", () => {
   });
 
   it("keeps quoted numeric strings as strings", () => {
-    const source = ['---', 'period: "2023"', "---", ""].join("\n");
+    const source = ["---", 'period: "2023"', "---", ""].join("\n");
     const [entry] = loadMarkdownEntries({ "p/a.md": source });
     expect(entry.data.period).toBe("2023");
   });
@@ -73,9 +70,7 @@ describe("loadMarkdownEntries", () => {
   });
 
   it("splits body content from frontmatter", () => {
-    const source = ["---", "title: A", "---", "", "First line.", ""].join(
-      "\n"
-    );
+    const source = ["---", "title: A", "---", "", "First line.", ""].join("\n");
     const [entry] = loadMarkdownEntries({ "p/a.md": source });
     expect(entry.markdown).toBe("\nFirst line.\n");
   });
@@ -99,10 +94,8 @@ describe("requireFrontmatterString", () => {
   });
 
   it("throws a TypeError naming the missing field", () => {
-    expect(() => requireFrontmatterString({}, "title")).toThrow(
-      TypeError
-    );
-    expect(() => requireFrontmatterString({}, "title")).toThrow(/title/);
+    expect(() => requireFrontmatterString({}, "title")).toThrow(TypeError);
+    expect(() => requireFrontmatterString({}, "title")).toThrow(/title/u);
   });
 
   it("rejects non-string values", () => {
