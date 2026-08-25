@@ -135,12 +135,12 @@ export const LiveStatsNav = () => {
           <MonoLabel className="tabular-nums" render={<span />} tone="inherit">
             {stats?.activeUsers ?? 0}
           </MonoLabel>
-          <span className="hidden text-muted-foreground sm:inline">online</span>
+          <span className="hidden text-muted-foreground lg:inline">online</span>
         </TooltipTrigger>
         <TooltipContent>Users active in the last 30 seconds</TooltipContent>
       </Tooltip>
 
-      <div className="hidden sm:block">
+      <div className="hidden lg:block">
         <Tooltip>
           <TooltipTrigger
             render={
@@ -178,7 +178,7 @@ export const LiveStatsNav = () => {
         >
           {recentComments?.length ?? 0}
         </MonoLabel>
-        <span className="hidden sm:inline">
+        <span className="hidden lg:inline">
           {recentComments?.length === 1 ? "comment" : "comments"}
         </span>
       </Button>

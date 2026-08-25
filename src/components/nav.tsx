@@ -561,7 +561,13 @@ const MobileNav = ({ isActive }: { isActive: (path: string) => boolean }) => {
   return (
     <Sheet onOpenChange={setOpen} open={open}>
       <SheetTrigger
-        render={<Button className="md:hidden" size="icon-sm" variant="ghost" />}
+        render={
+          <Button
+            className="after:absolute after:-inset-2 after:content-[''] md:hidden"
+            size="icon-sm"
+            variant="ghost"
+          />
+        }
       >
         <Menu className="size-5" />
         <span className="sr-only">Open menu</span>
@@ -634,7 +640,10 @@ const ContactPopover = () => {
             <PopoverTrigger
               render={
                 <Button
-                  className={isOpen ? "bg-accent text-accent-foreground" : ""}
+                  className={cn(
+                    "after:absolute after:-inset-2 after:content-['']",
+                    isOpen && "bg-accent text-accent-foreground"
+                  )}
                   size="icon-sm"
                   variant="ghost"
                 />
@@ -755,6 +764,7 @@ export const Navbar = () => {
             <TooltipTrigger
               render={
                 <Button
+                  className="after:absolute after:-inset-2 after:content-['']"
                   onClick={() =>
                     setTheme(resolvedTheme === "light" ? "dark" : "light")
                   }
