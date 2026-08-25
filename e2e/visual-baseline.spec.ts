@@ -25,6 +25,8 @@ const ALWAYS_HIDDEN = [
   '[data-testid="live-stats-nav"]',
   '[data-testid="comments-thread"]',
   '[data-testid="marathon-runner"]',
+  '[data-testid="tracker-stats"]',
+  '[data-testid="post-comment-count"]',
   'button[class^="go"]',
   "aside",
 ];
@@ -62,6 +64,11 @@ for (const sitePage of SITE_PAGES) {
       expect(page).toHaveScreenshot(`${sitePage.id}-${name}.png`, {
         animations: "disabled",
         fullPage: false,
+        // Sub-pixel layout accumulation differs between dev-server sessions,
+        // shifting card-internal text rasterization by 1px (~7k pixels of
+        // edge noise on a 720p shot). The budget absorbs that class while
+        // still catching real layout and color regressions.
+        maxDiffPixels: 8000,
       });
 
     await shot("top");

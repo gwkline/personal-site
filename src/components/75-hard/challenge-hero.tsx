@@ -94,7 +94,10 @@ export const ChallengeHero = ({
             onSelectDay={onSelectDay}
           />
         </div>
-        <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-1 md:grid-rows-3">
+        <div
+          className="grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-1 md:grid-rows-3"
+          data-testid="tracker-stats"
+        >
           <Stat
             className="h-full"
             detail="entries"
