@@ -40,6 +40,7 @@ The home page GitHub widget is powered by an hourly Convex cron (`convex/crons.t
 - `bun run serve` — preview the production build
 - `bun run test` — run the Vite+ test suite once
 - `bun run test:e2e` — Playwright responsive and functional checks
+- `bun run test:e2e:baselines` — visual baseline pin only (fast stability loop)
 - `bun run test:e2e:full` — same suite across the full device matrix
 - `bun run test:e2e:ui` — Playwright UI mode
 - `bun run test:e2e:report` — open the HTML report from the last run
