@@ -64,11 +64,10 @@ for (const sitePage of SITE_PAGES) {
       expect(page).toHaveScreenshot(`${sitePage.id}-${name}.png`, {
         animations: "disabled",
         fullPage: false,
-        // Sub-pixel layout accumulation differs between dev-server sessions,
-        // shifting card-internal text rasterization by 1px (~7k pixels of
-        // edge noise on a 720p shot). The budget absorbs that class while
-        // still catching real layout and color regressions.
-        maxDiffPixels: 8000,
+        // Measured sub-pixel floor: the worst shot drifts ~900 pixels of
+        // text-edge noise between dev-server sessions. 1500 covers that
+        // with headroom while a real component-size regression still trips.
+        maxDiffPixels: 1500,
       });
 
     await shot("top");
