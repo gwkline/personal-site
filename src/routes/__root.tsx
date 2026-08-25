@@ -14,7 +14,7 @@ import {
   CommentSidebarProvider,
   CommentsSidebar,
   useCommentSidebar,
-} from "@/components/live-stats";
+} from "@/components/comments-sidebar";
 import { Navbar } from "@/components/nav";
 import { ThemeProvider } from "@/components/theme-provider";
 import { Container, containerVariants } from "@/components/ui/container";
