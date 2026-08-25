@@ -16,7 +16,9 @@ const PINNED_IDS = new Set([
   "75-hard",
 ]);
 
-/** Data-driven or animated regions hidden so baselines pin only stable layout. */
+/** Data-driven or animated regions hidden so baselines pin only stable layout.
+ * display:none, not visibility:hidden, so their height cannot shift the
+ * footer-anchored bottom shots when data arrives late. */
 const ALWAYS_HIDDEN = [
   '[data-testid="dithered-landscape"]',
   '[data-testid="github-activity"]',
@@ -41,7 +43,7 @@ for (const sitePage of SITE_PAGES) {
       .catch(() => {});
 
     await page.addStyleTag({
-      content: `${ALWAYS_HIDDEN.join(", ")} { visibility: hidden !important; }\nhtml { scroll-behavior: auto !important; }`,
+      content: `${ALWAYS_HIDDEN.join(", ")} { display: none !important; }\nhtml { scroll-behavior: auto !important; }`,
     });
 
     await page.evaluate(() =>

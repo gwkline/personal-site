@@ -23,6 +23,7 @@ import {
   HoverCardContent,
   HoverCardTrigger,
 } from "@/components/ui/hover-card";
+import { MonoLabel } from "@/components/ui/mono-label";
 import {
   Popover,
   PopoverContent,
@@ -435,9 +436,9 @@ const NavHoverCard = ({ item }: { item: NavItem }) => (
               <item.icon className="size-4" />
             </span>
             <div className="min-w-0">
-              <p className="font-mono text-nano font-medium text-primary uppercase tracking-[0.16em]">
+              <MonoLabel size="xs" tone="primary" tracking="eyebrow">
                 {item.eyebrow}
-              </p>
+              </MonoLabel>
               <p className="mt-1 font-heading text-base font-semibold tracking-[-0.02em]">
                 {item.title}
               </p>
