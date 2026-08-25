@@ -84,6 +84,9 @@
   "overrides": {
     "vite": "npm:@voidzero-dev/vite-plus-core@0.2.4"
   },
+  "engines": {
+    "bun": ">=1.2.21"
+  },
   "packageManager": "bun@1.2.21",
   "patchedDependencies": {
     "@tanstack/start-plugin-core@1.171.20": "patches/@tanstack%2Fstart-plugin-core@1.171.20.patch"
