@@ -102,7 +102,6 @@ const badgeVariants = [
 
 const cardVariants = [
   "default",
-  "feature",
   "glass",
   "interactive",
   "muted",
@@ -111,12 +110,25 @@ const cardVariants = [
 
 const cardIntents: Record<(typeof cardVariants)[number], string> = {
   default: "Baseline surface. Elevation 1.",
-  feature: "default + larger radius, primary ring, elevation 2.",
   glass: "Translucent (78%) with backdrop blur. For sitting on imagery.",
   interactive: "default + hover lift and primary ring.",
   muted: "45% muted tint. Quiet secondary content.",
   sunken: "Pressed-in well. Opaque, darker, inner shadow.",
 };
+
+const cardDemos: {
+  elevated?: boolean;
+  intent: string;
+  name: string;
+}[] = [
+  ...cardVariants.map((name) => ({ intent: cardIntents[name], name })),
+  {
+    elevated: true,
+    intent:
+      "Emphasis layer over any surface: larger radius, primary ring, elevation 2.",
+    name: "default + elevated",
+  },
+];
 
 const colorTokens = [
   "--background",
@@ -342,7 +354,7 @@ const StorybookPage = () => {
       </StorySection>
 
       <StorySection
-        description="Surface treatments over one vivid strip. Glass and muted are translucent; sunken is a pressed-in well; feature and interactive change elevation, radius and ring."
+        description="Surface treatments over one vivid strip. Glass and muted are translucent; sunken is a pressed-in well; elevated is an emphasis layer that stacks on any surface."
         id="cards"
         name="Card"
       >
@@ -356,11 +368,11 @@ const StorybookPage = () => {
             }}
           />
           <div className="relative grid gap-4 p-4 sm:p-6 md:grid-cols-2 xl:grid-cols-3">
-            {cardVariants.map((variant) => (
-              <div className="flex flex-col gap-2" key={variant}>
-                <Card variant={variant}>
+            {cardDemos.map((demo) => (
+              <div className="flex flex-col gap-2" key={demo.name}>
+                <Card elevated={demo.elevated}>
                   <CardHeader>
-                    <CardTitle>{variant}</CardTitle>
+                    <CardTitle>{demo.name}</CardTitle>
                     <CardDescription>
                       The quick brown fox jumps over the lazy dog.
                     </CardDescription>
@@ -376,7 +388,7 @@ const StorybookPage = () => {
                   </CardFooter>
                 </Card>
                 <p className="w-fit rounded-md bg-background/85 px-2 py-1 text-xs text-muted-foreground backdrop-blur-sm">
-                  {cardIntents[variant]}
+                  {demo.intent}
                 </p>
               </div>
             ))}

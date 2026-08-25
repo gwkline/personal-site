@@ -161,7 +161,7 @@ const Guestbook = () => (
       eyebrow="Open channel"
       title="Leave a signal."
     />
-    <Card className="space-y-6 p-6 sm:p-8" variant="feature">
+    <Card className="space-y-6 p-6 sm:p-8" elevated>
       <div className="max-w-2xl border-b pb-6">
         <Badge variant="info">Guestbook</Badge>
         <h3 className="mt-4 font-heading text-2xl font-semibold tracking-[-0.035em]">

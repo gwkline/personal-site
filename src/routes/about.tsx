@@ -82,7 +82,7 @@ const AboutPage = () => (
           </CardContent>
         </Card>
 
-        <Card variant="feature">
+        <Card elevated>
           <CardHeader>
             <CardTitle variant="section">Leading at GovDash</CardTitle>
             <CardDescription size="lg">
