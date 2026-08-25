@@ -404,27 +404,16 @@ const NavSubitemContent = ({ item }: { item: NavSubitem }) => (
 );
 const navSubitemClassName =
   "group/nav-subitem flex items-start justify-between gap-3 rounded-md px-2.5 py-2 transition-colors hover:bg-muted focus-visible:bg-muted focus-visible:outline-none";
-const NavSubitemLink = ({ item }: { item: NavSubitem }) => {
-  if (item.to === "/about") {
-    return (
-      <Link className={navSubitemClassName} hash={item.hash} to={item.to}>
-        <NavSubitemContent item={item} />
-      </Link>
-    );
-  }
-  if (item.to === "/posts/$slug" || item.to === "/work/$slug") {
-    return (
-      <Link className={navSubitemClassName} params={item.params} to={item.to}>
-        <NavSubitemContent item={item} />
-      </Link>
-    );
-  }
-  return (
-    <Link className={navSubitemClassName} to={item.to}>
-      <NavSubitemContent item={item} />
-    </Link>
-  );
-};
+const NavSubitemLink = ({ item }: { item: NavSubitem }) => (
+  <Link
+    className={navSubitemClassName}
+    hash={"hash" in item ? item.hash : undefined}
+    params={"params" in item ? item.params : undefined}
+    to={item.to}
+  >
+    <NavSubitemContent item={item} />
+  </Link>
+);
 const NavHoverCard = ({ item }: { item: NavItem }) => (
   <>
     <div className="relative bg-[radial-gradient(circle_at_88%_8%,color-mix(in_oklch,var(--primary)_14%,transparent),transparent_42%),var(--popover)] p-4">
