@@ -40,8 +40,7 @@ export const Hero = ({
 
   return (
     <section
-      data-world="tower"
-      className="relative isolate -mx-4 flex min-h-184 flex-col justify-end overflow-hidden lg:flex-row lg:items-end lg:justify-between lg:gap-10 border-primary/20 border-y bg-background sm:-mx-6 lg:mx-0 lg:min-h-200 lg:rounded-2xl lg:border"
+      className="dark relative isolate -mx-4 flex min-h-184 flex-col justify-end overflow-hidden lg:flex-row lg:items-end lg:justify-between lg:gap-10 border-primary/20 border-y bg-background sm:-mx-6 lg:mx-0 lg:min-h-200 lg:rounded-2xl lg:border"
       data-tower-surface
     >
       <CommitTower days={days} onPick={setSelected} selected={selected} />

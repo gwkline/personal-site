@@ -151,19 +151,6 @@ const colorTokens = [
   "--sunken",
 ] as const;
 
-const worlds = ["tower", "depths", "lab"] as const;
-
-const worldRoles = [
-  "--background",
-  "--sunken",
-  "--card",
-  "--muted",
-  "--foreground",
-  "--muted-foreground",
-  "--primary",
-  "--warning",
-] as const;
-
 const EyebrowShowcase = () => (
   <div className="flex flex-wrap items-center gap-6">
     <Eyebrow>Eyebrow label</Eyebrow>
@@ -786,33 +773,6 @@ const StorybookPage = () => {
               </p>
             </div>
           ))}
-        </div>
-        <div className="space-y-2">
-          <MonoLabel>Worlds re-point the same roles</MonoLabel>
-          <div className="grid gap-3 md:grid-cols-3">
-            {worlds.map((world) => (
-              <div
-                className="space-y-3 rounded-xl border bg-background p-4"
-                data-world={world}
-                key={world}
-              >
-                <MonoLabel tone="primary">{`data-world="${world}"`}</MonoLabel>
-                <div className="grid grid-cols-4 gap-2">
-                  {worldRoles.map((token) => (
-                    <div className="space-y-1" key={token}>
-                      <div
-                        className="h-8 rounded-sm border"
-                        style={{ backgroundColor: `var(${token})` }}
-                      />
-                      <p className="truncate font-mono text-nano text-muted-foreground">
-                        {token.replace("--", "")}
-                      </p>
-                    </div>
-                  ))}
-                </div>
-              </div>
-            ))}
-          </div>
         </div>
       </StorySection>
 

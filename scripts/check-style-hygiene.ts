@@ -34,7 +34,7 @@ const RULES: Rule[] = [
     tsxOnly: true,
   },
   {
-    hint: "use a semantic role; inside a world, set data-world and use the same roles",
+    hint: "use a semantic role (bg-card, text-muted-foreground, text-primary)",
     kind: "palette-color",
     pattern: new RegExp(
       `(?<![\\w-])(?:${COLOR_PREFIX})-(?:${PALETTE})(?:-\\d{2,3})?(?![\\w-])`,
@@ -42,8 +42,8 @@ const RULES: Rule[] = [
     ),
   },
   {
-    hint: "world palettes are scoped: set data-world and use semantic roles",
-    kind: "world-token",
+    hint: "page palettes are gone: use semantic roles",
+    kind: "page-token",
     pattern:
       /(?<![\w-])(?:hero|depths|lab|art)-(?:night|deep|navy|blue|sand|mist|haze|glow|ember|light|abyss|cave|panel|stone|shard|parchment|bone|lilac|mauve|slate|cream|flame|amber|gold)(?![\w-])/gu,
   },

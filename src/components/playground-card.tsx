@@ -71,7 +71,6 @@ const WallpaperVisual = () => (
   <div
     aria-hidden="true"
     className="relative my-7 h-32 overflow-hidden rounded-xl border bg-background"
-    data-world="lab"
   >
     <div className="absolute inset-0 bg-[radial-gradient(circle_at_18%_20%,color-mix(in_oklch,var(--foreground)_10%,transparent),transparent_30%),radial-gradient(circle_at_82%_74%,color-mix(in_oklch,var(--primary)_12%,transparent),transparent_36%),linear-gradient(135deg,var(--background),color-mix(in_oklch,var(--primary)_7%,var(--background)))]" />
     <div className="absolute -top-16 left-4 h-36 w-64 rotate-[-18deg] rounded-full bg-foreground/8 blur-2xl transition-transform duration-base ease-out group-hover/card:translate-x-4" />
@@ -217,7 +216,6 @@ const DepthsVisual = () => (
   <div
     aria-hidden="true"
     className="relative my-7 h-32 overflow-hidden rounded-xl border bg-[radial-gradient(circle_at_50%_28%,color-mix(in_oklch,var(--warning)_14%,transparent),transparent_52%),linear-gradient(135deg,var(--background),var(--accent))]"
-    data-world="depths"
   >
     <svg className="absolute inset-0 size-full" viewBox="0 0 320 128">
       <g

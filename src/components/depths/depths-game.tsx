@@ -677,8 +677,7 @@ export const DepthsGame = () => {
   return (
     <section
       aria-label="Depths game"
-      data-world="depths"
-      className="relative flex size-full min-h-0 flex-col overflow-hidden bg-sunken text-foreground"
+      className="dark relative flex size-full min-h-0 flex-col overflow-hidden bg-sunken text-foreground"
       data-phase={state?.phase._tag ?? "Loading"}
       data-player-x={state?.player.x}
       data-player-y={state?.player.y}

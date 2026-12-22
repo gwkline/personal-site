@@ -15,7 +15,7 @@ const cardVariants = cva(
         default: "bg-card shadow-card",
         glass: "border-foreground/10 bg-card/78 shadow-raised backdrop-blur-xl",
         interactive:
-          "bg-card shadow-card transition-[transform,border-color,box-shadow,background-color] duration-base ease-out hover:-translate-y-1 hover:border-primary/30 hover:shadow-raised",
+          "bg-card shadow-card transition-[transform,border-color,box-shadow,background-color] duration-base ease-out hover:-translate-x-0.5 hover:-translate-y-0.5 hover:border-foreground/30 hover:shadow-raised",
         muted: "bg-muted/45 inset-shadow-highlight",
         sunken: "bg-sunken inset-shadow-well",
       },

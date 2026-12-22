@@ -915,9 +915,8 @@ export const WallpaperStudio = () => {
 
         <div className="flex min-h-0 flex-1">
           <div
-            data-world="lab"
             className={cn(
-              "relative min-w-0 flex-1 overflow-hidden fullscreen:size-full fullscreen:bg-sunken",
+              "dark relative min-w-0 flex-1 overflow-hidden fullscreen:size-full fullscreen:bg-sunken",
               isFullscreen &&
                 !areFullscreenControlsVisible &&
                 !isRandomizeMenuOpen &&

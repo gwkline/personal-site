@@ -118,7 +118,6 @@ const PersonalSiteGraphic = () => (
   <div
     aria-hidden="true"
     className="h-24 overflow-hidden rounded-xl border bg-sunken"
-    data-world="tower"
   >
     <svg className="size-full" viewBox="0 0 320 96">
       <rect fill="var(--sunken)" height="96" width="320" />
