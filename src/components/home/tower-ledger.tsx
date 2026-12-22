@@ -32,7 +32,7 @@ const Panel = ({
 }) => (
   <div
     className={cn(
-      "relative z-10 mx-6 mb-8 max-w-sm rounded-2xl border border-hero-glow/25 bg-hero-deep/70 p-4 shadow-xl backdrop-blur-md sm:mx-10 sm:mb-10 lg:absolute lg:right-8 lg:bottom-12 lg:m-0 lg:w-72",
+      "relative z-10 mx-6 mb-8 max-w-sm rounded-2xl border border-hero-glow/25 bg-hero-deep/70 p-4 shadow-xl backdrop-blur-md sm:mx-10 sm:mb-10 lg:mx-0 lg:mr-8 lg:mb-12 lg:w-72 lg:shrink-0",
       className
     )}
     data-testid="tower-ledger"

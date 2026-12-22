@@ -84,3 +84,29 @@ test("commit tower ledger walks the year's days from the keyboard", async ({
     "Longest streak"
   );
 });
+
+test("hero copy and the tower ledger never overlap", async ({ page }) => {
+  await gotoReady(page, HOME);
+
+  const hero = page.locator("[data-tower-surface]");
+  const ledger = await hero.getByTestId("tower-ledger").boundingBox();
+  if (!ledger) {
+    throw new Error("tower ledger is not rendered");
+  }
+  const names = ["h1", "h1 + p", "nav"];
+  const boxes = await Promise.all(
+    names.map((name) => hero.locator(name).boundingBox())
+  );
+  for (const [index, box] of boxes.entries()) {
+    const name = names[index];
+    if (!box) {
+      throw new Error(`${name} is not rendered`);
+    }
+    const isApart =
+      box.x + box.width <= ledger.x ||
+      box.x >= ledger.x + ledger.width ||
+      box.y + box.height <= ledger.y ||
+      box.y >= ledger.y + ledger.height;
+    expect(isApart, `${name} overlaps the tower ledger`).toBe(true);
+  }
+});

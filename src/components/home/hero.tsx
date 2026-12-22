@@ -40,14 +40,14 @@ export const Hero = ({
 
   return (
     <section
-      className="relative isolate -mx-4 flex min-h-184 flex-col justify-end overflow-hidden border-hero-glow/20 border-y bg-hero-night sm:-mx-6 lg:mx-0 lg:min-h-200 lg:rounded-3xl lg:border"
+      className="relative isolate -mx-4 flex min-h-184 flex-col justify-end overflow-hidden lg:flex-row lg:items-end lg:justify-between lg:gap-10 border-hero-glow/20 border-y bg-hero-night sm:-mx-6 lg:mx-0 lg:min-h-200 lg:rounded-3xl lg:border"
       data-tower-surface
     >
       <CommitTower days={days} onPick={setSelected} selected={selected} />
       <div className="pointer-events-none absolute inset-0 bg-linear-to-b from-transparent from-45% to-hero-deep/90" />
       <div className="pointer-events-none absolute inset-0 hidden bg-linear-to-r from-hero-deep/70 via-hero-deep/25 via-45% to-transparent to-70% lg:block" />
 
-      <div className="pointer-events-none relative z-10 max-w-3xl px-6 pt-88 pb-8 sm:px-10 sm:pb-10 lg:px-14 lg:pt-12 lg:pb-12">
+      <div className="pointer-events-none relative z-10 max-w-3xl px-6 pt-88 pb-8 sm:px-10 sm:pb-10 lg:min-w-0 lg:flex-1 lg:py-12 lg:pr-0 lg:pl-14">
         <div className="pointer-events-auto max-w-2xl">
           <Eyebrow className="inline-flex rounded-full border border-hero-glow/25 bg-hero-deep/55 px-3 py-1.5 text-hero-light backdrop-blur-sm">
             Software craftsman · serial shipper
@@ -56,7 +56,7 @@ export const Hero = ({
             Building dependable software for{" "}
             <span className="text-hero-glow">ambitious ideas.</span>
           </h1>
-          <p className="mt-5 max-w-xl text-base lg:max-w-lg leading-relaxed text-hero-haze sm:text-lg">
+          <p className="mt-5 max-w-xl text-base leading-relaxed text-hero-haze sm:text-lg">
             I&apos;m Gavin, Head of Engineering at GovDash. I lead engineering
             and AI strategy while staying close to the architecture, the code,
             and the people using what we ship.
