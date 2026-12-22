@@ -1,3 +1,4 @@
+import { useHydrated } from "@tanstack/react-router";
 import { useMutation, useQuery } from "convex/react";
 import { formatDistanceToNow } from "date-fns";
 import {
@@ -316,6 +317,7 @@ export const Comments = ({
   title = "Comments",
   compact = false,
 }: CommentsProps) => {
+  const hydrated = useHydrated();
   const { data: session, isPending: isSessionLoading } =
     authClient.useSession();
   const comments = useQuery(api.comments.list, { postSlug });
@@ -338,7 +340,7 @@ export const Comments = ({
     }
   };
   const renderAuthSection = () => {
-    if (isSessionLoading) {
+    if (!hydrated || isSessionLoading) {
       return (
         <div className="flex items-center justify-center py-8">
           <Loader2 className="size-6 animate-spin text-muted-foreground" />
