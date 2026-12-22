@@ -9,6 +9,12 @@ tech:
   - GraphQL
   - Redis
   - Sidekiq
+metrics:
+  - "1M+ | monthly active users"
+  - "7k | requests per minute, on average"
+  - "70% | faster on 10 key transactions"
+  - "< 30 ms | average public API response"
+  - "300k | paying customers with managed access"
 type: work
 highlighted: true
 ---

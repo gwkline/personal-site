@@ -9,6 +9,10 @@ tech:
   - Temporal
   - TRPC
   - React
+metrics:
+  - "20 | engineers in the organization"
+  - "< 5 min | from government source to customer"
+  - "~40% | lift in recommendation nDCG"
 type: work
 highlighted: true
 ---

@@ -7,10 +7,13 @@ import { GitHubActivity } from "@/components/home/github-activity";
 import { Hero } from "@/components/home/hero";
 import { useGitHubSnapshot } from "@/components/home/use-github-snapshot";
 import { PlaygroundCard } from "@/components/playground-card";
+import { POSTS_NAV_THRESHOLD, PostIndex } from "@/components/post-index";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { SectionHeader } from "@/components/ui/section-header";
 import { playgroundItems } from "@/lib/playground";
+import { getPosts } from "@/lib/posts";
+import type { Post } from "@/lib/posts";
 import { getProjects } from "@/lib/projects";
 import type { Project } from "@/lib/projects";
 
@@ -83,12 +86,24 @@ const LabPreview = () => (
   </section>
 );
 
-const Guestbook = () => (
+const Writing = ({ posts }: { posts: Post[] }) => (
+  <section className="space-y-7">
+    <SectionHeader
+      description="Thoughts on software, design, and the craft of building things."
+      eyebrow="Field notes"
+      marker="04"
+      title="Writing"
+    />
+    <PostIndex posts={posts} />
+  </section>
+);
+
+const Guestbook = ({ marker }: { marker: string }) => (
   <section className="space-y-7" id="guestbook">
     <SectionHeader
       description="A small corner of the site for hellos, questions, and notes from people passing through. Sign in, leave a note, or join a conversation."
       eyebrow="Guestbook"
-      marker="04"
+      marker={marker}
       title="Leave a signal."
     />
     <Card className="p-5 sm:p-8" elevated>
@@ -98,7 +113,8 @@ const Guestbook = () => (
 );
 
 const HomePage = () => {
-  const { projects } = routeApi.useLoaderData();
+  const { posts, projects } = routeApi.useLoaderData();
+  const writingOnHome = posts.length > 0 && posts.length < POSTS_NAV_THRESHOLD;
   const featuredProjects = projects.filter((p) => p.highlighted).slice(0, 3);
   const snapshot = useGitHubSnapshot();
   return (
@@ -107,7 +123,8 @@ const HomePage = () => {
       <FeaturedWork projects={featuredProjects} />
       <GitHubActivity snapshot={snapshot} username={GITHUB_USERNAME} />
       <LabPreview />
-      <Guestbook />
+      {writingOnHome ? <Writing posts={posts} /> : null}
+      <Guestbook marker={writingOnHome ? "05" : "04"} />
     </div>
   );
 };
@@ -133,5 +150,5 @@ export const Route = createFileRoute("/")({
       { content: "website", property: "og:type" },
     ],
   }),
-  loader: () => ({ projects: getProjects() }),
+  loader: () => ({ posts: getPosts(), projects: getProjects() }),
 });

@@ -48,7 +48,8 @@ export const SITE_PAGES: SitePage[] = [
   })),
 ];
 
-export const NAV_PATHS = ["/work", "/posts", "/about", "/playground"] as const;
+// Posts joins the nav once there are enough published to fill an index.
+export const NAV_PATHS = ["/work", "/about", "/playground"] as const;
 
 /** Representative widths; skip exact `md` (768) where desktop nav is tight. */
 export const RESPONSIVE_WIDTHS = [320, 390, 767, 820, 1280] as const;

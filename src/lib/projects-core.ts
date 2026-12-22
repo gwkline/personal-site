@@ -10,11 +10,34 @@ export interface Project {
   tech: string[];
   type: "work" | "personal" | "oss";
   highlighted?: boolean;
+  /** Measured outcomes, each written "value | what it measures". */
+  metrics: ProjectMetric[];
   links?: {
     live?: string;
     github?: string;
   };
 }
+export interface ProjectMetric {
+  label: string;
+  value: string;
+}
+
+const parseMetrics = (raw: unknown): ProjectMetric[] => {
+  if (!Array.isArray(raw)) {
+    return [];
+  }
+  const metrics: ProjectMetric[] = [];
+  for (const entry of raw) {
+    const [value, label] = String(entry)
+      .split("|")
+      .map((part) => part.trim());
+    if (value && label) {
+      metrics.push({ label, value });
+    }
+  }
+  return metrics;
+};
+
 const projectOrder = [
   "govdash-capture-cloud",
   "whop-backend",
@@ -32,6 +55,7 @@ export const buildProjects = (files: Record<string, string>): Project[] => {
       description: markdown,
       highlighted: data.highlighted === true,
       links: data.links as Project["links"],
+      metrics: parseMetrics(data.metrics),
       period: requireFrontmatterString(data, "period"),
       role: requireFrontmatterString(data, "role"),
       slug,

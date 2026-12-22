@@ -9,6 +9,10 @@ tech:
   - GraphQL
   - PostgreSQL
   - React
+metrics:
+  - "~85% | less compute for email outreach"
+  - "30%+ | average response rate"
+  - "20% | fewer bounce-backs"
 type: work
 highlighted: true
 ---

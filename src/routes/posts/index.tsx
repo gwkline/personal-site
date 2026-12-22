@@ -1,43 +1,60 @@
 import { createFileRoute, getRouteApi } from "@tanstack/react-router";
-import { useQuery } from "convex/react";
+import { Rss } from "lucide-react";
 
-import { PostRow } from "@/components/content-preview";
-import { PageHeader } from "@/components/page-header";
-import { SectionHeader } from "@/components/ui/section-header";
+import { PostIndex } from "@/components/post-index";
+import { Dither } from "@/components/ui/dither";
+import { MonoLabel } from "@/components/ui/mono-label";
 import { getPosts } from "@/lib/posts";
 
-import { api } from "../../../convex/_generated/api";
-
 const routeApi = getRouteApi("/posts/");
+
+const YEAR_LENGTH = 4;
+
 const WritingPage = () => {
   const { posts } = routeApi.useLoaderData();
-  const postSlugs = posts.map((p) => p.slug);
-  const commentCounts = useQuery(api.comments.countByPosts, { postSlugs });
+  const firstYear = posts.at(-1)?.rawDate.slice(0, YEAR_LENGTH);
   return (
-    <div className="space-y-14 pb-8 sm:space-y-16">
-      <PageHeader
-        eyebrow="Field notes"
-        description="Thoughts on software, design, and the craft of building things."
-        title="Writing"
-      />
-
-      <section className="space-y-6">
-        <SectionHeader
-          description={`${posts.length} essays and notes, newest first.`}
-          eyebrow="Archive"
-          size="compact"
-          title="All posts"
+    <div className="pb-8">
+      <header className="relative isolate space-y-6 pb-12 sm:pb-16">
+        <Dither
+          block={4}
+          density={0.6}
+          from="100% 0%"
+          reach={0.32}
+          strength="default"
+          tone="info"
         />
-        <div className="-mx-4 space-y-1 sm:-mx-6">
-          {posts.map((post) => (
-            <PostRow
-              commentCount={commentCounts?.[post.slug] ?? 0}
-              key={post.slug}
-              post={post}
-            />
-          ))}
+        <div>
+          <MonoLabel tone="primary" tracking="eyebrow">
+            Field notes
+          </MonoLabel>
+          <h1 className="mt-4 font-heading font-semibold text-6xl sm:text-7xl">
+            Writing
+          </h1>
+          <p className="mt-5 max-w-xl text-lg text-muted-foreground leading-relaxed sm:text-xl">
+            Thoughts on software, design, and the craft of building things.
+          </p>
         </div>
-      </section>
+        <MonoLabel
+          className="flex flex-wrap items-center gap-x-5 gap-y-2"
+          render={<div />}
+          tracking="label"
+        >
+          <span>
+            {posts.length} {posts.length === 1 ? "note" : "notes"}
+            {firstYear ? ` · since ${firstYear}` : null}
+          </span>
+          <a
+            className="inline-flex items-center gap-1.5 text-foreground transition-colors duration-fast hover:text-primary"
+            href="/rss.xml"
+          >
+            <Rss className="size-3.5" />
+            RSS
+          </a>
+        </MonoLabel>
+      </header>
+
+      <PostIndex posts={posts} />
     </div>
   );
 };

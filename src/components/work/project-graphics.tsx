@@ -1,10 +1,8 @@
 import type { Project } from "@/lib/projects";
+import { cn } from "@/lib/utils";
 
 const PmIvasGraphic = () => (
-  <div
-    aria-hidden="true"
-    className="h-24 overflow-hidden rounded-xl border bg-sunken"
-  >
+  <div className="contents">
     <svg className="size-full" viewBox="0 0 320 96">
       <g fill="none" stroke="var(--border)" strokeOpacity="0.42">
         <path d="M24 18H296M24 38H296M24 58H296M24 78H296" />
@@ -64,10 +62,7 @@ const PmIvasGraphic = () => (
 );
 
 const PlantryGraphic = () => (
-  <div
-    aria-hidden="true"
-    className="h-24 overflow-hidden rounded-xl border bg-sunken"
-  >
+  <div className="contents">
     <svg className="size-full" viewBox="0 0 320 96">
       <rect
         fill="var(--card)"
@@ -115,10 +110,7 @@ const PlantryGraphic = () => (
 );
 
 const PersonalSiteGraphic = () => (
-  <div
-    aria-hidden="true"
-    className="h-24 overflow-hidden rounded-xl border bg-sunken"
-  >
+  <div className="contents">
     <svg className="size-full" viewBox="0 0 320 96">
       <rect fill="var(--sunken)" height="96" width="320" />
       <path
@@ -160,10 +152,7 @@ const PersonalSiteGraphic = () => (
 );
 
 const FullStackSkeletonGraphic = () => (
-  <div
-    aria-hidden="true"
-    className="h-24 overflow-hidden rounded-xl border bg-sunken"
-  >
+  <div className="contents">
     <svg className="size-full" viewBox="0 0 320 96">
       <g fill="var(--card)" stroke="var(--border)">
         <rect height="24" rx="7" width="86" x="38" y="17" />
@@ -197,10 +186,7 @@ const FullStackSkeletonGraphic = () => (
 );
 
 const ArtestianGraphic = () => (
-  <div
-    aria-hidden="true"
-    className="h-24 overflow-hidden rounded-xl border bg-sunken"
-  >
+  <div className="contents">
     <svg className="size-full" viewBox="0 0 320 96">
       <rect
         fill="var(--card)"
@@ -248,10 +234,7 @@ const ArtestianGraphic = () => (
 );
 
 const AbstractProjectGraphic = ({ project }: { project: Project }) => (
-  <div
-    aria-hidden="true"
-    className="h-24 overflow-hidden rounded-xl border bg-sunken"
-  >
+  <div className="contents">
     <svg className="size-full" viewBox="0 0 320 96">
       <g fill="var(--card)" stroke="var(--border)">
         <rect height="42" rx="10" width="68" x="46" y="27" />
@@ -287,13 +270,10 @@ const AbstractProjectGraphic = ({ project }: { project: Project }) => (
   </div>
 );
 
-export const ProjectGraphic = ({ project }: { project: Project }) => {
+const ProjectArt = ({ project }: { project: Project }) => {
   if (project.slug === "govdash-capture-cloud") {
     return (
-      <div
-        aria-hidden="true"
-        className="h-24 overflow-hidden rounded-xl border bg-sunken"
-      >
+      <div className="contents">
         <svg className="size-full" viewBox="0 0 320 96">
           <defs>
             <pattern
@@ -399,10 +379,7 @@ export const ProjectGraphic = ({ project }: { project: Project }) => {
   }
   if (project.slug === "gorjian-platform") {
     return (
-      <div
-        aria-hidden="true"
-        className="h-24 overflow-hidden rounded-xl border bg-sunken"
-      >
+      <div className="contents">
         <svg className="size-full" viewBox="0 0 320 96">
           <rect
             fill="var(--card)"
@@ -528,10 +505,7 @@ export const ProjectGraphic = ({ project }: { project: Project }) => {
   }
   if (project.slug === "whop-backend") {
     return (
-      <div
-        aria-hidden="true"
-        className="h-24 overflow-hidden rounded-xl border bg-sunken"
-      >
+      <div className="contents">
         <svg className="size-full" viewBox="0 0 320 96">
           <rect
             fill="var(--card)"
@@ -674,6 +648,25 @@ export const ProjectGraphic = ({ project }: { project: Project }) => {
   }
   return <AbstractProjectGraphic project={project} />;
 };
+
+/** Every drawing is a 10:3 plate; the frame decides how large it reads. */
+export const ProjectGraphic = ({
+  className,
+  project,
+}: {
+  className?: string;
+  project: Project;
+}) => (
+  <div
+    aria-hidden="true"
+    className={cn(
+      "h-24 overflow-hidden rounded-xl border bg-sunken",
+      className
+    )}
+  >
+    <ProjectArt project={project} />
+  </div>
+);
 
 const projectTypeLabels = {
   oss: "Open source",
