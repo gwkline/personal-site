@@ -214,7 +214,7 @@ const startTower = (
     const seconds = reducedMotion ? 0 : (timestamp - startedAt) / 1000;
     const isNarrow = !wideQuery.matches;
     const progress = reducedMotion ? 1 : Math.min(seconds / BUILD_SECONDS, 1);
-    const built = (1 - (1 - progress) ** 3) * (days.length + 1);
+    const built = (1 - (1 - progress) ** 3) * days.length;
     const { daylight, sun, warmth } = skyFor(new Date());
 
     const targetX =
