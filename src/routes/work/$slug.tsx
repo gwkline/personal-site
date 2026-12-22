@@ -12,7 +12,7 @@ import { Button } from "@/components/ui/button";
 import { Dither } from "@/components/ui/dither";
 import { MonoLabel } from "@/components/ui/mono-label";
 import { ProjectGraphic } from "@/components/work/project-graphics";
-import { getProjectBySlug, getProjects } from "@/lib/projects";
+import { getProjectBySlug, getProjectsInIndexOrder } from "@/lib/projects";
 import type { Project } from "@/lib/projects";
 
 const routeApi = getRouteApi("/work/$slug");
@@ -35,7 +35,7 @@ const getProjectTypeLabel = (type: Project["type"]): string => {
 };
 
 const getNextProject = (slug: string): Project | undefined => {
-  const projects = getProjects();
+  const projects = getProjectsInIndexOrder();
   const position = projects.findIndex((project) => project.slug === slug);
   return projects[(position + 1) % projects.length];
 };
