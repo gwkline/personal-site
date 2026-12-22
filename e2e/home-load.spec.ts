@@ -53,3 +53,34 @@ test("home page opens the router devtools without a client exception", async ({
   ).toBeVisible();
   expect(errors).toEqual([]);
 });
+
+test("commit tower ledger walks the year's days from the keyboard", async ({
+  page,
+}) => {
+  await gotoReady(page, HOME);
+
+  const ledger = page.getByTestId("tower-ledger");
+  await expect(ledger).not.toContainText("Reading the year", {
+    timeout: 30_000,
+  });
+  const hasCalendar = (await ledger.getByRole("slider").count()) > 0;
+  test.skip(!hasCalendar, "GitHub did not return a contribution calendar");
+
+  await expect(ledger).toContainText(/[\d,]+\s+contributions/u);
+  const slider = ledger.getByRole("slider", { name: "Day of the year" });
+  const day = ledger.getByTestId("tower-day");
+  const today = (await day.textContent()) ?? "";
+  await expect(slider).toHaveAttribute("aria-valuetext", today);
+
+  await slider.focus();
+  await page.keyboard.press("ArrowLeft");
+
+  await expect(day).not.toHaveText(today);
+  await expect(slider).toHaveAttribute(
+    "aria-valuetext",
+    (await day.textContent()) ?? ""
+  );
+  await expect(page.getByTestId("github-year-stats")).toContainText(
+    "Longest streak"
+  );
+});

@@ -46,6 +46,14 @@ export default defineSchema({
     .index("by_score", ["score"]),
   // Cached snapshot of public GitHub activity, refreshed by cron.
   githubSnapshots: defineTable({
+    // One count per day from `start` (ISO date); feeds the commit tower.
+    contributions: v.optional(
+      v.object({
+        counts: v.array(v.number()),
+        start: v.string(),
+        total: v.number(),
+      })
+    ),
     events: v.array(
       v.object({
         createdAt: v.number(),

@@ -3,20 +3,29 @@ import { useEffect, useRef } from "react";
 import {
   DITHER_FRAGMENT_SHADER,
   FIELD_FRAGMENT_SHADER,
-  LEVELS,
-  SEGMENTS,
   VERTEX_SHADER,
 } from "@/components/home/commit-tower-shader";
+import {
+  blockDepth,
+  describeDay,
+  referenceCount,
+  TOWER_LEVELS as LEVELS,
+  TOWER_SEGMENTS as SEGMENTS,
+} from "@/lib/commit-tower";
+import type { TowerDay } from "@/lib/commit-tower";
 
-const DAY_COUNT = 371;
-const DAY_MS = 86_400_000;
 const BLOCK_CSS_PIXELS = 3;
 const BUILD_SECONDS = 3.4;
-const NARROW_BREAKPOINT = 640;
+// Tailwind `lg`: where the hero switches from stacked to side by side.
+const WIDE_QUERY = "(min-width: 64rem)";
+// Below the breakpoint the text sits under the tower, so the tower keeps a
+// fixed size and distance from the top however tall the hero grows.
+const NARROW_TOWER_CENTER = 185;
+const NARROW_TOWER_ZOOM = 1500;
 const ORBIT_EASING = 0.06;
 const ORBIT_RANGE = 0.5;
 const IDLE_SPIN = 0.035;
-const BUSIEST_DAY = 14;
+const BYTE = 255;
 
 const COOL_RAMP = [
   0.012, 0.063, 0.141, 0.043, 0.247, 0.596, 0.196, 0.475, 0.776, 0.957, 0.941,
@@ -26,34 +35,11 @@ const WARM_RAMP = [
   0.012, 0.063, 0.141, 0.43, 0.22, 0.17, 0.941, 0.604, 0.345, 1, 0.878, 0.741,
 ];
 
-const DATE_FORMAT = new Intl.DateTimeFormat("en-US", {
-  day: "numeric",
-  month: "short",
-  weekday: "short",
-});
-
-export interface TowerDay {
-  commits: number;
-  date: Date;
-}
-
-/**
- * Stand-in history until the GitHub snapshot carries a contribution calendar:
- * deterministic, quieter at weekends, with a few shipping bursts.
- */
-const sampleDays = (today: Date): TowerDay[] =>
-  Array.from({ length: DAY_COUNT }, (_, index) => {
-    const date = new Date(today.getTime() - (DAY_COUNT - 1 - index) * DAY_MS);
-    const noise = Math.abs(Math.sin(index * 12.9898) * 43_758.5453) % 1;
-    const burst = 0.55 + 0.45 * Math.sin(index / 9);
-    const isWeekend = date.getDay() === 0 || date.getDay() === 6;
-    const scale = isWeekend ? 0.35 : 1;
-    const commits = noise < 0.12 ? 0 : Math.round(noise * burst * scale * 16);
-    return { commits, date };
-  });
-
-const describeDay = ({ commits, date }: TowerDay): string =>
-  `${DATE_FORMAT.format(date)} · ${commits} ${commits === 1 ? "commit" : "commits"}`;
+/** How far past the scale a record day reaches, 0..1 on a log scale. */
+const overshoot = (count: number, reference: number, busiest: number) =>
+  count > reference && busiest > reference
+    ? Math.min(1, Math.log(count / reference) / Math.log(busiest / reference))
+    : 0;
 
 /** Sun (or moon) position, daylight and dusk warmth for a local time. */
 const skyFor = (date: Date) => {
@@ -117,11 +103,17 @@ const nearestTexture = (gl: WebGL2RenderingContext): WebGLTexture => {
   return texture;
 };
 
-const uploadDays = (gl: WebGL2RenderingContext, days: TowerDay[]) => {
-  const data = new Uint8Array(SEGMENTS * LEVELS);
+const uploadDays = (gl: WebGL2RenderingContext, days: readonly TowerDay[]) => {
+  const reference = referenceCount(days);
+  let busiest = 0;
+  for (const day of days) {
+    busiest = Math.max(busiest, day.count);
+  }
+  const data = new Uint8Array(SEGMENTS * LEVELS * 2);
   for (const [index, day] of days.entries()) {
-    data[index] = Math.round(
-      (Math.min(day.commits, BUSIEST_DAY) / BUSIEST_DAY) * 255
+    data[index * 2] = Math.round(blockDepth(day.count, reference) * BYTE);
+    data[index * 2 + 1] = Math.round(
+      overshoot(day.count, reference, busiest) * BYTE
     );
   }
   const texture = nearestTexture(gl);
@@ -129,11 +121,11 @@ const uploadDays = (gl: WebGL2RenderingContext, days: TowerDay[]) => {
   gl.texImage2D(
     gl.TEXTURE_2D,
     0,
-    gl.R8,
+    gl.RG8,
     SEGMENTS,
     LEVELS,
     0,
-    gl.RED,
+    gl.RG,
     gl.UNSIGNED_BYTE,
     data
   );
@@ -145,7 +137,8 @@ const startTower = (
   surface: HTMLElement,
   label: HTMLElement,
   gl: WebGL2RenderingContext,
-  days: TowerDay[]
+  days: readonly TowerDay[],
+  onPick: (index: number) => void
 ) => {
   const field = link(gl, FIELD_FRAGMENT_SHADER);
   const dither = link(gl, DITHER_FRAGMENT_SHADER);
@@ -166,10 +159,13 @@ const startTower = (
   const fieldTexture = nearestTexture(gl);
   const fieldBuffer = gl.createFramebuffer();
 
+  const wideQuery = window.matchMedia(WIDE_QUERY);
   const motionQuery = window.matchMedia("(prefers-reduced-motion: reduce)");
   const orbit = { x: 0, y: 0 };
   const pointer = { active: false, x: 0, y: 0 };
   const hover = { level: -1, segment: -1 };
+  let hovered = -1;
+  let selected = -1;
   const picked = new Uint8Array(4);
   const startedAt = performance.now();
 
@@ -183,37 +179,40 @@ const startTower = (
   let width = 1;
 
   const pick = () => {
-    if (!pointer.active) {
-      hover.segment = -1;
-      hover.level = -1;
-      label.style.opacity = "0";
-      return;
+    let index = -1;
+    if (pointer.active) {
+      const scale = canvas.width / width / block;
+      gl.readPixels(
+        Math.min(fieldWidth - 1, Math.floor(pointer.x * scale)),
+        Math.min(fieldHeight - 1, Math.floor((height - pointer.y) * scale)),
+        1,
+        1,
+        gl.RGBA,
+        gl.UNSIGNED_BYTE,
+        picked
+      );
+      const segment = (picked[2] ?? 0) - 1;
+      const level = (picked[3] ?? 0) - 1;
+      index = segment < 0 ? -1 : level * SEGMENTS + segment;
     }
-    const scale = canvas.width / width / block;
-    gl.readPixels(
-      Math.min(fieldWidth - 1, Math.floor(pointer.x * scale)),
-      Math.min(fieldHeight - 1, Math.floor((height - pointer.y) * scale)),
-      1,
-      1,
-      gl.RGBA,
-      gl.UNSIGNED_BYTE,
-      picked
-    );
-    hover.segment = (picked[2] ?? 0) - 1;
-    hover.level = (picked[3] ?? 0) - 1;
-    const day = days[hover.level * SEGMENTS + hover.segment];
-    if (hover.segment < 0 || !day) {
+    const day = days[index];
+    if (!day) {
+      hovered = -1;
       label.style.opacity = "0";
       return;
     }
     label.textContent = describeDay(day);
     label.style.opacity = "1";
-    label.style.transform = `translate(${pointer.x + 14}px, ${pointer.y - 30}px)`;
+    label.style.transform = `translate(${Math.min(pointer.x + 14, width - label.offsetWidth - 8)}px, ${Math.max(pointer.y - 30, 8)}px)`;
+    if (index !== hovered) {
+      hovered = index;
+      onPick(index);
+    }
   };
 
   const draw = (timestamp: number) => {
     const seconds = reducedMotion ? 0 : (timestamp - startedAt) / 1000;
-    const isNarrow = width < NARROW_BREAKPOINT;
+    const isNarrow = !wideQuery.matches;
     const progress = reducedMotion ? 1 : Math.min(seconds / BUILD_SECONDS, 1);
     const built = (1 - (1 - progress) ** 3) * (days.length + 1);
     const { daylight, sun, warmth } = skyFor(new Date());
@@ -235,9 +234,12 @@ const startTower = (
     gl.uniform2f(
       uniform(field, "uCenter"),
       isNarrow ? 0 : (width / height) * 0.42,
-      isNarrow ? 0.62 : 0.08
+      isNarrow ? 1 - (NARROW_TOWER_CENTER * 2) / height : 0.22
     );
-    gl.uniform1f(uniform(field, "uZoom"), isNarrow ? 1.7 : 3.3);
+    gl.uniform1f(
+      uniform(field, "uZoom"),
+      isNarrow ? NARROW_TOWER_ZOOM / height : 2.9
+    );
     gl.uniform2f(
       uniform(field, "uOrbit"),
       0.5 + seconds * IDLE_SPIN - orbit.x * ORBIT_RANGE,
@@ -248,6 +250,8 @@ const startTower = (
     gl.uniform1f(uniform(field, "uWarm"), warmth);
     gl.uniform1f(uniform(field, "uBuilt"), built);
     gl.uniform1f(uniform(field, "uToday"), days.length - 1);
+    hover.segment = selected < 0 ? -1 : selected % SEGMENTS;
+    hover.level = selected < 0 ? -1 : Math.floor(selected / SEGMENTS);
     gl.uniform2f(uniform(field, "uHover"), hover.segment, hover.level);
     gl.uniform1f(uniform(field, "uTime"), seconds);
     gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
@@ -319,7 +323,7 @@ const startTower = (
     start();
   };
 
-  const handlePointerMove = (event: PointerEvent) => {
+  const handlePointer = (event: PointerEvent) => {
     const bounds = canvas.getBoundingClientRect();
     pointer.active = true;
     pointer.x = Math.min(
@@ -354,51 +358,93 @@ const startTower = (
   });
   resizeObserver.observe(canvas);
   visibilityObserver.observe(canvas);
-  surface.addEventListener("pointermove", handlePointerMove);
+  surface.addEventListener("pointermove", handlePointer);
+  surface.addEventListener("pointerdown", handlePointer);
   surface.addEventListener("pointerleave", handlePointerLeave);
   document.addEventListener("visibilitychange", start);
   motionQuery.addEventListener("change", handleReducedMotion);
 
-  return () => {
-    window.cancelAnimationFrame(animationFrame);
-    resizeObserver.disconnect();
-    visibilityObserver.disconnect();
-    surface.removeEventListener("pointermove", handlePointerMove);
-    surface.removeEventListener("pointerleave", handlePointerLeave);
-    document.removeEventListener("visibilitychange", start);
-    motionQuery.removeEventListener("change", handleReducedMotion);
-    gl.getExtension("WEBGL_lose_context")?.loseContext();
+  return {
+    dispose: () => {
+      window.cancelAnimationFrame(animationFrame);
+      resizeObserver.disconnect();
+      visibilityObserver.disconnect();
+      surface.removeEventListener("pointermove", handlePointer);
+      surface.removeEventListener("pointerdown", handlePointer);
+      surface.removeEventListener("pointerleave", handlePointerLeave);
+      document.removeEventListener("visibilitychange", start);
+      motionQuery.removeEventListener("change", handleReducedMotion);
+      // The canvas outlives a restart with new data, so its context is kept.
+      gl.deleteProgram(field);
+      gl.deleteProgram(dither);
+      gl.deleteTexture(daysTexture);
+      gl.deleteTexture(fieldTexture);
+      gl.deleteFramebuffer(fieldBuffer);
+      gl.deleteBuffer(quad);
+    },
+    select: (index: number) => {
+      selected = index;
+      if (reducedMotion) {
+        drawOnce();
+      }
+    },
   };
 };
 
-export const CommitTower = () => {
+/**
+ * The year as a building: one block per day, deeper for busier days, lit for
+ * the visitor's local time. Decorative; `TowerLedger` is its accessible twin.
+ */
+export const CommitTower = ({
+  days,
+  onPick,
+  selected,
+}: {
+  days: readonly TowerDay[] | null;
+  /** Must be stable: a new function restarts the tower. */
+  onPick: (index: number) => void;
+  selected: number | null;
+}) => {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const labelRef = useRef<HTMLParagraphElement>(null);
+  const towerRef = useRef<ReturnType<typeof startTower>>(null);
 
   useEffect(() => {
     const canvas = canvasRef.current;
     const label = labelRef.current;
-    const surface = canvas?.closest<HTMLElement>("[data-landscape-surface]");
-    const gl = canvas?.getContext("webgl2", {
+    const surface = canvas?.closest<HTMLElement>("[data-tower-surface]");
+    if (!(canvas && label && surface && days)) {
+      return;
+    }
+    const gl = canvas.getContext("webgl2", {
       alpha: false,
       antialias: false,
       powerPreference: "high-performance",
     });
-    if (!(canvas && label && surface && gl)) {
+    if (!gl) {
       return;
     }
     try {
-      return startTower(canvas, surface, label, gl, sampleDays(new Date()));
+      const tower = startTower(canvas, surface, label, gl, days, onPick);
+      towerRef.current = tower;
+      return () => {
+        towerRef.current = null;
+        tower.dispose();
+      };
     } catch {
       // Without WebGL the hero keeps its plain night-sky background.
     }
-  }, []);
+  }, [days, onPick]);
+
+  useEffect(() => {
+    towerRef.current?.select(selected ?? -1);
+  }, [days, selected]);
 
   return (
     <div
       aria-hidden="true"
       className="absolute inset-0 overflow-hidden bg-hero-night"
-      data-testid="dithered-landscape"
+      data-testid="commit-tower"
     >
       <canvas
         className="absolute inset-0 size-full opacity-0 transition-opacity duration-700 [image-rendering:pixelated]"

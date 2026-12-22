@@ -1,5 +1,7 @@
-export const SEGMENTS = 14;
-export const LEVELS = 27;
+import {
+  TOWER_LEVELS as LEVELS,
+  TOWER_SEGMENTS as SEGMENTS,
+} from "@/lib/commit-tower";
 
 export const VERTEX_SHADER = `#version 300 es
 in vec2 aPosition;
@@ -12,7 +14,8 @@ void main() {
 /**
  * Pass one ray-marches the tower once per dither block, not per screen pixel.
  * Each day is one cell of a polar grid (${SEGMENTS} days per ring), so the whole
- * year is a single repeated shape whose size is read from a data texture.
+ * year is a single repeated shape whose size is read from a data texture
+ * (r = block depth, g = how far a record day overshoots the scale).
  * Output: r = light, g = warmth, b = day-in-ring + 1, a = ring + 1.
  */
 export const FIELD_FRAGMENT_SHADER = `#version 300 es
@@ -40,7 +43,7 @@ const float LEVELS = ${LEVELS}.0;
 const float LEVEL_HEIGHT = 0.36;
 const float BASE_RADIUS = 1.75;
 const float TAPER = 0.02;
-const float MAX_RADIUS = 2.7;
+const float MAX_RADIUS = 3.15;
 const float HIT = 0.004;
 const int MARCH_STEPS = 120;
 const int SHADOW_STEPS = 48;
@@ -64,7 +67,7 @@ float coreRadius(float level) {
   return BASE_RADIUS - level * TAPER;
 }
 
-// cell = (day in ring, ring, commits 0..1); x is -1 when nothing is built there.
+// cell = (day in ring, ring, depth 0..1); x is -1 when nothing is built there.
 float map(vec3 point, bool limit, out vec3 cell) {
   cell = vec3(-1.0);
   float ground = point.y;
@@ -86,7 +89,8 @@ float map(vec3 point, bool limit, out vec3 cell) {
   float segment = min(floor(turn), SEGMENTS - 1.0);
   float local = fract(turn) - 0.5;
   float grow = clamp(uBuilt - (level * SEGMENTS + segment), 0.0, 1.0);
-  float commits = texelFetch(uDays, ivec2(int(segment), int(level)), 0).r;
+  vec2 day = texelFetch(uDays, ivec2(int(segment), int(level)), 0).rg;
+  float commits = day.r;
   float height = point.y - (level + 0.5) * LEVEL_HEIGHT;
   float arc = TAU / SEGMENTS * max(radius, 0.6);
 
@@ -95,7 +99,8 @@ float map(vec3 point, bool limit, out vec3 cell) {
     float core = coreRadius(level);
     gap = max(radius - core, abs(height) - LEVEL_HEIGHT * 0.5);
     if (commits > 0.0) {
-      float depth = (0.12 + 0.75 * sqrt(commits)) * grow;
+      // Record days cantilever past the regular silhouette.
+      float depth = (0.1 + 0.62 * commits + 0.5 * day.g) * grow;
       vec3 offset = abs(vec3(radius - core - depth * 0.5, height, local * arc));
       vec3 size = vec3(
         depth * 0.5 + 0.05,

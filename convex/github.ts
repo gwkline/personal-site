@@ -7,12 +7,19 @@ import {
   internalQuery,
   query,
 } from "./_generated/server";
+import {
+  CONTRIBUTIONS_QUERY,
+  parseContributionsGraphql,
+  parseContributionsHtml,
+} from "./lib/contributions";
+import type { ContributionCalendar } from "./lib/contributions";
 
 const SNAPSHOT_KEY = "public-activity";
 const DEFAULT_USERNAME = "gwkline";
 const REFRESH_INTERVAL_MS = 60 * 60 * 1000;
 const MAX_EVENTS = 8;
 const MAX_REPOS = 5;
+const USER_AGENT = "gavinkline.com";
 
 interface GitHubApiEvent {
   created_at?: string;
@@ -198,9 +205,63 @@ export const getFetchedAt = internalQuery({
       .query("githubSnapshots")
       .withIndex("by_key", (q) => q.eq("key", SNAPSHOT_KEY))
       .unique();
-    return existing?.fetchedAt ?? null;
+    // A snapshot from before the contribution calendar was stored is refreshed
+    // right away rather than at its next hourly turn.
+    return existing?.contributions ? existing.fetchedAt : null;
   },
 });
+
+const fetchJson = async (url: string, init: RequestInit): Promise<unknown> => {
+  const response = await fetch(url, init);
+  if (!response.ok) {
+    throw new Error(`GitHub responded ${response.status} for ${url}`);
+  }
+  return response.json();
+};
+
+/**
+ * The contribution calendar is not in the REST API. With a token it comes from
+ * GraphQL (which also counts private work when the token's owner allows it);
+ * without one it is read from the public profile calendar.
+ */
+const fetchContributions = async (
+  username: string,
+  token: string | undefined
+): Promise<ContributionCalendar> => {
+  let calendar: ContributionCalendar | null = null;
+  if (token) {
+    calendar = parseContributionsGraphql(
+      await fetchJson("https://api.github.com/graphql", {
+        body: JSON.stringify({
+          query: CONTRIBUTIONS_QUERY,
+          variables: { login: username },
+        }),
+        headers: {
+          Authorization: `Bearer ${token}`,
+          "Content-Type": "application/json",
+          "User-Agent": USER_AGENT,
+        },
+        method: "POST",
+      })
+    );
+  } else {
+    const response = await fetch(
+      `https://github.com/users/${encodeURIComponent(username)}/contributions`,
+      { headers: { "User-Agent": USER_AGENT } }
+    );
+    if (!response.ok) {
+      throw new Error(`GitHub contributions responded ${response.status}`);
+    }
+    calendar = parseContributionsHtml(await response.text());
+  }
+  if (!calendar) {
+    throw new Error("GitHub contribution calendar could not be read");
+  }
+  return calendar;
+};
+
+const settledValue = <T>(result: PromiseSettledResult<T>): T | undefined =>
+  result.status === "fulfilled" ? result.value : undefined;
 
 export const sync = action({
   args: {},
@@ -213,73 +274,104 @@ export const sync = action({
     const username = process.env.GITHUB_USERNAME?.trim() || DEFAULT_USERNAME;
     const headers: Record<string, string> = {
       Accept: "application/vnd.github+json",
-      "User-Agent": "gavinkline.com",
+      "User-Agent": USER_AGENT,
       "X-GitHub-Api-Version": "2022-11-28",
     };
-    const token = process.env.GITHUB_TOKEN?.trim();
+    const token = process.env.GITHUB_TOKEN?.trim() || undefined;
     if (token) {
       headers.Authorization = `Bearer ${token}`;
     }
 
-    const [eventsResponse, reposResponse] = await Promise.all([
-      fetch(
-        `https://api.github.com/users/${encodeURIComponent(username)}/events/public?per_page=30`,
-        { headers }
-      ),
-      fetch(
-        `https://api.github.com/users/${encodeURIComponent(username)}/repos?sort=pushed&per_page=100`,
-        { headers }
-      ),
+    const user = `https://api.github.com/users/${encodeURIComponent(username)}`;
+    // Each source is stored on its own, so one failing (a rate-limited REST
+    // call, say) never blanks the parts of the page fed by the others.
+    const [events, repos, contributions] = await Promise.allSettled([
+      fetchJson(`${user}/events/public?per_page=30`, { headers }),
+      fetchJson(`${user}/repos?sort=pushed&per_page=100`, { headers }),
+      fetchContributions(username, token),
     ]);
-    if (!eventsResponse.ok || !reposResponse.ok) {
-      throw new Error(
-        `GitHub API error: events=${eventsResponse.status} repos=${reposResponse.status}`
-      );
+    const failures = [events, repos, contributions].flatMap((result) =>
+      result.status === "rejected" ? [String(result.reason)] : []
+    );
+    if (failures.length === 3) {
+      throw new Error(`GitHub sync failed: ${failures.join("; ")}`);
     }
 
+    const eventsPayload = settledValue(events);
+    const reposPayload = settledValue(repos);
     await ctx.runMutation(internal.github.storeSnapshot, {
-      events: normalizeEvents(await eventsResponse.json()),
-      fetchedAt: Date.now(),
+      contributions: settledValue(contributions),
+      events:
+        eventsPayload === undefined
+          ? undefined
+          : normalizeEvents(eventsPayload),
+      // A partial sync keeps its old timestamp so the next visit retries it.
+      fetchedAt: failures.length === 0 ? Date.now() : undefined,
       key: SNAPSHOT_KEY,
-      repos: normalizeRepos(await reposResponse.json()),
+      repos:
+        reposPayload === undefined ? undefined : normalizeRepos(reposPayload),
     });
+    if (failures.length > 0) {
+      throw new Error(`GitHub sync was partial: ${failures.join("; ")}`);
+    }
   },
+});
+
+const contributionsValidator = v.object({
+  counts: v.array(v.number()),
+  start: v.string(),
+  total: v.number(),
 });
 
 export const storeSnapshot = internalMutation({
   args: {
-    events: v.array(
-      v.object({
-        createdAt: v.number(),
-        id: v.string(),
-        kind: v.string(),
-        message: v.string(),
-        repo: v.string(),
-      })
+    contributions: v.optional(contributionsValidator),
+    events: v.optional(
+      v.array(
+        v.object({
+          createdAt: v.number(),
+          id: v.string(),
+          kind: v.string(),
+          message: v.string(),
+          repo: v.string(),
+        })
+      )
     ),
-    fetchedAt: v.number(),
+    fetchedAt: v.optional(v.number()),
     key: v.string(),
-    repos: v.array(
-      v.object({
-        description: v.optional(v.string()),
-        language: v.optional(v.string()),
-        name: v.string(),
-        pushedAt: v.number(),
-        stars: v.number(),
-        url: v.string(),
-      })
+    repos: v.optional(
+      v.array(
+        v.object({
+          description: v.optional(v.string()),
+          language: v.optional(v.string()),
+          name: v.string(),
+          pushedAt: v.number(),
+          stars: v.number(),
+          url: v.string(),
+        })
+      )
     ),
   },
-  handler: async (ctx, args) => {
+  handler: async (ctx, { key, ...fields }) => {
+    const update = Object.fromEntries(
+      Object.entries(fields).filter(([, value]) => value !== undefined)
+    ) as typeof fields;
     const existing = await ctx.db
       .query("githubSnapshots")
-      .withIndex("by_key", (q) => q.eq("key", args.key))
+      .withIndex("by_key", (q) => q.eq("key", key))
       .unique();
     if (existing) {
-      await ctx.db.patch(existing._id, args);
+      await ctx.db.patch(existing._id, update);
       return;
     }
-    await ctx.db.insert("githubSnapshots", args);
+    await ctx.db.insert("githubSnapshots", {
+      events: [],
+      // Never synced in full: 0 reads as stale, so the next visit retries.
+      fetchedAt: 0,
+      repos: [],
+      ...update,
+      key,
+    });
   },
 });
 
