@@ -59,7 +59,7 @@ const Fact = ({
 const CaseRail = ({ project }: { project: Project }) => (
   <aside
     aria-label="Project facts"
-    className="lg:sticky lg:top-8 lg:self-start"
+    className="lg:sticky lg:top-24 lg:self-start"
   >
     {project.metrics.length > 0 ? (
       <dl className="grid grid-cols-2 gap-x-6 lg:grid-cols-1">

@@ -39,7 +39,7 @@ const Chapter = ({
     id={id}
   >
     <MonoLabel
-      className="lg:sticky lg:top-8 lg:self-start"
+      className="lg:sticky lg:top-24 lg:self-start"
       tone="primary"
       tracking="eyebrow"
     >

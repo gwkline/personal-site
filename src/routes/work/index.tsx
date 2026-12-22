@@ -165,7 +165,7 @@ const WorkPage = () => {
               <h2
                 className={cn(
                   monoLabelVariants({ tracking: "eyebrow" }),
-                  "lg:sticky lg:top-8"
+                  "lg:sticky lg:top-24"
                 )}
               >
                 {group.label}
