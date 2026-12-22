@@ -162,12 +162,19 @@ const getMarkerLabel = (day: ChallengeDay) => {
   return "Unlogged";
 };
 
+const TOOLTIP_WIDTH = 152;
+const TOOLTIP_GAP = 10;
+const VIEW_WIDTH = 540;
+
 const getTooltipPosition = (marker: Point | null) => {
   if (!marker) {
     return { x: 0, y: 0 };
   }
   return {
-    x: marker.x > 390 ? marker.x - 122 : marker.x + 10,
+    x:
+      marker.x + TOOLTIP_GAP + TOOLTIP_WIDTH > VIEW_WIDTH
+        ? marker.x - TOOLTIP_GAP - TOOLTIP_WIDTH
+        : marker.x + TOOLTIP_GAP,
     y: Math.max(marker.y - 16, 28),
   };
 };
@@ -404,7 +411,12 @@ export const MarathonCourseGraphic = ({
           className="pointer-events-none"
           transform={`translate(${tooltip.x} ${tooltip.y})`}
         >
-          <rect className="fill-foreground" height="27" rx="7" width="112" />
+          <rect
+            className="fill-foreground"
+            height="27"
+            rx="7"
+            width={TOOLTIP_WIDTH}
+          />
           <text className="fill-background font-mono text-nano" x="8" y="17">
             Day {hoveredDay.dayIndex} · {getMarkerLabel(hoveredDay)}
           </text>

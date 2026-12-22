@@ -30,7 +30,7 @@ const RULES: Rule[] = [
     hint: "use a semantic role (bg-card, text-muted-foreground, var(--primary))",
     kind: "literal-color",
     pattern:
-      /#(?:[0-9a-fA-F]{8}|[0-9a-fA-F]{6}|[0-9a-fA-F]{3,4})\b|\b(?:rgba?|hsla?)\(/gu,
+      /#(?:[0-9a-fA-F]{8}|[0-9a-fA-F]{6}|[0-9a-fA-F]{3,4})(?![0-9a-zA-Z])|\b(?:rgba?|hsla?)\(/gu,
     tsxOnly: true,
   },
   {
