@@ -320,7 +320,7 @@ const StudioFader = ({
 
   return (
     <div className="group flex min-w-0 flex-col items-center gap-2 text-center">
-      <div className="relative h-20 w-10 rounded-md border border-border bg-linear-to-b from-muted/70 to-background shadow-[inset_0_1px_0_rgba(255,255,255,0.06),0_3px_10px_rgba(0,0,0,0.1)] transition-[border-color,box-shadow] duration-150 ease-out group-hover:border-foreground/25 focus-within:border-primary focus-within:ring-2 focus-within:ring-primary/20 motion-reduce:transition-none">
+      <div className="relative h-20 w-10 rounded-md border border-border bg-linear-to-b from-muted/70 to-background shadow-card inset-shadow-highlight transition-[border-color,box-shadow] duration-fast ease-out group-hover:border-foreground/25 focus-within:border-primary focus-within:ring-2 focus-within:ring-primary/20 motion-reduce:transition-none">
         <div aria-hidden="true" className="absolute inset-y-3 inset-x-2">
           {FADER_TICKS.map((tick) => (
             <span
@@ -335,7 +335,7 @@ const StudioFader = ({
         </div>
         <div
           aria-hidden="true"
-          className="absolute inset-y-3 left-1/2 w-1 -translate-x-1/2 overflow-hidden rounded-full bg-background shadow-inner"
+          className="absolute inset-y-3 left-1/2 w-1 -translate-x-1/2 overflow-hidden rounded-full bg-background inset-shadow-well"
         >
           <span
             className="absolute inset-x-0 bottom-0 rounded-full bg-primary/70"
@@ -347,7 +347,7 @@ const StudioFader = ({
           className="pointer-events-none absolute inset-y-3 left-1/2"
         >
           <span
-            className="absolute left-0 grid h-3 w-7 place-items-center rounded-[3px] border border-foreground/20 bg-linear-to-b from-foreground/90 to-foreground/70 shadow-[0_2px_5px_rgba(0,0,0,0.28)]"
+            className="absolute left-0 grid h-3 w-7 place-items-center rounded-xs border border-foreground/20 bg-linear-to-b from-foreground/90 to-foreground/70 shadow-card"
             style={{
               bottom: `${percentage}%`,
               transform: "translate(-50%, 50%)",
@@ -418,7 +418,7 @@ const ModeDock = ({
 }) => (
   <nav
     aria-label="Motion systems"
-    className="pointer-events-auto flex max-w-full gap-1 overflow-x-auto rounded-md border border-white/12 bg-black/40 p-1 shadow-[0_16px_50px_rgba(0,0,0,0.3)] backdrop-blur-xl"
+    className="pointer-events-auto flex max-w-full gap-1 overflow-x-auto rounded-md border border-border bg-sunken/40 p-1 shadow-dialog backdrop-blur-xl"
   >
     {MODE_OPTIONS.map((mode) => {
       const Icon = mode.icon;
@@ -427,10 +427,10 @@ const ModeDock = ({
         <button
           aria-pressed={isActive}
           className={cn(
-            "flex min-w-fit items-center justify-center gap-1.5 rounded-sm px-2.5 py-2 text-micro font-semibold transition-[color,background-color,transform] duration-150 active:scale-[0.97]",
+            "flex min-w-fit items-center justify-center gap-1.5 rounded-sm px-2.5 py-2 text-micro font-semibold transition-[color,background-color,transform] duration-fast active:scale-[0.97]",
             isActive
-              ? "bg-white/15 text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.16)]"
-              : "text-white/50 hover:bg-white/8 hover:text-white/85"
+              ? "bg-fill-3 text-foreground inset-shadow-highlight"
+              : "text-foreground/50 hover:bg-fill-2 hover:text-foreground/85"
           )}
           key={mode.id}
           onClick={() => onSelect(mode)}
@@ -500,7 +500,7 @@ const Inspector = ({
               System
             </PanelLabel>
             <div className="mt-2">
-              <h2 className="font-heading text-lg font-semibold tracking-[-0.035em]">
+              <h2 className="font-heading text-lg font-semibold">
                 {activeMode.name}
               </h2>
               <p className="mt-0.5 text-micro leading-relaxed text-muted-foreground">
@@ -514,7 +514,7 @@ const Inspector = ({
             <button
               aria-label={`Use ${config.ecoMode ? "high fidelity" : "adaptive"} rendering`}
               aria-pressed={config.ecoMode}
-              className="flex w-full items-center justify-between rounded-md border bg-muted/35 p-2.5 text-left transition-colors duration-150 ease hover:bg-muted/60 motion-reduce:transition-none"
+              className="flex w-full items-center justify-between rounded-md border bg-muted/35 p-2.5 text-left transition-colors duration-fast ease-out hover:bg-muted/60 motion-reduce:transition-none"
               onClick={onQualityChange}
               type="button"
             >
@@ -561,9 +561,9 @@ const Inspector = ({
                   aria-label={candidate.name}
                   aria-pressed={palette.id === candidate.id}
                   className={cn(
-                    "aspect-square rounded-sm border bg-card p-1 shadow-xs transition-[border-color,transform,box-shadow] duration-150 ease active:scale-95 motion-reduce:transition-none",
+                    "aspect-square rounded-sm border bg-card p-1 shadow-field transition-[border-color,transform,box-shadow] duration-fast ease-out active:scale-95 motion-reduce:transition-none",
                     palette.id === candidate.id
-                      ? "border-primary shadow-[0_0_0_2px_color-mix(in_oklch,var(--primary),transparent_76%)]"
+                      ? "border-primary ring-2 ring-primary/25"
                       : "hover:border-foreground/30"
                   )}
                   key={candidate.id}
@@ -572,7 +572,7 @@ const Inspector = ({
                   type="button"
                 >
                   <span
-                    className="block size-full rounded-[1px]"
+                    className="block size-full rounded-xs"
                     style={{
                       background: `linear-gradient(135deg, ${candidate.colors[0]} 12%, ${candidate.colors[1]} 48%, ${candidate.colors[2]} 78%, ${candidate.colors[3]})`,
                     }}
@@ -583,9 +583,9 @@ const Inspector = ({
                 aria-label="Custom palette"
                 aria-pressed={palette.id === CUSTOM_PALETTE_ID}
                 className={cn(
-                  "relative aspect-square rounded-sm border bg-card p-1 shadow-xs transition-[border-color,transform,box-shadow] duration-150 ease active:scale-95 motion-reduce:transition-none",
+                  "relative aspect-square rounded-sm border bg-card p-1 shadow-field transition-[border-color,transform,box-shadow] duration-fast ease-out active:scale-95 motion-reduce:transition-none",
                   palette.id === CUSTOM_PALETTE_ID
-                    ? "border-primary shadow-[0_0_0_2px_color-mix(in_oklch,var(--primary),transparent_76%)]"
+                    ? "border-primary ring-2 ring-primary/25"
                     : "hover:border-foreground/30"
                 )}
                 onClick={() => onPaletteChange(customPalette)}
@@ -593,13 +593,13 @@ const Inspector = ({
                 type="button"
               >
                 <span
-                  className="block size-full rounded-[1px]"
+                  className="block size-full rounded-xs"
                   style={{
                     background: `linear-gradient(135deg, ${customPalette.colors[0]} 12%, ${customPalette.colors[1]} 48%, ${customPalette.colors[2]} 78%, ${customPalette.colors[3]})`,
                   }}
                 />
                 <span className="absolute inset-0 grid place-items-center">
-                  <Pipette className="size-3.5 rounded-full bg-black/55 p-0.5 text-white shadow-sm" />
+                  <Pipette className="size-3.5 rounded-full bg-foreground/60 p-0.5 text-background shadow-card" />
                 </span>
               </button>
             </div>
@@ -619,7 +619,7 @@ const Inspector = ({
                       type="color"
                       value={customPalette.colors[index]}
                     />
-                    <span className="truncate text-pico text-muted-foreground">
+                    <span className="truncate text-nano text-muted-foreground">
                       {CUSTOM_COLOR_LABELS[index]}
                     </span>
                   </label>
@@ -868,7 +868,7 @@ export const WallpaperStudio = () => {
     palette,
   };
   const fullscreenControlsClassName = cn(
-    "transition-opacity duration-150 ease-out motion-reduce:transition-none",
+    "transition-opacity duration-fast ease-out motion-reduce:transition-none",
     isFullscreen &&
       !areFullscreenControlsVisible &&
       !isRandomizeMenuOpen &&
@@ -877,17 +877,17 @@ export const WallpaperStudio = () => {
 
   return (
     <Sheet>
-      <section className="flex h-full min-h-0 flex-col overflow-hidden bg-black">
+      <section className="flex h-full min-h-0 flex-col overflow-hidden bg-background">
         <header className="flex h-14 shrink-0 items-center justify-between gap-3 border-b bg-card/96 px-3 backdrop-blur-xl sm:px-4">
           <div className="flex min-w-0 items-center gap-2.5">
             <span className="grid size-8 shrink-0 place-items-center rounded-md bg-primary/12 text-primary ring-1 ring-primary/20">
               <Sparkles className="size-3.5" />
             </span>
             <div className="min-w-0">
-              <h1 className="truncate font-heading text-sm font-semibold tracking-tight">
+              <h1 className="truncate font-heading text-sm font-semibold">
                 Motion canvas
               </h1>
-              <p className="hidden font-mono text-femto text-muted-foreground uppercase tracking-[0.13em] sm:block">
+              <p className="hidden font-mono text-nano text-muted-foreground uppercase tracking-tag sm:block">
                 Generative wallpaper studio
               </p>
             </div>
@@ -915,8 +915,9 @@ export const WallpaperStudio = () => {
 
         <div className="flex min-h-0 flex-1">
           <div
+            data-world="lab"
             className={cn(
-              "relative min-w-0 flex-1 overflow-hidden fullscreen:size-full fullscreen:bg-black",
+              "relative min-w-0 flex-1 overflow-hidden fullscreen:size-full fullscreen:bg-sunken",
               isFullscreen &&
                 !areFullscreenControlsVisible &&
                 !isRandomizeMenuOpen &&
@@ -935,7 +936,7 @@ export const WallpaperStudio = () => {
               )}
             >
               <Button
-                className="border-white/15 bg-black/30 text-white backdrop-blur-xl hover:border-white/25 hover:bg-black/45"
+                className="border-border bg-sunken/30 text-foreground backdrop-blur-xl hover:border-foreground/25 hover:bg-sunken/45"
                 onClick={() => setIsPaused((current) => !current)}
                 size="icon-sm"
                 variant="outline"
@@ -955,7 +956,7 @@ export const WallpaperStudio = () => {
                 <DropdownMenuTrigger
                   render={
                     <Button
-                      className="border-white/15 bg-black/30 text-white backdrop-blur-xl hover:border-white/25 hover:bg-black/45"
+                      className="border-border bg-sunken/30 text-foreground backdrop-blur-xl hover:border-foreground/25 hover:bg-sunken/45"
                       size="sm"
                       variant="outline"
                     />
@@ -1023,7 +1024,7 @@ export const WallpaperStudio = () => {
                 </DropdownMenuContent>
               </DropdownMenu>
               <Button
-                className="border-white/15 bg-black/30 text-white backdrop-blur-xl hover:border-white/25 hover:bg-black/45"
+                className="border-border bg-sunken/30 text-foreground backdrop-blur-xl hover:border-foreground/25 hover:bg-sunken/45"
                 onClick={() => void copyShareLink()}
                 size="icon-sm"
                 variant="outline"
@@ -1034,7 +1035,7 @@ export const WallpaperStudio = () => {
                 </span>
               </Button>
               <Button
-                className="border-white/15 bg-black/30 text-white backdrop-blur-xl hover:border-white/25 hover:bg-black/45"
+                className="border-border bg-sunken/30 text-foreground backdrop-blur-xl hover:border-foreground/25 hover:bg-sunken/45"
                 onClick={() => {
                   if (isFullscreen) {
                     void document.exitFullscreen();

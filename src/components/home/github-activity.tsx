@@ -62,7 +62,7 @@ const Stat = ({
       <MonoLabel tracking="label">{label}</MonoLabel>
     </dt>
     <dd className="mt-1.5 flex items-baseline gap-2">
-      <span className="font-heading text-2xl font-semibold tracking-[-0.035em] tabular-nums sm:text-3xl">
+      <span className="font-heading text-2xl font-semibold tabular-nums sm:text-3xl">
         {value}
       </span>
       {detail ? (

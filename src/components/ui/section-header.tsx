@@ -4,21 +4,18 @@ import type { VariantProps } from "class-variance-authority";
 import { Eyebrow } from "@/components/page-header";
 import { cn } from "@/lib/utils";
 
-const sectionTitleVariants = cva(
-  "font-heading font-semibold tracking-[-0.035em] text-balance",
-  {
-    defaultVariants: {
-      size: "default",
+const sectionTitleVariants = cva("font-heading font-semibold text-balance", {
+  defaultVariants: {
+    size: "default",
+  },
+  variants: {
+    size: {
+      compact: "text-xl sm:text-2xl",
+      default: "text-2xl sm:text-3xl",
+      lg: "text-3xl sm:text-4xl",
     },
-    variants: {
-      size: {
-        compact: "text-xl sm:text-2xl",
-        default: "text-2xl sm:text-3xl",
-        lg: "text-3xl sm:text-4xl",
-      },
-    },
-  }
-);
+  },
+});
 
 export const SectionHeader = ({
   action,
@@ -43,7 +40,7 @@ export const SectionHeader = ({
   >
     {marker ? (
       <div aria-hidden="true" className="flex w-full items-center gap-3">
-        <span className="font-mono text-micro text-muted-foreground tracking-[0.18em]">
+        <span className="font-mono text-micro text-muted-foreground tracking-eyebrow">
           {marker}
         </span>
         <span className="dither-rule flex-1" />

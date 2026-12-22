@@ -72,7 +72,7 @@ const ErrorFallback = ({ error, reset }: ErrorComponentProps) => (
       <CardContent>
         <p
           aria-live="assertive"
-          className="rounded-lg bg-surface-sunken px-3 py-2 text-muted-foreground text-sm"
+          className="rounded-lg bg-sunken px-3 py-2 text-muted-foreground text-sm"
           role="alert"
         >
           {error instanceof Error && error.message

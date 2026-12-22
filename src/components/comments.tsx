@@ -85,7 +85,7 @@ const ReplyForm = ({
   };
   return (
     <form
-      className="space-y-2 rounded-lg bg-surface-sunken p-3"
+      className="space-y-2 rounded-lg bg-sunken p-3"
       onSubmit={handleSubmit}
     >
       <Textarea

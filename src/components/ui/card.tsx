@@ -12,14 +12,12 @@ const cardVariants = cva(
     },
     variants: {
       variant: {
-        default: "bg-card shadow-elevation-1",
-        glass:
-          "border-foreground/10 bg-card/78 shadow-elevation-2 backdrop-blur-xl",
+        default: "bg-card shadow-card",
+        glass: "border-foreground/10 bg-card/78 shadow-raised backdrop-blur-xl",
         interactive:
-          "bg-card shadow-elevation-1 transition-[transform,border-color,box-shadow,background-color] duration-200 ease-out hover:-translate-y-1 hover:border-primary/30 hover:shadow-elevation-2",
-        muted:
-          "bg-muted/45 shadow-[inset_0_1px_0_color-mix(in_oklch,var(--foreground),transparent_94%)]",
-        sunken: "bg-surface-sunken shadow-inner",
+          "bg-card shadow-card transition-[transform,border-color,box-shadow,background-color] duration-base ease-out hover:-translate-y-1 hover:border-primary/30 hover:shadow-raised",
+        muted: "bg-muted/45 inset-shadow-highlight",
+        sunken: "bg-sunken inset-shadow-well",
       },
     },
   }
@@ -42,7 +40,7 @@ const Card = ({
     data-variant={variant}
     className={cn(
       cardVariants({ variant }),
-      elevated && "rounded-2xl ring-1 ring-primary/8 shadow-elevation-2",
+      elevated && "rounded-2xl ring-1 ring-primary/8 shadow-raised",
       className
     )}
     {...props}
@@ -65,9 +63,8 @@ const cardTitleVariants = cva("leading-normal", {
   variants: {
     variant: {
       default: "text-base font-medium group-data-[size=sm]/card:text-sm",
-      display:
-        "font-heading text-4xl font-semibold tracking-[-0.045em] sm:text-5xl",
-      section: "font-heading text-2xl font-semibold tracking-[-0.035em]",
+      display: "font-heading text-4xl font-semibold sm:text-5xl",
+      section: "font-heading text-2xl font-semibold",
     },
   },
 });

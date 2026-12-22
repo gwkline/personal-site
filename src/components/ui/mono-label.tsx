@@ -13,7 +13,6 @@ const monoLabelVariants = cva("font-mono font-medium uppercase", {
   },
   variants: {
     size: {
-      "2xs": "text-pico",
       default: "text-micro",
       xs: "text-nano",
     },

@@ -26,7 +26,7 @@ const badgeVariants = cva(
         info: "bg-info/12 text-info ring-1 ring-info/18",
         link: "text-primary underline-offset-4 hover:underline",
         outline:
-          "border-border bg-card/65 text-foreground shadow-[inset_0_1px_0_color-mix(in_oklch,var(--foreground),transparent_94%)] [a]:hover:bg-muted [a]:hover:text-muted-foreground",
+          "border-border bg-card/65 text-foreground inset-shadow-highlight [a]:hover:bg-muted [a]:hover:text-muted-foreground",
         secondary:
           "bg-secondary text-secondary-foreground [a]:hover:bg-secondary/80",
         success: "bg-success/12 text-success ring-1 ring-success/18",

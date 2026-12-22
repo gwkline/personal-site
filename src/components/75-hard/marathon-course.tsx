@@ -262,7 +262,7 @@ export const MarathonCourseGraphic = ({
         strokeWidth="1"
       />
 
-      <g className="fill-muted-foreground font-mono text-femto uppercase tracking-[0.16em]">
+      <g className="fill-muted-foreground font-mono text-nano uppercase tracking-eyebrow">
         <text x="18" y="315">
           Staten Island
         </text>
@@ -296,7 +296,7 @@ export const MarathonCourseGraphic = ({
         strokeWidth="5"
       />
       <path
-        className="fill-none stroke-primary transition-[stroke-dashoffset] duration-700 ease-in-out motion-reduce:transition-none"
+        className="fill-none stroke-primary transition-[stroke-dashoffset] duration-reveal ease-in-out motion-reduce:transition-none"
         d={routePath}
         pathLength="100"
         strokeDasharray="100"
@@ -354,7 +354,7 @@ export const MarathonCourseGraphic = ({
             ) : null}
             <circle
               className={cn(
-                "pointer-events-none transition-[fill,stroke] duration-150 ease-out motion-reduce:transition-none",
+                "pointer-events-none transition-[fill,stroke] duration-fast ease-out motion-reduce:transition-none",
                 getMarkerClass(day),
                 day.isToday && "stroke-foreground"
               )}
@@ -368,7 +368,7 @@ export const MarathonCourseGraphic = ({
       })}
 
       <g
-        className="pointer-events-none text-primary transition-transform duration-700 ease-in-out will-change-transform motion-reduce:transition-none"
+        className="pointer-events-none text-primary transition-transform duration-reveal ease-in-out will-change-transform motion-reduce:transition-none"
         data-testid="marathon-runner"
         filter="url(#runner-shadow)"
         style={{ transform: `translate(${runner.x}px, ${runner.y}px)` }}
@@ -388,7 +388,7 @@ export const MarathonCourseGraphic = ({
         <circle className="fill-current" r="3" />
       </g>
 
-      <g className="fill-muted-foreground font-mono text-femto uppercase tracking-wider">
+      <g className="fill-muted-foreground font-mono text-nano uppercase tracking-label">
         <circle className="fill-primary" cx="48" cy="296" r="3" />
         <text x="16" y="285">
           Start
@@ -405,7 +405,7 @@ export const MarathonCourseGraphic = ({
           transform={`translate(${tooltip.x} ${tooltip.y})`}
         >
           <rect className="fill-foreground" height="27" rx="7" width="112" />
-          <text className="fill-background font-mono text-femto" x="8" y="17">
+          <text className="fill-background font-mono text-nano" x="8" y="17">
             Day {hoveredDay.dayIndex} · {getMarkerLabel(hoveredDay)}
           </text>
         </g>

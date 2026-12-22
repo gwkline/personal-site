@@ -65,7 +65,7 @@ const ProjectDetailPage = () => {
         <div className="space-y-4">
           <Eyebrow>{`${getProjectTypeLabel(project.type)} · ${project.period}`}</Eyebrow>
           <div className="space-y-3">
-            <h1 className="font-heading text-4xl font-semibold tracking-[-0.055em] text-balance sm:text-5xl">
+            <h1 className="font-heading text-4xl font-semibold text-balance sm:text-5xl">
               {project.title}
             </h1>
             <p className="max-w-2xl text-base text-muted-foreground leading-relaxed">
@@ -73,7 +73,7 @@ const ProjectDetailPage = () => {
             </p>
           </div>
 
-          <p className="font-heading text-base font-medium tracking-[-0.02em] text-foreground">
+          <p className="font-heading text-base font-medium text-foreground">
             {project.role}
           </p>
 

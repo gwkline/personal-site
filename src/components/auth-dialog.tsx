@@ -109,12 +109,12 @@ export const AuthDialog = ({
         <LogIn className="size-4" />
         {triggerLabel}
       </DialogTrigger>
-      <DialogContent className="gap-5 overflow-hidden p-0 shadow-elevation-2 sm:max-w-md">
+      <DialogContent className="gap-5 overflow-hidden p-0 shadow-raised sm:max-w-md">
         <DialogHeader className="border-b bg-muted/45 px-6 pt-6 pb-5">
           <div className="mb-1 flex size-10 items-center justify-center rounded-xl bg-info/12 text-info ring-1 ring-info/18">
             <LockKeyhole className="size-5" aria-hidden="true" />
           </div>
-          <DialogTitle className="font-heading text-2xl font-semibold tracking-[-0.035em]">
+          <DialogTitle className="font-heading text-2xl font-semibold">
             {title}
           </DialogTitle>
           <DialogDescription className="leading-relaxed">
@@ -166,7 +166,7 @@ export const AuthDialog = ({
           </div>
 
           <Tabs className="w-full" defaultValue="signin">
-            <TabsList className="grid w-full grid-cols-2 bg-surface-sunken">
+            <TabsList className="grid w-full grid-cols-2 bg-sunken">
               <TabsTrigger value="signin">Sign In</TabsTrigger>
               <TabsTrigger value="signup">Sign Up</TabsTrigger>
             </TabsList>

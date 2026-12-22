@@ -443,15 +443,15 @@ export const CommitTower = ({
   return (
     <div
       aria-hidden="true"
-      className="absolute inset-0 overflow-hidden bg-hero-night"
+      className="absolute inset-0 overflow-hidden bg-background"
       data-testid="commit-tower"
     >
       <canvas
-        className="absolute inset-0 size-full opacity-0 transition-opacity duration-700 [image-rendering:pixelated]"
+        className="absolute inset-0 size-full opacity-0 transition-opacity duration-reveal [image-rendering:pixelated]"
         ref={canvasRef}
       />
       <p
-        className="pointer-events-none absolute top-0 left-0 z-20 whitespace-nowrap rounded-md border border-hero-glow/40 bg-hero-deep/90 px-2.5 py-1 font-mono text-hero-light text-pico uppercase tracking-[0.14em] opacity-0 transition-opacity duration-150"
+        className="pointer-events-none absolute top-0 left-0 z-20 whitespace-nowrap rounded-md border border-primary/40 bg-sunken/90 px-2.5 py-1 font-mono text-accent-foreground text-nano uppercase tracking-tag opacity-0 transition-opacity duration-fast"
         ref={labelRef}
       />
     </div>

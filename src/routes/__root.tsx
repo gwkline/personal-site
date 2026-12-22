@@ -44,7 +44,7 @@ const ContentWrapper = ({ children }: { children: React.ReactNode }) => {
   const isMobile = useIsMobile();
   return (
     <div
-      className="flex flex-1 flex-col transition-[margin] duration-300 ease-in-out"
+      className="flex flex-1 flex-col transition-[margin] duration-base ease-in-out"
       style={{ marginRight: isOpen && !isMobile ? width : 0 }}
     >
       {children}

@@ -5,21 +5,18 @@ import { MonoLabel } from "@/components/ui/mono-label";
 import { Separator } from "@/components/ui/separator";
 import { cn } from "@/lib/utils";
 
-const pageTitleVariants = cva(
-  "font-heading font-semibold tracking-[-0.045em] text-balance",
-  {
-    defaultVariants: {
-      size: "default",
+const pageTitleVariants = cva("font-heading font-semibold text-balance", {
+  defaultVariants: {
+    size: "default",
+  },
+  variants: {
+    size: {
+      default: "text-4xl sm:text-5xl",
+      detail: "text-4xl sm:text-5xl md:text-6xl",
+      lg: "text-5xl sm:text-6xl md:text-7xl",
     },
-    variants: {
-      size: {
-        default: "text-4xl sm:text-5xl",
-        detail: "text-4xl sm:text-5xl md:text-6xl",
-        lg: "text-5xl sm:text-6xl md:text-7xl",
-      },
-    },
-  }
-);
+  },
+});
 
 export const Eyebrow = ({
   children,

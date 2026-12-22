@@ -15,7 +15,7 @@ import { cn } from "@/lib/utils";
 const PostGraphic = () => (
   <span
     aria-hidden="true"
-    className="size-12 shrink-0 overflow-hidden rounded-lg border bg-surface-sunken"
+    className="size-12 shrink-0 overflow-hidden rounded-lg border bg-sunken"
   >
     <svg className="size-full" viewBox="0 0 48 48">
       <path
@@ -80,7 +80,7 @@ export const ProjectCard = ({
         </MonoLabel>
       </div>
       <div className="space-y-1.5 pr-8">
-        <h3 className="font-heading text-xl font-semibold tracking-[-0.03em] text-balance">
+        <h3 className="font-heading text-xl font-semibold text-balance">
           {project.title}
         </h3>
         <p className="text-muted-foreground text-sm">{project.role}</p>
@@ -103,7 +103,7 @@ export const ProjectCard = ({
         ))}
       </div>
     </div>
-    <ArrowUpRight className="absolute top-5 right-5 size-4 text-muted-foreground transition-transform duration-200 group-hover/card:translate-x-0.5 group-hover/card:-translate-y-0.5 group-hover/card:text-primary sm:top-6 sm:right-6" />
+    <ArrowUpRight className="absolute top-5 right-5 size-4 text-muted-foreground transition-transform duration-base group-hover/card:translate-x-0.5 group-hover/card:-translate-y-0.5 group-hover/card:text-primary sm:top-6 sm:right-6" />
   </Link>
 );
 
@@ -133,7 +133,7 @@ export const PostRow = ({
         {showGraphic ? <PostGraphic /> : null}
         <div className="min-w-0 space-y-1.5">
           <div className="flex flex-wrap items-center gap-2">
-            <h3 className="font-heading font-semibold tracking-[-0.02em] transition-colors group-hover:text-info">
+            <h3 className="font-heading font-semibold transition-colors group-hover:text-info">
               {post.title}
             </h3>
             {compact

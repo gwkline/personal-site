@@ -8,11 +8,11 @@ import { formatChallengeDate, REQUIREMENT_COUNT } from "@/lib/hard75";
 import { cn } from "@/lib/utils";
 
 const trackerDayVariants = cva(
-  "group relative aspect-square min-h-11 overflow-hidden rounded-lg border font-mono text-xs tabular-nums transition-[transform,box-shadow,border-color] duration-150 ease-out focus-visible:z-10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background enabled:hover:-translate-y-0.5 enabled:hover:shadow-md enabled:active:scale-95 motion-reduce:transition-none motion-reduce:enabled:hover:translate-y-0",
+  "group relative aspect-square min-h-11 overflow-hidden rounded-lg border font-mono text-xs tabular-nums transition-[transform,box-shadow,border-color] duration-fast ease-out focus-visible:z-10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background enabled:hover:-translate-y-0.5 enabled:hover:shadow-popover enabled:active:scale-95 motion-reduce:transition-none motion-reduce:enabled:hover:translate-y-0",
   {
     variants: {
       status: {
-        complete: "border-info/50 bg-info text-white dark:text-background",
+        complete: "border-info/50 bg-info text-info-foreground",
         future: "border-border/60 bg-muted/25 text-muted-foreground/50",
         high: "border-chart-4/50 bg-chart-4/80 text-foreground",
         partial: "border-chart-4/30 bg-chart-4/25 text-foreground",
@@ -95,7 +95,7 @@ export const TrackerGrid = ({
             day.isToday &&
               "ring-2 ring-primary/80 ring-offset-2 ring-offset-background",
             selectedDay === day.dayIndex &&
-              "z-10 shadow-elevation-2 ring-2 ring-primary"
+              "z-10 shadow-raised ring-2 ring-primary"
           )}
           disabled={day.isFuture}
           key={day.dayIndex}
@@ -107,7 +107,7 @@ export const TrackerGrid = ({
           {day.isComplete ? (
             <Check className="absolute right-1.5 bottom-1.5 size-3.5 opacity-80" />
           ) : (
-            <span className="absolute right-1.5 bottom-1.5 text-pico opacity-70">
+            <span className="absolute right-1.5 bottom-1.5 text-nano opacity-70">
               {day.isFuture
                 ? "—"
                 : `${day.completedCount}/${REQUIREMENT_COUNT}`}
