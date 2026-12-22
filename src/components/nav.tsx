@@ -18,6 +18,7 @@ import { useEffect, useState } from "react";
 import { LiveStatsNav } from "@/components/live-stats";
 import { useTheme } from "@/components/theme-provider";
 import { Button } from "@/components/ui/button";
+import { Dither } from "@/components/ui/dither";
 import {
   HoverCard,
   HoverCardContent,
@@ -200,8 +201,9 @@ const NavGraphicPreview = ({ path }: Pick<NavItem, "path">) => {
     return (
       <div
         aria-hidden="true"
-        className="relative grid h-20 place-content-center overflow-hidden rounded-xl border bg-[radial-gradient(circle_at_center,color-mix(in_oklch,var(--primary)_18%,transparent),transparent_65%),var(--sunken)]"
+        className="relative isolate grid h-20 place-content-center overflow-hidden rounded-xl border bg-sunken"
       >
+        <Dither block={2} reach={0.5} />
         <span className="absolute top-2 left-2 rounded border bg-card/80 px-1.5 py-0.5 font-mono text-nano text-muted-foreground shadow-card">
           TS
         </span>
@@ -217,10 +219,16 @@ const NavGraphicPreview = ({ path }: Pick<NavItem, "path">) => {
   return (
     <div
       aria-hidden="true"
-      className="relative h-20 overflow-hidden rounded-xl border bg-[radial-gradient(circle_at_25%_30%,color-mix(in_oklch,var(--info)_35%,transparent),transparent_34%),radial-gradient(circle_at_75%_70%,color-mix(in_oklch,var(--primary)_35%,transparent),transparent_38%),var(--sunken)]"
+      className="relative isolate h-20 overflow-hidden rounded-xl border bg-sunken"
     >
-      <span className="absolute top-3 left-2 h-8 w-14 -rotate-12 rounded-full border border-info/40 bg-info/10 blur-[0.5px]" />
-      <span className="absolute right-1 bottom-2 h-7 w-12 rotate-12 rounded-full border border-primary/45 bg-primary/10 blur-[0.5px]" />
+      <Dither
+        block={2}
+        from="25% 30%"
+        reach={0.4}
+        strength="bold"
+        tone="info"
+      />
+      <Dither block={2} from="75% 70%" reach={0.36} />
       <span className="absolute inset-x-3 top-1/2 h-px -rotate-6 bg-linear-to-r from-transparent via-foreground/35 to-transparent" />
       <span className="absolute inset-x-3 top-[58%] h-px rotate-3 bg-linear-to-r from-transparent via-foreground/20 to-transparent" />
     </div>
@@ -231,8 +239,9 @@ const NavSubitemGraphic = ({ item }: { item: NavSubitem }) => {
     return (
       <span
         aria-hidden="true"
-        className="relative grid size-9 shrink-0 place-content-center overflow-hidden rounded-md border bg-[radial-gradient(circle_at_75%_20%,color-mix(in_oklch,var(--primary)_35%,transparent),transparent_45%),var(--sunken)] font-heading text-xs font-semibold shadow-card"
+        className="relative isolate grid size-9 shrink-0 place-content-center overflow-hidden rounded-md border bg-sunken font-heading text-xs font-semibold shadow-card"
       >
+        <Dither block={2} from="75% 20%" reach={0.6} strength="bold" />
         <span className="absolute inset-x-1.5 bottom-1.5 h-1 rounded-full bg-primary/20" />
         <span className="relative">{item.title.slice(0, 1)}</span>
       </span>
@@ -300,8 +309,9 @@ const NavSubitemGraphic = ({ item }: { item: NavSubitem }) => {
     return (
       <span
         aria-hidden="true"
-        className="relative size-9 shrink-0 overflow-hidden rounded-md border bg-[radial-gradient(circle_at_50%_20%,color-mix(in_oklch,var(--warning)_22%,transparent),transparent_55%),var(--sunken)]"
+        className="relative isolate size-9 shrink-0 overflow-hidden rounded-md border bg-sunken"
       >
+        <Dither block={2} from="50% 20%" reach={0.6} tone="warning" />
         <svg className="size-full" viewBox="0 0 36 36">
           <rect
             fill="color-mix(in oklch, var(--foreground) 8%, transparent)"
@@ -416,7 +426,8 @@ const NavSubitemLink = ({ item }: { item: NavSubitem }) => (
 );
 const NavHoverCard = ({ item }: { item: NavItem }) => (
   <>
-    <div className="relative bg-[radial-gradient(circle_at_88%_8%,color-mix(in_oklch,var(--primary)_14%,transparent),transparent_42%),var(--popover)] p-4">
+    <div className="relative isolate bg-popover p-4">
+      <Dither from="100% 0%" reach={0.3} />
       <div className="absolute inset-x-5 top-0 h-px bg-linear-to-r from-transparent via-primary/70 to-transparent" />
       <div className="grid grid-cols-[minmax(0,1fr)_5rem] gap-4">
         <div>

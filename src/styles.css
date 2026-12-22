@@ -408,6 +408,14 @@ kbd {
   }
 }
 
+/* Scales the reach of every <Dither> field below it. Registered so it can
+ * transition: a hovered surface grows its field block by block. */
+@property --dither-gain {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 1;
+}
+
 /* A hairline resolved the way the commit tower is: an ordered-dither
  * checker that thins out to nothing. */
 @utility dither-rule {

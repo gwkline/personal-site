@@ -7,6 +7,7 @@ import {
   Palette,
   Rocket,
 } from "lucide-react";
+import type { ComponentProps } from "react";
 import { useEffect, useState } from "react";
 
 import { Eyebrow, PageHeader } from "@/components/page-header";
@@ -40,6 +41,7 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 import { Container } from "@/components/ui/container";
+import { Dither } from "@/components/ui/dither";
 import { Grid } from "@/components/ui/grid";
 import { Input } from "@/components/ui/input";
 import { Kbd, KbdGroup } from "@/components/ui/kbd";
@@ -71,6 +73,7 @@ const sections = [
   { id: "forms", label: "Input" },
   { id: "alerts", label: "Alert" },
   { id: "stats", label: "Stat" },
+  { id: "dither", label: "Dither" },
   { id: "headers", label: "Headers" },
   { id: "tabs", label: "Tabs" },
   { id: "feedback", label: "Feedback" },
@@ -204,6 +207,21 @@ const useActiveSection = (ids: readonly string[]) => {
   }, [ids]);
   return active;
 };
+
+const ditherStories = [
+  { from: "100% 0%", label: "Corner / primary" },
+  { from: "0% 100%", label: "Corner / info", tone: "info" },
+  { from: "50% 50%", label: "Centre / warning", tone: "warning" },
+  {
+    from: "90deg",
+    label: "Linear / foreground",
+    reach: 0.8,
+    shape: "linear",
+    tone: "foreground",
+  },
+  { block: 2, from: "100% 0%", label: "Fine block / bold", strength: "bold" },
+  { block: 5, density: 1, from: "100% 0%", label: "Coarse / full density" },
+] satisfies (ComponentProps<typeof Dither> & { label: string })[];
 
 const sectionIds = sections.map((section) => section.id);
 
@@ -458,6 +476,22 @@ const StorybookPage = () => {
             variant="surface"
           />
         </div>
+      </StorySection>
+
+      <StorySection
+        description="The site's surface material: a field of one token color thresholded against a Bayer matrix, the way the commit tower is drawn. Hover a swatch to grow its field."
+        id="dither"
+        name="Dither"
+      >
+        <VariantGrid>
+          {ditherStories.map(({ label, ...field }) => (
+            <Variant key={label} label={label}>
+              <div className="relative isolate h-28 w-full overflow-hidden rounded-xl border bg-card hover:[--dither-gain:1.4]">
+                <Dither {...field} />
+              </div>
+            </Variant>
+          ))}
+        </VariantGrid>
       </StorySection>
 
       <StorySection

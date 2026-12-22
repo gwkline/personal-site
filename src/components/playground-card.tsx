@@ -7,8 +7,10 @@ import {
   Waves,
 } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
+import type { ComponentProps } from "react";
 
 import { cardVariants } from "@/components/ui/card";
+import { Dither } from "@/components/ui/dither";
 import { MonoLabel } from "@/components/ui/mono-label";
 import type {
   PlaygroundAccent,
@@ -20,24 +22,30 @@ import { cn } from "@/lib/utils";
 const accentStyles = {
   amber: {
     arrow: "group-hover/card:text-accent-foreground",
-    background:
-      "bg-[radial-gradient(circle_at_80%_12%,color-mix(in_oklch,var(--warning)_14%,transparent),transparent_40%),radial-gradient(circle_at_12%_95%,color-mix(in_oklch,var(--chart-5)_14%,transparent),transparent_42%),var(--sunken)]",
+    background: "bg-sunken",
+    dither: [
+      { from: "100% 0%", reach: 0.3, tone: "warning" },
+      { from: "0% 100%", reach: 0.2, strength: "soft", tone: "warning" },
+    ],
     eyebrow: "text-accent-foreground",
     icon: "bg-warning/12 text-accent-foreground ring-warning/25",
     line: "via-warning/70",
   },
   info: {
     arrow: "group-hover/card:text-info",
-    background:
-      "bg-[radial-gradient(circle_at_82%_12%,color-mix(in_oklch,var(--info)_15%,transparent),transparent_38%),radial-gradient(circle_at_12%_92%,color-mix(in_oklch,var(--primary)_10%,transparent),transparent_42%),var(--card)]",
+    background: "bg-card",
+    dither: [
+      { from: "100% 0%", reach: 0.3, tone: "info" },
+      { from: "0% 100%", reach: 0.2, strength: "soft", tone: "primary" },
+    ],
     eyebrow: "text-info",
     icon: "bg-info/12 text-info ring-info/20",
     line: "via-info/70",
   },
   primary: {
     arrow: "group-hover/card:text-primary",
-    background:
-      "bg-[radial-gradient(circle_at_85%_15%,color-mix(in_oklch,var(--primary)_18%,transparent),transparent_38%),var(--card)]",
+    background: "bg-card",
+    dither: [{ from: "100% 0%", reach: 0.3, tone: "primary" }],
     eyebrow: "text-primary",
     icon: "bg-primary/12 text-primary ring-primary/20",
     line: "via-primary/70",
@@ -47,6 +55,10 @@ const accentStyles = {
   {
     arrow: string;
     background: string;
+    dither: Pick<
+      ComponentProps<typeof Dither>,
+      "from" | "reach" | "strength" | "tone"
+    >[];
     eyebrow: string;
     icon: string;
     line: string;
@@ -72,9 +84,15 @@ const WallpaperVisual = () => (
     aria-hidden="true"
     className="relative my-7 h-32 overflow-hidden rounded-xl border bg-background"
   >
-    <div className="absolute inset-0 bg-[radial-gradient(circle_at_18%_20%,color-mix(in_oklch,var(--foreground)_10%,transparent),transparent_30%),radial-gradient(circle_at_82%_74%,color-mix(in_oklch,var(--primary)_12%,transparent),transparent_36%),linear-gradient(135deg,var(--background),color-mix(in_oklch,var(--primary)_7%,var(--background)))]" />
-    <div className="absolute -top-16 left-4 h-36 w-64 rotate-[-18deg] rounded-full bg-foreground/8 blur-2xl transition-transform duration-base ease-out group-hover/card:translate-x-4" />
-    <div className="absolute right-0 -bottom-14 h-32 w-56 rotate-[16deg] rounded-full bg-primary/12 blur-2xl transition-transform duration-base ease-out group-hover/card:-translate-x-3" />
+    <Dither
+      className="z-0"
+      density={0.5}
+      from="18% 20%"
+      reach={0.3}
+      strength="soft"
+      tone="foreground"
+    />
+    <Dither className="z-0" from="82% 74%" reach={0.36} />
     <svg
       className="absolute inset-0 size-full"
       preserveAspectRatio="none"
@@ -215,8 +233,9 @@ const EnduranceVisual = () => (
 const DepthsVisual = () => (
   <div
     aria-hidden="true"
-    className="relative my-7 h-32 overflow-hidden rounded-xl border bg-[radial-gradient(circle_at_50%_28%,color-mix(in_oklch,var(--warning)_14%,transparent),transparent_52%),linear-gradient(135deg,var(--background),var(--accent))]"
+    className="relative my-7 h-32 overflow-hidden rounded-xl border bg-background"
   >
+    <Dither className="z-0" from="50% 28%" reach={0.32} tone="warning" />
     <svg className="absolute inset-0 size-full" viewBox="0 0 320 128">
       <g
         className="origin-center transition-transform duration-base ease-in-out group-hover/card:scale-105"
@@ -317,13 +336,16 @@ export const PlaygroundCard = ({
     <Link
       className={cn(
         cardVariants({ variant: "interactive" }),
-        "group/card relative block overflow-hidden rounded-2xl p-6 sm:p-8",
+        "group/card relative isolate block overflow-hidden rounded-2xl p-6 hover:[--dither-gain:1.3] sm:p-8",
         styles.background,
         compact ? "min-h-72" : "min-h-96",
         className
       )}
       to={item.to}
     >
+      {styles.dither.map((field) => (
+        <Dither key={field.from} {...field} />
+      ))}
       <div
         className={cn(
           "absolute inset-x-8 top-0 h-px bg-linear-to-r from-transparent to-transparent",
