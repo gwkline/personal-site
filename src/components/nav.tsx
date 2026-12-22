@@ -164,9 +164,9 @@ const NavGraphicPreview = ({ path }: Pick<NavItem, "path">) => {
     return (
       <div
         aria-hidden="true"
-        className="relative h-20 overflow-hidden rounded-xl border bg-surface-sunken p-2"
+        className="relative h-20 overflow-hidden rounded-xl border bg-sunken p-2"
       >
-        <div className="h-full rounded-md border bg-card p-2 shadow-elevation-1">
+        <div className="h-full rounded-md border bg-card p-2 shadow-card">
           <div className="flex gap-1">
             <span className="size-1 rounded-full bg-primary/70" />
             <span className="size-1 rounded-full bg-muted-foreground/30" />
@@ -185,9 +185,9 @@ const NavGraphicPreview = ({ path }: Pick<NavItem, "path">) => {
     return (
       <div
         aria-hidden="true"
-        className="relative h-20 overflow-hidden rounded-xl border bg-surface-sunken"
+        className="relative h-20 overflow-hidden rounded-xl border bg-sunken"
       >
-        <div className="absolute inset-y-2 right-2 left-3 rotate-2 rounded-md border bg-card p-2 shadow-elevation-1">
+        <div className="absolute inset-y-2 right-2 left-3 rotate-2 rounded-md border bg-card p-2 shadow-card">
           <span className="block h-1.5 w-7 rounded-full bg-primary/55" />
           <span className="mt-2 block h-1 w-full rounded-full bg-muted-foreground/25" />
           <span className="mt-1.5 block h-1 w-11/12 rounded-full bg-muted-foreground/20" />
@@ -200,15 +200,15 @@ const NavGraphicPreview = ({ path }: Pick<NavItem, "path">) => {
     return (
       <div
         aria-hidden="true"
-        className="relative grid h-20 place-content-center overflow-hidden rounded-xl border bg-[radial-gradient(circle_at_center,color-mix(in_oklch,var(--primary)_18%,transparent),transparent_65%),var(--surface-sunken)]"
+        className="relative grid h-20 place-content-center overflow-hidden rounded-xl border bg-[radial-gradient(circle_at_center,color-mix(in_oklch,var(--primary)_18%,transparent),transparent_65%),var(--sunken)]"
       >
-        <span className="absolute top-2 left-2 rounded border bg-card/80 px-1.5 py-0.5 font-mono text-femto text-muted-foreground shadow-sm">
+        <span className="absolute top-2 left-2 rounded border bg-card/80 px-1.5 py-0.5 font-mono text-nano text-muted-foreground shadow-card">
           TS
         </span>
-        <span className="absolute right-2 bottom-2 rounded border bg-card/80 px-1.5 py-0.5 font-mono text-femto text-muted-foreground shadow-sm">
+        <span className="absolute right-2 bottom-2 rounded border bg-card/80 px-1.5 py-0.5 font-mono text-nano text-muted-foreground shadow-card">
           AI
         </span>
-        <span className="grid size-10 place-content-center rounded-xl border bg-card shadow-elevation-2">
+        <span className="grid size-10 place-content-center rounded-xl border bg-card shadow-raised">
           <img alt="" height="22" src="/logo.png" width="22" />
         </span>
       </div>
@@ -217,7 +217,7 @@ const NavGraphicPreview = ({ path }: Pick<NavItem, "path">) => {
   return (
     <div
       aria-hidden="true"
-      className="relative h-20 overflow-hidden rounded-xl border bg-[radial-gradient(circle_at_25%_30%,color-mix(in_oklch,var(--info)_35%,transparent),transparent_34%),radial-gradient(circle_at_75%_70%,color-mix(in_oklch,var(--primary)_35%,transparent),transparent_38%),var(--surface-sunken)]"
+      className="relative h-20 overflow-hidden rounded-xl border bg-[radial-gradient(circle_at_25%_30%,color-mix(in_oklch,var(--info)_35%,transparent),transparent_34%),radial-gradient(circle_at_75%_70%,color-mix(in_oklch,var(--primary)_35%,transparent),transparent_38%),var(--sunken)]"
     >
       <span className="absolute top-3 left-2 h-8 w-14 -rotate-12 rounded-full border border-info/40 bg-info/10 blur-[0.5px]" />
       <span className="absolute right-1 bottom-2 h-7 w-12 rotate-12 rounded-full border border-primary/45 bg-primary/10 blur-[0.5px]" />
@@ -231,7 +231,7 @@ const NavSubitemGraphic = ({ item }: { item: NavSubitem }) => {
     return (
       <span
         aria-hidden="true"
-        className="relative grid size-9 shrink-0 place-content-center overflow-hidden rounded-md border bg-[radial-gradient(circle_at_75%_20%,color-mix(in_oklch,var(--primary)_35%,transparent),transparent_45%),var(--surface-sunken)] font-heading text-xs font-semibold shadow-sm"
+        className="relative grid size-9 shrink-0 place-content-center overflow-hidden rounded-md border bg-[radial-gradient(circle_at_75%_20%,color-mix(in_oklch,var(--primary)_35%,transparent),transparent_45%),var(--sunken)] font-heading text-xs font-semibold shadow-card"
       >
         <span className="absolute inset-x-1.5 bottom-1.5 h-1 rounded-full bg-primary/20" />
         <span className="relative">{item.title.slice(0, 1)}</span>
@@ -242,9 +242,9 @@ const NavSubitemGraphic = ({ item }: { item: NavSubitem }) => {
     return (
       <span
         aria-hidden="true"
-        className="relative size-9 shrink-0 overflow-hidden rounded-md border bg-surface-sunken p-1.5"
+        className="relative size-9 shrink-0 overflow-hidden rounded-md border bg-sunken p-1.5"
       >
-        <span className="block h-full rotate-3 rounded-[0.2rem] border bg-card p-1 shadow-sm">
+        <span className="block h-full rotate-3 rounded-xs border bg-card p-1 shadow-card">
           <span className="block h-0.5 w-3 rounded-full bg-primary/60" />
           <span className="mt-1 block h-px w-full rounded-full bg-muted-foreground/25" />
           <span className="mt-1 block h-px w-4/5 rounded-full bg-muted-foreground/20" />
@@ -256,9 +256,9 @@ const NavSubitemGraphic = ({ item }: { item: NavSubitem }) => {
     return (
       <span
         aria-hidden="true"
-        className="relative grid size-9 shrink-0 place-content-center overflow-hidden rounded-md border bg-[linear-gradient(135deg,color-mix(in_oklch,var(--primary)_16%,transparent),transparent_55%),var(--surface-sunken)]"
+        className="relative grid size-9 shrink-0 place-content-center overflow-hidden rounded-md border bg-[linear-gradient(135deg,color-mix(in_oklch,var(--primary)_16%,transparent),transparent_55%),var(--sunken)]"
       >
-        <span className="size-3 rounded-sm border border-primary/40 bg-primary/15 shadow-[7px_7px_0_color-mix(in_oklch,var(--info)_20%,transparent)]" />
+        <span className="size-3 rounded-sm border border-primary/40 relative bg-primary/15 after:absolute after:top-1.5 after:left-1.5 after:-z-10 after:size-3 after:rounded-sm after:bg-info/20" />
       </span>
     );
   }
@@ -266,7 +266,7 @@ const NavSubitemGraphic = ({ item }: { item: NavSubitem }) => {
     return (
       <span
         aria-hidden="true"
-        className="size-9 shrink-0 overflow-hidden rounded-md border bg-surface-sunken"
+        className="size-9 shrink-0 overflow-hidden rounded-md border bg-sunken"
       >
         <svg className="size-full" viewBox="0 0 36 36">
           <path
@@ -300,14 +300,14 @@ const NavSubitemGraphic = ({ item }: { item: NavSubitem }) => {
     return (
       <span
         aria-hidden="true"
-        className="relative size-9 shrink-0 overflow-hidden rounded-md border bg-[radial-gradient(circle_at_50%_20%,color-mix(in_oklch,#e9a23b_22%,transparent),transparent_55%),var(--surface-sunken)]"
+        className="relative size-9 shrink-0 overflow-hidden rounded-md border bg-[radial-gradient(circle_at_50%_20%,color-mix(in_oklch,var(--warning)_22%,transparent),transparent_55%),var(--sunken)]"
       >
         <svg className="size-full" viewBox="0 0 36 36">
           <rect
             fill="color-mix(in oklch, var(--foreground) 8%, transparent)"
             height="18"
             rx="1.5"
-            stroke="color-mix(in oklch, #e9a23b 55%, var(--border))"
+            stroke="color-mix(in oklch, var(--warning) 55%, var(--border))"
             strokeWidth="1.25"
             width="14"
             x="11"
@@ -316,14 +316,14 @@ const NavSubitemGraphic = ({ item }: { item: NavSubitem }) => {
           <path
             d="M14 18V14.5C14 12.6 15.6 11 17.5 11C19.4 11 21 12.6 21 14.5V18"
             fill="none"
-            stroke="color-mix(in oklch, #e9a23b 70%, var(--foreground))"
+            stroke="color-mix(in oklch, var(--warning) 70%, var(--foreground))"
             strokeLinecap="round"
             strokeWidth="1.35"
           />
           <circle
             cx="20.25"
             cy="20.5"
-            fill="color-mix(in oklch, #e9a23b 75%, var(--foreground))"
+            fill="color-mix(in oklch, var(--warning) 75%, var(--foreground))"
             r="1.1"
           />
           <path
@@ -341,7 +341,7 @@ const NavSubitemGraphic = ({ item }: { item: NavSubitem }) => {
     return (
       <span
         aria-hidden="true"
-        className="size-9 shrink-0 overflow-hidden rounded-md border bg-surface-sunken"
+        className="size-9 shrink-0 overflow-hidden rounded-md border bg-sunken"
       >
         <svg className="size-full" viewBox="0 0 36 36">
           <circle
@@ -382,7 +382,7 @@ const NavSubitemGraphic = ({ item }: { item: NavSubitem }) => {
   return (
     <span
       aria-hidden="true"
-      className="relative grid size-9 shrink-0 place-content-center overflow-hidden rounded-md border bg-surface-sunken font-heading text-xs font-semibold"
+      className="relative grid size-9 shrink-0 place-content-center overflow-hidden rounded-md border bg-sunken font-heading text-xs font-semibold"
     >
       {item.title.slice(0, 1)}
     </span>
@@ -428,7 +428,7 @@ const NavHoverCard = ({ item }: { item: NavItem }) => (
               <MonoLabel size="xs" tone="primary" tracking="eyebrow">
                 {item.eyebrow}
               </MonoLabel>
-              <p className="mt-1 font-heading text-base font-semibold tracking-[-0.02em]">
+              <p className="mt-1 font-heading text-base font-semibold">
                 {item.title}
               </p>
             </div>
@@ -446,7 +446,7 @@ const NavHoverCard = ({ item }: { item: NavItem }) => (
       ))}
     </div>
     <Link
-      className="flex items-center justify-between border-t bg-surface-sunken/60 px-4 py-2.5 font-medium text-xs transition-colors hover:text-primary focus-visible:text-primary focus-visible:outline-none"
+      className="flex items-center justify-between border-t bg-sunken/60 px-4 py-2.5 font-medium text-xs transition-colors hover:text-primary focus-visible:text-primary focus-visible:outline-none"
       to={item.path}
     >
       <span>{item.allLabel}</span>
@@ -470,7 +470,7 @@ const DesktopNav = ({ isActive }: { isActive: (path: string) => boolean }) => (
                       className={cn(
                         "rounded-lg px-3 py-2 font-medium text-sm transition-[color,background-color,box-shadow]",
                         active
-                          ? "bg-card text-foreground shadow-elevation-1"
+                          ? "bg-card text-foreground shadow-card"
                           : "text-muted-foreground hover:bg-muted/65 hover:text-foreground"
                       )}
                       to={item.path}
@@ -485,7 +485,7 @@ const DesktopNav = ({ isActive }: { isActive: (path: string) => boolean }) => (
         </ul>
         <HoverCardContent
           align="start"
-          className="w-80 overflow-hidden p-0 shadow-elevation-3"
+          className="w-80 overflow-hidden p-0 shadow-dialog"
           sideOffset={10}
         >
           {payload ? <NavHoverCard item={payload} /> : null}
@@ -582,7 +582,7 @@ const MobileNav = ({ isActive }: { isActive: (path: string) => boolean }) => {
                   className={cn(
                     "rounded-lg px-3 py-2.5 font-semibold text-sm transition-colors",
                     isActive(item.path)
-                      ? "bg-primary text-primary-foreground shadow-elevation-1"
+                      ? "bg-primary text-primary-foreground shadow-card"
                       : "text-muted-foreground hover:bg-accent hover:text-accent-foreground"
                   )}
                   to={item.path}
@@ -597,7 +597,7 @@ const MobileNav = ({ isActive }: { isActive: (path: string) => boolean }) => {
         <Separator />
 
         <div className="p-4">
-          <p className="mb-3 px-3 font-medium text-muted-foreground text-xs uppercase tracking-wider">
+          <p className="mb-3 px-3 font-medium text-muted-foreground text-xs uppercase tracking-label">
             Connect
           </p>
           <div className="flex flex-col gap-1">
@@ -671,7 +671,7 @@ const ContactPopover = () => {
                   render={
                     <a
                       className={cn(
-                        "absolute flex size-9 items-center justify-center rounded-full border bg-background shadow-md transition-all duration-300 ease-out hover:scale-110 hover:bg-accent",
+                        "absolute flex size-9 items-center justify-center rounded-full border bg-background shadow-popover transition-all duration-base ease-out hover:scale-110 hover:bg-accent",
                         isOpen ? "scale-100 opacity-100" : "scale-0 opacity-0"
                       )}
                       href={link.href}
@@ -729,10 +729,10 @@ export const Navbar = () => {
           <MobileNav isActive={isActive} />
 
           <Link
-            className="group flex items-center gap-2.5 font-semibold tracking-tight"
+            className="group flex items-center gap-2.5 font-semibold"
             to="/"
           >
-            <span className="flex size-8 items-center justify-center rounded-lg border bg-card shadow-elevation-1 transition-transform group-hover:-translate-y-0.5">
+            <span className="flex size-8 items-center justify-center rounded-lg border bg-card shadow-card transition-transform group-hover:-translate-y-0.5">
               <img alt="" height="auto" src="/logo.png" width={18} />
             </span>
             <span className="hidden text-sm sm:inline">Gavin Kline</span>
@@ -774,7 +774,7 @@ export const Navbar = () => {
       <div className="relative h-px w-full bg-border">
         {isWritingPage ? (
           <div
-            className="absolute inset-y-0 left-0 bg-primary shadow-[0_0_10px_color-mix(in_oklch,var(--primary),transparent_20%)] transition-[width] duration-100 ease-out"
+            className="absolute inset-y-0 left-0 bg-primary shadow-glow transition-[width] duration-instant ease-out"
             style={{ width: `${readingProgress}%` }}
           />
         ) : null}

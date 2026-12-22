@@ -172,7 +172,7 @@ export const WallpaperCanvas = forwardRef<
   return (
     <div
       className={cn(
-        "relative size-full min-h-[30rem] overflow-hidden bg-black fullscreen:min-h-screen fullscreen:rounded-none",
+        "relative size-full min-h-[30rem] overflow-hidden bg-sunken fullscreen:min-h-screen fullscreen:rounded-none",
         className
       )}
     >

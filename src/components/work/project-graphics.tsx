@@ -3,7 +3,7 @@ import type { Project } from "@/lib/projects";
 const PmIvasGraphic = () => (
   <div
     aria-hidden="true"
-    className="h-24 overflow-hidden rounded-xl border bg-surface-sunken"
+    className="h-24 overflow-hidden rounded-xl border bg-sunken"
   >
     <svg className="size-full" viewBox="0 0 320 96">
       <g fill="none" stroke="var(--border)" strokeOpacity="0.42">
@@ -66,7 +66,7 @@ const PmIvasGraphic = () => (
 const PlantryGraphic = () => (
   <div
     aria-hidden="true"
-    className="h-24 overflow-hidden rounded-xl border bg-surface-sunken"
+    className="h-24 overflow-hidden rounded-xl border bg-sunken"
   >
     <svg className="size-full" viewBox="0 0 320 96">
       <rect
@@ -117,21 +117,21 @@ const PlantryGraphic = () => (
 const PersonalSiteGraphic = () => (
   <div
     aria-hidden="true"
-    className="h-24 overflow-hidden rounded-xl border bg-art-panel"
+    className="h-24 overflow-hidden rounded-xl border bg-sunken"
   >
     <svg className="size-full" viewBox="0 0 320 96">
-      <rect fill="#07080c" height="96" width="320" />
+      <rect fill="var(--sunken)" height="96" width="320" />
       <path
         d="M0 72C32 58 62 66 94 49C132 28 172 39 209 24C252 6 286 18 320 8V96H0Z"
-        fill="#15151a"
+        fill="var(--muted)"
         fillOpacity="0.82"
       />
       <path
         d="M0 79C44 61 72 83 119 61C160 42 196 62 237 43C272 27 294 34 320 25V96H0Z"
-        fill="#f09a58"
+        fill="var(--primary)"
         fillOpacity="0.13"
       />
-      <g fill="#f6c08f" opacity="0.52">
+      <g fill="var(--accent-foreground)" opacity="0.52">
         <circle cx="48" cy="33" r="1.4" />
         <circle cx="82" cy="58" r="1" />
         <circle cx="126" cy="42" r="1.2" />
@@ -140,17 +140,17 @@ const PersonalSiteGraphic = () => (
         <circle cx="276" cy="47" r="1" />
       </g>
       <rect
-        fill="rgba(7,8,12,0.82)"
+        fill="color-mix(in oklch, var(--sunken) 82%, transparent)"
         height="34"
         rx="8"
-        stroke="rgba(246,192,143,0.28)"
+        stroke="color-mix(in oklch, var(--accent-foreground) 28%, transparent)"
         width="112"
         x="24"
         y="20"
       />
       <path
         d="M38 34H98M38 42H78"
-        stroke="#f4f0e8"
+        stroke="var(--foreground)"
         strokeLinecap="round"
         strokeOpacity="0.66"
         strokeWidth="2"
@@ -162,7 +162,7 @@ const PersonalSiteGraphic = () => (
 const FullStackSkeletonGraphic = () => (
   <div
     aria-hidden="true"
-    className="h-24 overflow-hidden rounded-xl border bg-surface-sunken"
+    className="h-24 overflow-hidden rounded-xl border bg-sunken"
   >
     <svg className="size-full" viewBox="0 0 320 96">
       <g fill="var(--card)" stroke="var(--border)">
@@ -199,7 +199,7 @@ const FullStackSkeletonGraphic = () => (
 const ArtestianGraphic = () => (
   <div
     aria-hidden="true"
-    className="h-24 overflow-hidden rounded-xl border bg-surface-sunken"
+    className="h-24 overflow-hidden rounded-xl border bg-sunken"
   >
     <svg className="size-full" viewBox="0 0 320 96">
       <rect
@@ -250,7 +250,7 @@ const ArtestianGraphic = () => (
 const AbstractProjectGraphic = ({ project }: { project: Project }) => (
   <div
     aria-hidden="true"
-    className="h-24 overflow-hidden rounded-xl border bg-surface-sunken"
+    className="h-24 overflow-hidden rounded-xl border bg-sunken"
   >
     <svg className="size-full" viewBox="0 0 320 96">
       <g fill="var(--card)" stroke="var(--border)">
@@ -292,7 +292,7 @@ export const ProjectGraphic = ({ project }: { project: Project }) => {
     return (
       <div
         aria-hidden="true"
-        className="h-24 overflow-hidden rounded-xl border bg-surface-sunken"
+        className="h-24 overflow-hidden rounded-xl border bg-sunken"
       >
         <svg className="size-full" viewBox="0 0 320 96">
           <defs>
@@ -401,7 +401,7 @@ export const ProjectGraphic = ({ project }: { project: Project }) => {
     return (
       <div
         aria-hidden="true"
-        className="h-24 overflow-hidden rounded-xl border bg-surface-sunken"
+        className="h-24 overflow-hidden rounded-xl border bg-sunken"
       >
         <svg className="size-full" viewBox="0 0 320 96">
           <rect
@@ -464,7 +464,7 @@ export const ProjectGraphic = ({ project }: { project: Project }) => {
             y="67"
           />
           <rect
-            fill="var(--surface-sunken)"
+            fill="var(--sunken)"
             height="37"
             rx="6"
             stroke="var(--border)"
@@ -530,7 +530,7 @@ export const ProjectGraphic = ({ project }: { project: Project }) => {
     return (
       <div
         aria-hidden="true"
-        className="h-24 overflow-hidden rounded-xl border bg-surface-sunken"
+        className="h-24 overflow-hidden rounded-xl border bg-sunken"
       >
         <svg className="size-full" viewBox="0 0 320 96">
           <rect

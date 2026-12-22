@@ -162,13 +162,29 @@ const getMarkerLabel = (day: ChallengeDay) => {
   return "Unlogged";
 };
 
+const TOOLTIP_WIDTH = 160;
+const TOOLTIP_HEIGHT = 27;
+const TOOLTIP_GAP = 10;
+const VIEW_WIDTH = 540;
+const VIEW_TOP = 20;
+
 const getTooltipPosition = (marker: Point | null) => {
   if (!marker) {
     return { x: 0, y: 0 };
   }
+  const fitsBeside = marker.x + TOOLTIP_GAP + TOOLTIP_WIDTH <= VIEW_WIDTH;
+  if (fitsBeside) {
+    return {
+      x: marker.x + TOOLTIP_GAP,
+      y: Math.max(marker.y - 16, VIEW_TOP + 8),
+    };
+  }
+  // Near the right edge, pin to the edge and sit above the marker (below it
+  // when there is no room) so the label never slides under the summary card.
+  const above = marker.y - TOOLTIP_GAP - TOOLTIP_HEIGHT;
   return {
-    x: marker.x > 390 ? marker.x - 122 : marker.x + 10,
-    y: Math.max(marker.y - 16, 28),
+    x: VIEW_WIDTH - TOOLTIP_WIDTH - 4,
+    y: above >= VIEW_TOP + 4 ? above : marker.y + TOOLTIP_GAP,
   };
 };
 
@@ -262,7 +278,7 @@ export const MarathonCourseGraphic = ({
         strokeWidth="1"
       />
 
-      <g className="fill-muted-foreground font-mono text-femto uppercase tracking-[0.16em]">
+      <g className="fill-muted-foreground font-mono text-nano uppercase tracking-eyebrow">
         <text x="18" y="315">
           Staten Island
         </text>
@@ -296,7 +312,7 @@ export const MarathonCourseGraphic = ({
         strokeWidth="5"
       />
       <path
-        className="fill-none stroke-primary transition-[stroke-dashoffset] duration-700 ease-in-out motion-reduce:transition-none"
+        className="fill-none stroke-primary transition-[stroke-dashoffset] duration-reveal ease-in-out motion-reduce:transition-none"
         d={routePath}
         pathLength="100"
         strokeDasharray="100"
@@ -354,7 +370,7 @@ export const MarathonCourseGraphic = ({
             ) : null}
             <circle
               className={cn(
-                "pointer-events-none transition-[fill,stroke] duration-150 ease-out motion-reduce:transition-none",
+                "pointer-events-none transition-[fill,stroke] duration-fast ease-out motion-reduce:transition-none",
                 getMarkerClass(day),
                 day.isToday && "stroke-foreground"
               )}
@@ -368,7 +384,7 @@ export const MarathonCourseGraphic = ({
       })}
 
       <g
-        className="pointer-events-none text-primary transition-transform duration-700 ease-in-out will-change-transform motion-reduce:transition-none"
+        className="pointer-events-none text-primary transition-transform duration-reveal ease-in-out will-change-transform motion-reduce:transition-none"
         data-testid="marathon-runner"
         filter="url(#runner-shadow)"
         style={{ transform: `translate(${runner.x}px, ${runner.y}px)` }}
@@ -388,7 +404,7 @@ export const MarathonCourseGraphic = ({
         <circle className="fill-current" r="3" />
       </g>
 
-      <g className="fill-muted-foreground font-mono text-femto uppercase tracking-wider">
+      <g className="fill-muted-foreground font-mono text-nano uppercase tracking-label">
         <circle className="fill-primary" cx="48" cy="296" r="3" />
         <text x="16" y="285">
           Start
@@ -404,8 +420,13 @@ export const MarathonCourseGraphic = ({
           className="pointer-events-none"
           transform={`translate(${tooltip.x} ${tooltip.y})`}
         >
-          <rect className="fill-foreground" height="27" rx="7" width="112" />
-          <text className="fill-background font-mono text-femto" x="8" y="17">
+          <rect
+            className="fill-foreground"
+            height={TOOLTIP_HEIGHT}
+            rx="7"
+            width={TOOLTIP_WIDTH}
+          />
+          <text className="fill-background font-mono text-nano" x="8" y="17">
             Day {hoveredDay.dayIndex} · {getMarkerLabel(hoveredDay)}
           </text>
         </g>

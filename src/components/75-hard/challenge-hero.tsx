@@ -21,7 +21,7 @@ import type { ChallengeDay } from "@/lib/hard75";
 
 const JourneySummary = () => (
   <div className="relative z-10 mb-3 md:absolute md:top-3 md:left-3 md:mb-0">
-    <div className="grid gap-2 rounded-lg bg-card/90 p-3 shadow-elevation-1 ring-1 ring-foreground/10 backdrop-blur-xl md:gap-3">
+    <div className="grid gap-2 rounded-lg bg-card/90 p-3 shadow-card ring-1 ring-foreground/10 backdrop-blur-xl md:gap-3">
       <span className="flex items-center gap-2 text-muted-foreground text-xs">
         <CalendarDays className="size-4 text-primary" />
         Challenge start · Jul 13
@@ -35,7 +35,7 @@ const JourneySummary = () => (
         NYC Marathon · November
       </span>
     </div>
-    <span className="mt-2 hidden items-center gap-2 rounded-full bg-card/90 px-3 py-1.5 text-muted-foreground text-xs shadow-elevation-1 ring-1 ring-foreground/10 backdrop-blur-xl sm:inline-flex">
+    <span className="mt-2 hidden items-center gap-2 rounded-full bg-card/90 px-3 py-1.5 text-muted-foreground text-xs shadow-card ring-1 ring-foreground/10 backdrop-blur-xl sm:inline-flex">
       <MousePointer2 className="size-4" />
       Select a day on the route
     </span>
@@ -85,7 +85,7 @@ export const ChallengeHero = ({
       </CardHeader>
 
       <CardContent className="grid items-stretch gap-5 md:grid-cols-[minmax(0,1fr)_14rem]">
-        <div className="relative overflow-hidden rounded-xl border bg-surface-sunken p-3 sm:min-h-80 sm:p-0">
+        <div className="relative overflow-hidden rounded-xl border bg-sunken p-3 sm:min-h-80 sm:p-0">
           <JourneySummary />
           <MarathonCourseGraphic
             className="h-auto min-h-56 sm:h-full"

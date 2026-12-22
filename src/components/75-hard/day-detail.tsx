@@ -76,7 +76,7 @@ const ReadOnlyDay = ({ day }: { day: ChallengeDay }) => (
             "flex min-h-11 items-center justify-between rounded-xl border px-3.5 py-2.5",
             day[requirement.key]
               ? "border-info/30 bg-info/10"
-              : "bg-surface-sunken text-muted-foreground"
+              : "bg-sunken text-muted-foreground"
           )}
           key={requirement.key}
         >
@@ -84,7 +84,7 @@ const ReadOnlyDay = ({ day }: { day: ChallengeDay }) => (
           <span
             className={cn(
               "grid size-6 place-content-center rounded-full",
-              day[requirement.key] && "bg-info text-white dark:text-background"
+              day[requirement.key] && "bg-info text-info-foreground"
             )}
           >
             {day[requirement.key] ? <Check className="size-3.5" /> : "—"}
@@ -93,10 +93,10 @@ const ReadOnlyDay = ({ day }: { day: ChallengeDay }) => (
       ))}
     </div>
     {day.runMiles !== undefined || day.note ? (
-      <div className="grid gap-4 rounded-xl border bg-surface-sunken p-4">
+      <div className="grid gap-4 rounded-xl border bg-sunken p-4">
         {day.runMiles === undefined ? null : (
           <div>
-            <p className="font-mono text-nano text-muted-foreground uppercase tracking-wider">
+            <p className="font-mono text-nano text-muted-foreground uppercase tracking-label">
               Running
             </p>
             <p className="mt-1 font-mono text-xl tabular-nums">
@@ -106,7 +106,7 @@ const ReadOnlyDay = ({ day }: { day: ChallengeDay }) => (
         )}
         {day.note ? (
           <div>
-            <p className="font-mono text-nano text-muted-foreground uppercase tracking-wider">
+            <p className="font-mono text-nano text-muted-foreground uppercase tracking-label">
               Field note
             </p>
             <p className="mt-1 text-sm leading-relaxed">{day.note}</p>
@@ -349,7 +349,7 @@ const OwnerDayEditor = ({ day }: { day: ChallengeDay }) => {
                 className="aspect-4/3 w-full object-cover"
                 src={day.progressPhotoUrl}
               />
-              <div className="flex items-center justify-between border-t bg-surface-sunken p-2.5 text-muted-foreground text-xs">
+              <div className="flex items-center justify-between border-t bg-sunken p-2.5 text-muted-foreground text-xs">
                 <span className="flex items-center gap-1.5">
                   <Lock className="size-3.5" />
                   Only you
@@ -365,7 +365,7 @@ const OwnerDayEditor = ({ day }: { day: ChallengeDay }) => {
               </div>
             </div>
           ) : (
-            <div className="grid min-h-32 place-content-center rounded-xl border border-dashed bg-surface-sunken text-center">
+            <div className="grid min-h-32 place-content-center rounded-xl border border-dashed bg-sunken text-center">
               <Camera className="mx-auto mb-2 size-5 text-muted-foreground" />
               <p className="text-muted-foreground text-xs">No progress photo</p>
             </div>
@@ -414,7 +414,7 @@ const OwnerDayEditor = ({ day }: { day: ChallengeDay }) => {
                 className="aspect-4/3 w-full object-cover"
                 src={day.publicPhotoUrl}
               />
-              <div className="flex items-center justify-between border-t bg-surface-sunken p-2.5 text-muted-foreground text-xs">
+              <div className="flex items-center justify-between border-t bg-sunken p-2.5 text-muted-foreground text-xs">
                 <span className="flex items-center gap-1.5">
                   <Eye className="size-3.5" />
                   Public
@@ -430,7 +430,7 @@ const OwnerDayEditor = ({ day }: { day: ChallengeDay }) => {
               </div>
             </div>
           ) : (
-            <div className="grid min-h-32 place-content-center rounded-xl border border-dashed bg-surface-sunken text-center">
+            <div className="grid min-h-32 place-content-center rounded-xl border border-dashed bg-sunken text-center">
               <ImagePlus className="mx-auto mb-2 size-5 text-muted-foreground" />
               <p className="text-muted-foreground text-xs">No public photo</p>
             </div>
@@ -471,10 +471,10 @@ export const DayDetail = ({
           <DrawerHeader className="mx-auto w-full max-w-2xl border-b pb-4 text-left">
             <div className="flex items-start justify-between gap-4">
               <div>
-                <p className="mb-1 font-mono text-nano text-muted-foreground uppercase tracking-[0.2em]">
+                <p className="mb-1 font-mono text-nano text-muted-foreground uppercase tracking-eyebrow">
                   Day {day.dayIndex} of 75
                 </p>
-                <DrawerTitle className="font-heading text-3xl font-semibold tracking-[-0.035em]">
+                <DrawerTitle className="font-heading text-3xl font-semibold">
                   {formatChallengeDate(day.date, {
                     day: "numeric",
                     month: "long",

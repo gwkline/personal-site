@@ -10,7 +10,7 @@ const StoryCanvas = ({
 }) => (
   <div
     className={cn(
-      "rounded-xl border bg-surface-sunken/40 p-4 [background-image:radial-gradient(color-mix(in_oklch,var(--border)_75%,transparent)_1px,transparent_1px)] [background-size:14px_14px] sm:p-6",
+      "rounded-xl border bg-sunken/40 p-4 [background-image:radial-gradient(color-mix(in_oklch,var(--border)_75%,transparent)_1px,transparent_1px)] [background-size:14px_14px] sm:p-6",
       className
     )}
     data-slot="story-canvas"
@@ -80,7 +80,7 @@ export const Variant = ({
     className={cn("flex min-w-0 flex-col gap-2.5", className)}
     data-slot="variant"
   >
-    <span className="font-mono text-nano text-muted-foreground uppercase tracking-[0.12em]">
+    <span className="font-mono text-nano text-muted-foreground uppercase tracking-tag">
       {label}
     </span>
     <div className="flex flex-wrap items-center gap-2">{children}</div>

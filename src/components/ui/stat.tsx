@@ -11,9 +11,9 @@ const statVariants = cva("space-y-1.5", {
     variant: {
       default: "",
       panel:
-        "rounded-xl border border-transparent bg-muted/60 p-3.5 shadow-[inset_0_1px_0_color-mix(in_oklch,var(--foreground),transparent_94%)]",
+        "rounded-xl border border-transparent bg-muted/60 p-3.5 inset-shadow-highlight",
       surface:
-        "rounded-xl border bg-card/90 p-3.5 shadow-elevation-1 backdrop-blur-sm",
+        "rounded-xl border bg-card/90 p-3.5 shadow-card backdrop-blur-sm",
     },
   },
 });
@@ -33,13 +33,11 @@ export const Stat = ({
   value: React.ReactNode;
 } & VariantProps<typeof statVariants>) => (
   <div className={cn(statVariants({ variant }), className)} data-slot="stat">
-    <p className="flex items-center justify-between gap-2 font-medium text-micro text-muted-foreground uppercase tracking-[0.08em]">
+    <p className="flex items-center justify-between gap-2 font-medium text-micro text-muted-foreground uppercase tracking-label">
       {label}
       {icon}
     </p>
-    <p className="font-mono text-2xl font-medium tracking-tight tabular-nums">
-      {value}
-    </p>
+    <p className="font-mono text-2xl font-medium tabular-nums">{value}</p>
     {detail ? <p className="text-muted-foreground text-xs">{detail}</p> : null}
   </div>
 );

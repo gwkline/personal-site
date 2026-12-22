@@ -235,7 +235,7 @@ const SidebarReplyItem = ({ reply }: { reply: Doc<"comments"> }) => {
     <div className="group flex items-start gap-2 rounded border-l-2 border-l-primary/20 bg-muted/30 p-2">
       <Avatar className="size-5 shrink-0">
         <AvatarImage alt={reply.userName} src={reply.userImage} />
-        <AvatarFallback className="text-femto">
+        <AvatarFallback className="text-nano">
           {getInitials(reply.userName)}
         </AvatarFallback>
       </Avatar>
@@ -244,7 +244,7 @@ const SidebarReplyItem = ({ reply }: { reply: Doc<"comments"> }) => {
           <span className="truncate font-medium text-nano">
             {reply.userName}
           </span>
-          <span className="text-pico text-muted-foreground">
+          <span className="text-nano text-muted-foreground">
             {formatDistanceToNow(new Date(reply.createdAt), {
               addSuffix: true,
             })}
@@ -477,7 +477,7 @@ export const CommentsSidebar = () => {
   return (
     <aside
       className={cn(
-        "fixed top-16 right-0 z-40 h-[calc(var(--app-height,100dvh)-4rem)] border-l bg-card/96 shadow-elevation-3 backdrop-blur-xl transition-transform duration-300 ease-in-out",
+        "fixed top-16 right-0 z-40 h-[calc(var(--app-height,100dvh)-4rem)] border-l bg-card/96 shadow-dialog backdrop-blur-xl transition-transform duration-base ease-in-out",
         isOpen ? "translate-x-0" : "translate-x-full",
         isMobile && "w-full"
       )}
@@ -491,7 +491,7 @@ export const CommentsSidebar = () => {
           onMouseDown={handleMouseDown}
           type="button"
         >
-          <span className="flex h-10 w-3 items-center justify-center rounded-full border bg-muted shadow-elevation-1">
+          <span className="flex h-10 w-3 items-center justify-center rounded-full border bg-muted shadow-card">
             <GripVertical className="size-3 text-muted-foreground" />
           </span>
         </button>

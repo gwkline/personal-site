@@ -16,11 +16,11 @@ const BAR_WIDTH = 0.72;
 const MIN_BAR = 1.5;
 
 const TONE_CLASSES = [
-  "fill-hero-haze/25",
-  "fill-hero-blue",
-  "fill-hero-glow/70",
-  "fill-hero-glow",
-  "fill-hero-light",
+  "fill-muted-foreground/25",
+  "fill-info",
+  "fill-primary/70",
+  "fill-primary",
+  "fill-accent-foreground",
 ];
 
 const Panel = ({
@@ -32,12 +32,12 @@ const Panel = ({
 }) => (
   <div
     className={cn(
-      "relative z-10 mx-6 mb-8 max-w-sm rounded-2xl border border-hero-glow/25 bg-hero-deep/70 p-4 shadow-xl backdrop-blur-md sm:mx-10 sm:mb-10 lg:mx-0 lg:mr-8 lg:mb-12 lg:w-72 lg:shrink-0",
+      "relative z-10 mx-6 mb-8 max-w-sm rounded-2xl border border-primary/25 bg-sunken/70 p-4 shadow-dialog backdrop-blur-md sm:mx-10 sm:mb-10 lg:mx-0 lg:mr-8 lg:mb-12 lg:w-72 lg:shrink-0",
       className
     )}
     data-testid="tower-ledger"
   >
-    <p className="font-mono text-hero-ember/80 text-pico uppercase tracking-[0.18em]">
+    <p className="font-mono text-accent-foreground/80 text-nano uppercase tracking-eyebrow">
       One block per day · GitHub, last 12 months
     </p>
     {children}
@@ -63,7 +63,7 @@ export const TowerLedger = ({
   if (!days || days.length === 0) {
     return (
       <Panel>
-        <p className="mt-2 text-hero-haze text-sm">
+        <p className="mt-2 text-muted-foreground text-sm">
           {days === undefined
             ? "Reading the year from GitHub…"
             : "GitHub is not answering right now, so the tower is waiting for its blocks."}
@@ -82,14 +82,14 @@ export const TowerLedger = ({
 
   return (
     <Panel>
-      <p className="mt-2 font-heading text-3xl font-semibold tracking-[-0.04em] text-hero-sand">
+      <p className="mt-2 font-heading text-3xl font-semibold text-foreground">
         {formatCount(total)}{" "}
-        <span className="font-sans text-hero-haze text-sm font-normal tracking-normal">
+        <span className="font-sans text-muted-foreground text-sm font-normal tracking-normal">
           contributions
         </span>
       </p>
 
-      <div className="relative mt-3 rounded-md outline-hero-glow outline-offset-4 has-focus-visible:outline-2">
+      <div className="relative mt-3 rounded-md outline-primary outline-offset-4 has-focus-visible:outline-2">
         <svg
           aria-hidden="true"
           className="block h-7 w-full"
@@ -103,7 +103,7 @@ export const TowerLedger = ({
               <rect
                 className={
                   position === index
-                    ? "fill-hero-sand"
+                    ? "fill-foreground"
                     : TONE_CLASSES[depthTone(count, reference)]
                 }
                 height={position === index ? STRIP_HEIGHT : barHeight}
@@ -128,11 +128,11 @@ export const TowerLedger = ({
       </div>
 
       {day ? (
-        <p className="mt-3 flex items-center justify-between gap-3 font-mono text-hero-light text-pico uppercase tracking-[0.14em]">
+        <p className="mt-3 flex items-center justify-between gap-3 font-mono text-accent-foreground text-nano uppercase tracking-tag">
           <span data-testid="tower-day">{describeDay(day)}</span>
           <a
             aria-label={`Open ${describeDay(day)} on GitHub`}
-            className="flex shrink-0 items-center gap-1 text-hero-ember/80 transition-colors hover:text-hero-glow"
+            className="flex shrink-0 items-center gap-1 text-accent-foreground/80 transition-colors hover:text-primary"
             href={dayUrl(username, day.date)}
             rel="noopener noreferrer"
             target="_blank"
@@ -142,7 +142,7 @@ export const TowerLedger = ({
           </a>
         </p>
       ) : null}
-      <p className="mt-2 text-hero-haze/80 text-xs leading-relaxed">
+      <p className="mt-2 text-muted-foreground/80 text-xs leading-relaxed">
         Hover the tower, or drag the strip, to read a day.
       </p>
     </Panel>

@@ -145,53 +145,23 @@ const colorTokens = [
   "--border",
   "--input",
   "--ring",
-  "--surface-raised",
-  "--surface-sunken",
-] as const;
-
-const brandTokens = [
-  { name: "hero-night", note: "hero background" },
-  { name: "hero-deep", note: "hero overlay" },
-  { name: "hero-navy", note: "" },
-  { name: "hero-blue", note: "" },
-  { name: "hero-sand", note: "hero text" },
-  { name: "hero-mist", note: "" },
-  { name: "hero-haze", note: "" },
-  { name: "hero-glow", note: "brand orange" },
-  { name: "hero-ember", note: "" },
-  { name: "hero-light", note: "" },
-  { name: "depths-abyss", note: "HUD background" },
-  { name: "depths-cave", note: "" },
-  { name: "depths-panel", note: "" },
-  { name: "depths-stone", note: "" },
-  { name: "depths-shard", note: "" },
-  { name: "depths-glow", note: "" },
-  { name: "depths-parchment", note: "HUD text" },
-  { name: "depths-bone", note: "" },
-  { name: "depths-lilac", note: "HUD muted" },
-  { name: "depths-mauve", note: "" },
-  { name: "depths-slate", note: "" },
-  { name: "lab-night", note: "visual backdrop" },
-  { name: "lab-cream", note: "" },
-  { name: "lab-flame", note: "accent" },
-  { name: "lab-amber", note: "accent" },
-  { name: "lab-gold", note: "accent" },
-  { name: "art-panel", note: "graphic frame" },
+  "--field",
+  "--control",
+  "--raised",
+  "--sunken",
 ] as const;
 
 const EyebrowShowcase = () => (
   <div className="flex flex-wrap items-center gap-6">
     <Eyebrow>Eyebrow label</Eyebrow>
-    <span className="font-heading text-2xl font-semibold tracking-[-0.035em]">
-      Heading font
-    </span>
+    <span className="font-heading text-2xl font-semibold">Heading font</span>
     <span className="font-mono text-sm">Mono body 0123456789</span>
     <span className="text-sm">Sans body — the quick brown fox.</span>
   </div>
 );
 
 const Box = ({ children }: { children: React.ReactNode }) => (
-  <div className="flex min-h-14 items-center justify-center rounded-lg border bg-surface-sunken/60 p-3 text-muted-foreground text-xs">
+  <div className="flex min-h-14 items-center justify-center rounded-lg border bg-sunken/60 p-3 text-muted-foreground text-xs">
     {children}
   </div>
 );
@@ -364,7 +334,7 @@ const StorybookPage = () => {
             className="absolute inset-0"
             style={{
               backgroundImage:
-                "linear-gradient(115deg, var(--color-hero-glow), var(--color-hero-ember) 28%, var(--color-depths-lilac) 62%, var(--color-hero-blue))",
+                "linear-gradient(115deg, var(--primary), var(--warning) 28%, var(--chart-5) 62%, var(--info))",
             }}
           />
           <div className="relative grid gap-4 p-4 sm:p-6 md:grid-cols-2 xl:grid-cols-3">
@@ -702,13 +672,13 @@ const StorybookPage = () => {
             <Variant label="Container · shell / narrow">
               <div className="w-full space-y-2">
                 <Container
-                  className="rounded-lg border bg-surface-sunken/60 p-2"
+                  className="rounded-lg border bg-sunken/60 p-2"
                   padding="none"
                 >
                   <Box>shell (max-w-page)</Box>
                 </Container>
                 <Container
-                  className="rounded-lg border bg-surface-sunken/60 p-2"
+                  className="rounded-lg border bg-sunken/60 p-2"
                   padding="none"
                   width="narrow"
                 >
@@ -769,10 +739,9 @@ const StorybookPage = () => {
         name="Micro-type"
       >
         <VariantGrid>
-          <Variant label="size · default / xs / 2xs">
+          <Variant label="size · default / xs">
             <MonoLabel>micro 0.6875rem</MonoLabel>
             <MonoLabel size="xs">nano 0.625rem</MonoLabel>
-            <MonoLabel size="2xs">pico 0.5625rem</MonoLabel>
           </Variant>
           <Variant label="tracking · tag / label / eyebrow">
             <MonoLabel tracking="tag">tag 0.12em</MonoLabel>
@@ -796,7 +765,7 @@ const StorybookPage = () => {
           {colorTokens.map((token) => (
             <div className="space-y-1.5" key={token}>
               <div
-                className="h-12 rounded-md border shadow-inner"
+                className="h-12 rounded-md border inset-shadow-well"
                 style={{ backgroundColor: `var(${token})` }}
               />
               <p className="truncate font-mono text-nano text-muted-foreground">
@@ -804,22 +773,6 @@ const StorybookPage = () => {
               </p>
             </div>
           ))}
-        </div>
-        <div className="space-y-2">
-          <MonoLabel>Brand palettes</MonoLabel>
-          <div className="grid grid-cols-2 gap-3 sm:grid-cols-4 lg:grid-cols-8">
-            {brandTokens.map((token) => (
-              <div className="space-y-1.5" key={token.name}>
-                <div
-                  className="h-12 rounded-md border shadow-inner"
-                  style={{ backgroundColor: `var(--color-${token.name})` }}
-                />
-                <p className="truncate font-mono text-nano text-muted-foreground">
-                  {token.note || token.name}
-                </p>
-              </div>
-            ))}
-          </div>
         </div>
       </StorySection>
 
