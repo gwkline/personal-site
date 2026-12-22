@@ -163,19 +163,28 @@ const getMarkerLabel = (day: ChallengeDay) => {
 };
 
 const TOOLTIP_WIDTH = 160;
+const TOOLTIP_HEIGHT = 27;
 const TOOLTIP_GAP = 10;
 const VIEW_WIDTH = 540;
+const VIEW_TOP = 20;
 
 const getTooltipPosition = (marker: Point | null) => {
   if (!marker) {
     return { x: 0, y: 0 };
   }
+  const fitsBeside = marker.x + TOOLTIP_GAP + TOOLTIP_WIDTH <= VIEW_WIDTH;
+  if (fitsBeside) {
+    return {
+      x: marker.x + TOOLTIP_GAP,
+      y: Math.max(marker.y - 16, VIEW_TOP + 8),
+    };
+  }
+  // Near the right edge, pin to the edge and sit above the marker (below it
+  // when there is no room) so the label never slides under the summary card.
+  const above = marker.y - TOOLTIP_GAP - TOOLTIP_HEIGHT;
   return {
-    x:
-      marker.x + TOOLTIP_GAP + TOOLTIP_WIDTH > VIEW_WIDTH
-        ? marker.x - TOOLTIP_GAP - TOOLTIP_WIDTH
-        : marker.x + TOOLTIP_GAP,
-    y: Math.max(marker.y - 16, 28),
+    x: VIEW_WIDTH - TOOLTIP_WIDTH - 4,
+    y: above >= VIEW_TOP + 4 ? above : marker.y + TOOLTIP_GAP,
   };
 };
 
@@ -413,7 +422,7 @@ export const MarathonCourseGraphic = ({
         >
           <rect
             className="fill-foreground"
-            height="27"
+            height={TOOLTIP_HEIGHT}
             rx="7"
             width={TOOLTIP_WIDTH}
           />
