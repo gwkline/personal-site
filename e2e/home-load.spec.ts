@@ -53,3 +53,60 @@ test("home page opens the router devtools without a client exception", async ({
   ).toBeVisible();
   expect(errors).toEqual([]);
 });
+
+test("commit tower ledger walks the year's days from the keyboard", async ({
+  page,
+}) => {
+  await gotoReady(page, HOME);
+
+  const ledger = page.getByTestId("tower-ledger");
+  await expect(ledger).not.toContainText("Reading the year", {
+    timeout: 30_000,
+  });
+  const hasCalendar = (await ledger.getByRole("slider").count()) > 0;
+  test.skip(!hasCalendar, "GitHub did not return a contribution calendar");
+
+  await expect(ledger).toContainText(/[\d,]+\s+contributions/u);
+  const slider = ledger.getByRole("slider", { name: "Day of the year" });
+  const day = ledger.getByTestId("tower-day");
+  const today = (await day.textContent()) ?? "";
+  await expect(slider).toHaveAttribute("aria-valuetext", today);
+
+  await slider.focus();
+  await page.keyboard.press("ArrowLeft");
+
+  await expect(day).not.toHaveText(today);
+  await expect(slider).toHaveAttribute(
+    "aria-valuetext",
+    (await day.textContent()) ?? ""
+  );
+  await expect(page.getByTestId("github-year-stats")).toContainText(
+    "Longest streak"
+  );
+});
+
+test("hero copy and the tower ledger never overlap", async ({ page }) => {
+  await gotoReady(page, HOME);
+
+  const hero = page.locator("[data-tower-surface]");
+  const ledger = await hero.getByTestId("tower-ledger").boundingBox();
+  if (!ledger) {
+    throw new Error("tower ledger is not rendered");
+  }
+  const names = ["h1", "h1 + p", "nav"];
+  const boxes = await Promise.all(
+    names.map((name) => hero.locator(name).boundingBox())
+  );
+  for (const [index, box] of boxes.entries()) {
+    const name = names[index];
+    if (!box) {
+      throw new Error(`${name} is not rendered`);
+    }
+    const isApart =
+      box.x + box.width <= ledger.x ||
+      box.x >= ledger.x + ledger.width ||
+      box.y + box.height <= ledger.y ||
+      box.y >= ledger.y + ledger.height;
+    expect(isApart, `${name} overlaps the tower ledger`).toBe(true);
+  }
+});

@@ -16,6 +16,7 @@ import type * as depthsData from "../depthsData.js";
 import type * as github from "../github.js";
 import type * as hard75 from "../hard75.js";
 import type * as http from "../http.js";
+import type * as lib_contributions from "../lib/contributions.js";
 import type * as lib_owner from "../lib/owner.js";
 import type * as presence from "../presence.js";
 
@@ -34,6 +35,7 @@ declare const fullApi: ApiFromModules<{
   github: typeof github;
   hard75: typeof hard75;
   http: typeof http;
+  "lib/contributions": typeof lib_contributions;
   "lib/owner": typeof lib_owner;
   presence: typeof presence;
 }>;

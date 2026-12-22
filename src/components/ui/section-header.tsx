@@ -25,6 +25,7 @@ export const SectionHeader = ({
   description,
   eyebrow,
   id,
+  marker,
   size = "default",
   title,
 }: {
@@ -32,12 +33,22 @@ export const SectionHeader = ({
   description?: React.ReactNode;
   eyebrow?: React.ReactNode;
   id?: string;
+  /** Short index ("01") shown above the header beside a dithered rule. */
+  marker?: string;
   title: React.ReactNode;
 } & VariantProps<typeof sectionTitleVariants>) => (
   <header
-    className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end"
+    className="flex flex-col justify-between gap-4 sm:flex-row sm:flex-wrap sm:items-end"
     data-slot="section-header"
   >
+    {marker ? (
+      <div aria-hidden="true" className="flex w-full items-center gap-3">
+        <span className="font-mono text-micro text-muted-foreground tracking-[0.18em]">
+          {marker}
+        </span>
+        <span className="dither-rule flex-1" />
+      </div>
+    ) : null}
     <div className="space-y-2">
       {eyebrow ? <Eyebrow>{eyebrow}</Eyebrow> : null}
       <h2 className={cn(sectionTitleVariants({ size }))} id={id}>

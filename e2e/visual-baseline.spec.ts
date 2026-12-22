@@ -20,7 +20,8 @@ const PINNED_IDS = new Set([
  * display:none, not visibility:hidden, so their height cannot shift the
  * footer-anchored bottom shots when data arrives late. */
 const ALWAYS_HIDDEN = [
-  '[data-testid="dithered-landscape"]',
+  '[data-testid="commit-tower"]',
+  '[data-testid="tower-ledger"]',
   '[data-testid="github-activity"]',
   '[data-testid="live-stats-nav"]',
   '[data-testid="comments-thread"]',
