@@ -162,7 +162,7 @@ const getMarkerLabel = (day: ChallengeDay) => {
   return "Unlogged";
 };
 
-const TOOLTIP_WIDTH = 152;
+const TOOLTIP_WIDTH = 160;
 const TOOLTIP_GAP = 10;
 const VIEW_WIDTH = 540;
 
