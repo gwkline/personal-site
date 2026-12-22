@@ -134,7 +134,7 @@ export const TowerLedger = ({
             aria-label={`Open ${describeDay(day)} on GitHub`}
             className="flex shrink-0 items-center gap-1 text-hero-ember/80 transition-colors hover:text-hero-glow"
             href={dayUrl(username, day.date)}
-            rel="noreferrer"
+            rel="noopener noreferrer"
             target="_blank"
           >
             Open
