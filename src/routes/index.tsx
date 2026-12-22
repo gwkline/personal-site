@@ -3,7 +3,7 @@ import { ArrowRight } from "lucide-react";
 
 import { Comments } from "@/components/comments";
 import { ProjectCard } from "@/components/content-preview";
-import { DitheredLandscape } from "@/components/home/dithered-landscape";
+import { CommitTower } from "@/components/home/commit-tower";
 import { GitHubActivity } from "@/components/home/github-activity";
 import { Eyebrow } from "@/components/page-header";
 import { PlaygroundCard } from "@/components/playground-card";
@@ -22,13 +22,13 @@ const Hero = () => (
     className="relative isolate -mx-4 min-h-184 overflow-hidden border-hero-glow/20 border-y bg-hero-night sm:-mx-6 lg:mx-0 lg:min-h-200 lg:rounded-3xl lg:border"
     data-landscape-surface
   >
-    <DitheredLandscape />
+    <CommitTower />
     <div className="pointer-events-none absolute inset-0 bg-[linear-gradient(180deg,rgba(2,8,25,0.01)_0%,rgba(2,8,25,0.08)_46%,rgba(2,8,25,0.86)_100%)]" />
     <div className="pointer-events-none absolute inset-0 hidden bg-[linear-gradient(90deg,rgba(2,8,25,0.68)_0%,rgba(2,8,25,0.3)_44%,transparent_72%)] lg:block" />
     <div className="pointer-events-none absolute inset-0 shadow-[inset_0_0_110px_rgba(1,5,18,0.46)]" />
 
     <p className="pointer-events-none absolute top-5 right-5 z-10 border-hero-glow/45 border-l pl-3 font-mono text-pico text-hero-ember/80 uppercase tracking-[0.18em] sm:top-8 sm:right-8">
-      Move to drift · press to disrupt
+      One block per day · sample data · hover a day
     </p>
 
     <div className="relative z-10 flex min-h-184 max-w-3xl flex-col justify-end px-6 py-8 sm:px-10 sm:py-10 lg:min-h-200 lg:px-14 lg:py-12">
