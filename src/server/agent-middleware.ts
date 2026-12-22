@@ -1,4 +1,5 @@
 import { createMiddleware } from "@tanstack/react-start";
+import { appendResponseHeader } from "@tanstack/react-start/server";
 
 import { getPostBySlug } from "@/lib/posts";
 
@@ -99,12 +100,10 @@ export const agentDiscovery = createMiddleware({ type: "request" }).server(
       });
     }
 
-    // The Link header mutation must run after next(), so the middleware
-    // cannot return the next() call directly.
     const result =
       // oxlint-disable-next-line node/callback-return
       await next();
-    result.response.headers.append("Link", agentLinks);
+    appendResponseHeader("Link", agentLinks);
     return result;
   }
 );
