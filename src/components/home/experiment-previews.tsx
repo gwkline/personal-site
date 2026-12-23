@@ -6,7 +6,13 @@ import { cn } from "@/lib/utils";
 
 const STRANDS = Array.from({ length: 40 }, (_, index) => {
   const t = index / 39;
-  return `M-10 ${95 + t * 60} C60 ${150 - t * 130} 90 ${-40 + t * 230} 165 ${40 + t * 45} S250 ${150 - t * 190} 330 ${-20 + t * 120}`;
+  const path = `M-10 ${95 + t * 60} C60 ${150 - t * 130} 90 ${-40 + t * 230} 165 ${40 + t * 45} S250 ${150 - t * 190} 330 ${-20 + t * 120}`;
+  return {
+    delay: `${index * 9}ms`,
+    path,
+    // Two swells across the sheet, so neighbours bunch and part as it moves.
+    shift: `${(Math.sin(t * Math.PI * 4) * 11 - 8).toFixed(1)}px`,
+  };
 });
 
 const WallpaperPreview = () => {
@@ -33,7 +39,17 @@ const WallpaperPreview = () => {
       <rect fill={base} height="200" width="320" />
       <g fill="none" stroke={`url(#${id})`} transform="translate(0 30)">
         {STRANDS.map((strand) => (
-          <path d={strand} key={strand} />
+          <path
+            className="transition-[translate] duration-reveal ease-in-out delay-(--delay) group-[:is(:hover,:focus-visible)]/item:translate-y-(--shift) motion-reduce:delay-0"
+            d={strand.path}
+            key={strand.path}
+            style={
+              {
+                "--delay": strand.delay,
+                "--shift": strand.shift,
+              } as React.CSSProperties
+            }
+          />
         ))}
       </g>
     </svg>
@@ -43,6 +59,9 @@ const WallpaperPreview = () => {
 /** The NYC Marathon course as drawn on the 75 Hard page, simplified. */
 const COURSE =
   "27,164 67,149 77,133 123,119 144,135 169,128 190,109 186,81 255,59 267,62 286,53 289,31 275,24 261,36 235,45 226,54 202,62 195,52";
+
+/** The same course as a motion path for the runner's marker. */
+const COURSE_PATH = `path("M${COURSE.replaceAll(" ", "L")}")`;
 
 const EndurancePreview = () => (
   <svg
@@ -69,10 +88,44 @@ const EndurancePreview = () => (
       strokeWidth="2.5"
     />
     <circle className="fill-primary" cx="195" cy="52" r="6" />
+    {/* Only hovering has a duration, so leaving puts the runner back on the start. */}
+    <g className="opacity-0 group-[:is(:hover,:focus-visible)]/item:opacity-100">
+      <polyline
+        className="fill-none stroke-primary ease-in-out [stroke-dasharray:1] [stroke-dashoffset:1] group-[:is(:hover,:focus-visible)]/item:transition-[stroke-dashoffset] group-[:is(:hover,:focus-visible)]/item:duration-[calc(var(--transition-duration-reveal)*2)] group-[:is(:hover,:focus-visible)]/item:[stroke-dashoffset:0]"
+        pathLength="1"
+        points={COURSE}
+        strokeLinejoin="round"
+        strokeWidth="3"
+      />
+      <circle
+        className="fill-primary stroke-sunken ease-in-out [offset-distance:0%] group-[:is(:hover,:focus-visible)]/item:transition-[offset-distance] group-[:is(:hover,:focus-visible)]/item:duration-[calc(var(--transition-duration-reveal)*2)] group-[:is(:hover,:focus-visible)]/item:[offset-distance:100%]"
+        r="7"
+        strokeWidth="2.5"
+        style={{ offsetPath: COURSE_PATH, offsetRotate: "0deg" }}
+      />
+    </g>
   </svg>
 );
 
 const DOORS = [40, 128, 216] as const;
+
+const TORCHES = [116, 204] as const;
+
+const Torch = ({ x }: { x: number }) => (
+  <g transform={`translate(${x} 0)`}>
+    <g className="opacity-0 transition-opacity duration-slow group-[:is(:hover,:focus-visible)]/item:opacity-100">
+      <path
+        className="fill-warning/15 group-[:is(:hover,:focus-visible)]/item:animate-pulse"
+        d="M-12 60h24v8h8v8h8v24h-8v8h-8v8h-24v-8h-8v-8h-8V76h8v-8h8z"
+      />
+    </g>
+    <path className="fill-foreground/40" d="M-2 96h4v20h-4zM-6 92H6v4H-6z" />
+    <path
+      className="origin-bottom scale-y-50 fill-warning/60 transition-[scale,fill] duration-base [transform-box:fill-box] group-[:is(:hover,:focus-visible)]/item:scale-y-100 group-[:is(:hover,:focus-visible)]/item:fill-warning"
+      d="M-4 92V80h4v-8h4v20z"
+    />
+  </g>
+);
 
 const DepthsPreview = () => (
   <svg
@@ -98,13 +151,28 @@ const DepthsPreview = () => (
           className={index === 1 ? "fill-warning" : "fill-background"}
           d={`M${x + 8} 152V80h8v-8h32v8h8v72z`}
         />
+        {index === 1 ? null : (
+          <path
+            className="fill-warning/30 opacity-0 transition-opacity delay-150 duration-slow group-[:is(:hover,:focus-visible)]/item:opacity-100 motion-reduce:delay-0"
+            d={`M${x + 8} 152V80h8v-8h32v8h8v72z`}
+          />
+        )}
         {index === 1 ? (
-          <path className="fill-warning/20" d={`M${x + 8} 152h48l24 48h-96z`} />
+          <path
+            className="fill-warning/20 transition-[fill] duration-slow group-[:is(:hover,:focus-visible)]/item:fill-warning/40"
+            d={`M${x + 8} 152h48l24 48h-96z`}
+          />
         ) : null}
       </g>
     ))}
+    {TORCHES.map((x) => (
+      <Torch key={x} x={x} />
+    ))}
     <g className="fill-foreground" transform="translate(148 144)">
-      <path d="M8 0h12v8h4v16h-4v8h-4v-8h-4v8H8v-8H4V8h4z" />
+      <path
+        className="transition-[translate] duration-slow group-[:is(:hover,:focus-visible)]/item:-translate-y-2"
+        d="M8 0h12v8h4v16h-4v8h-4v-8h-4v8H8v-8H4V8h4z"
+      />
     </g>
   </svg>
 );
@@ -120,10 +188,14 @@ const SWATCHES = [
 const StorybookPreview = () => (
   <div className="flex size-full flex-col justify-center gap-2 p-3 sm:gap-4 sm:p-7">
     <span className="flex gap-1 sm:gap-2">
-      {SWATCHES.map((swatch) => (
+      {SWATCHES.map((swatch, index) => (
         <span
-          className={cn("aspect-square flex-1 rounded-sm", swatch)}
+          className={cn(
+            "aspect-square flex-1 rounded-sm transition-[translate] duration-base delay-(--delay) group-[:is(:hover,:focus-visible)]/item:-translate-y-1 motion-reduce:delay-0",
+            swatch
+          )}
           key={swatch}
+          style={{ "--delay": `${index * 40}ms` } as React.CSSProperties}
         />
       ))}
     </span>
@@ -134,12 +206,12 @@ const StorybookPreview = () => (
       <span className="rounded-md border bg-control px-3 py-1.5 text-xs">
         Outline
       </span>
-      <span className="ml-auto flex h-5 w-9 justify-end rounded-full bg-info p-0.5">
-        <span className="size-4 rounded-full bg-background" />
+      <span className="ml-auto flex h-5 w-9 rounded-full bg-fill-4 p-0.5 transition-colors duration-base group-[:is(:hover,:focus-visible)]/item:bg-info">
+        <span className="size-4 rounded-full bg-foreground transition-[translate,background-color] duration-base ease-snap group-[:is(:hover,:focus-visible)]/item:translate-x-4 group-[:is(:hover,:focus-visible)]/item:bg-background" />
       </span>
     </span>
     <span className="h-1.5 rounded-full bg-fill-3">
-      <span className="block h-full w-3/5 rounded-full bg-foreground" />
+      <span className="block h-full w-3/5 rounded-full bg-foreground transition-[width] duration-slow group-[:is(:hover,:focus-visible)]/item:w-4/5" />
     </span>
   </div>
 );
