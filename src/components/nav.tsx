@@ -81,19 +81,19 @@ const postSubitems: NavSubitem[] = getPosts()
 const aboutSubitems = (
   [
     {
-      description: "Syracuse lacrosse, computer science, and GovDash.",
+      description: "Syracuse lacrosse, CS, and GovDash.",
       hash: "background",
       title: "Background",
       to: "/about",
     },
     {
-      description: "From customer calls straight to the pull request.",
+      description: "Customer calls to pull requests.",
       hash: "working-style",
       title: "How I work",
       to: "/about",
     },
     {
-      description: "TypeScript, React, PostgreSQL, and browser math.",
+      description: "TypeScript, React, Postgres, math.",
       hash: "toolkit",
       title: "What I build with",
       to: "/about",
@@ -149,7 +149,7 @@ const NavSubitemLink = ({ item }: { item: NavSubitem }) => (
     to={item.to}
   >
     <span className="block truncate font-medium text-sm">{item.title}</span>
-    <span className="mt-0.5 block truncate text-muted-foreground text-xs">
+    <span className="mt-0.5 block text-muted-foreground text-xs leading-snug">
       {item.description}
     </span>
   </Link>

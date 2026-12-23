@@ -29,8 +29,7 @@ export const playgroundItems: readonly PlaygroundItem[] = [
       "Shape flowing light, ASCII waves, and virtual glass into a live wallpaper you can export.",
     eyebrow: "Interactive · WebGL",
     graphic: "wallpaper",
-    navDescription:
-      "WebGL shader studio for flowing light, glass, and interference.",
+    navDescription: "Live WebGL shader & light studio.",
     title: "Wallpaper Lab",
     to: "/wallpaper-lab",
   },
@@ -40,7 +39,7 @@ export const playgroundItems: readonly PlaygroundItem[] = [
       "75 days of discipline and marathon prep, plotted mile by mile across New York.",
     eyebrow: "July–September 2026",
     graphic: "endurance",
-    navDescription: "75-day training log along the NYC Marathon course.",
+    navDescription: "75 days on the NYC Marathon route.",
     title: "75 Hard",
     to: "/75-hard",
   },
@@ -50,8 +49,7 @@ export const playgroundItems: readonly PlaygroundItem[] = [
       "Pick a door, stack relics, and push an endless procedural dungeon as far as you can.",
     eyebrow: "Playable · Endless",
     graphic: "depths",
-    navDescription:
-      "Endless pixel-art roguelike with relic builds and a live leaderboard.",
+    navDescription: "Endless pixel-art roguelike.",
     title: "Depths",
     to: "/depths",
   },
@@ -61,8 +59,7 @@ export const playgroundItems: readonly PlaygroundItem[] = [
       "Every component, token, and interaction state powering this site, live in one place.",
     eyebrow: "Reference · Living docs",
     graphic: "storybook",
-    navDescription:
-      "Live gallery of the components and tokens behind this site.",
+    navDescription: "Components and tokens for this site.",
     title: "Storybook",
     to: "/storybook",
   },
