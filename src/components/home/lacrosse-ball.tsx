@@ -222,6 +222,11 @@ export const LacrosseBall = ({
       return;
     }
     wasDragged.current = held.moved && event.type === "pointerup";
+    const bench = measure()?.bench;
+    if (bench && prefersStill()) {
+      place({ ...ball.current, vx: 0, vy: 0, y: bench.floor - RADIUS });
+      return;
+    }
     if (held.moved) {
       const recent = samples.current.filter(
         ({ time }) => event.timeStamp - time < THROW_WINDOW_MS
@@ -229,7 +234,7 @@ export const LacrosseBall = ({
       // On a slow frame rate one sample can be all the window holds.
       const first = recent.length === 1 ? samples.current.at(-2) : recent.at(0);
       const last = recent.at(-1);
-      if (first && last && !prefersStill()) {
+      if (first && last) {
         const seconds = (last.time - first.time) / 1000;
         ball.current = {
           ...ball.current,
