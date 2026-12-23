@@ -138,6 +138,8 @@ export const getRouter = () => {
       defaultPreloadStaleTime: 0,
       routeTree,
       scrollRestoration: true,
+      // The page scrolls inside this element, not the window.
+      scrollToTopSelectors: ["#app-scroll-container"],
     }),
     queryClient
   );

@@ -16,6 +16,7 @@ import {
 import { useEffect, useState } from "react";
 
 import { LiveStatsNav } from "@/components/live-stats";
+import { POSTS_NAV_THRESHOLD } from "@/components/post-index";
 import { useTheme } from "@/components/theme-provider";
 import { Button } from "@/components/ui/button";
 import { Dither } from "@/components/ui/dither";
@@ -117,7 +118,7 @@ const playgroundSubitems = playgroundItems
       }) satisfies NavSubitem
   )
   .slice(0, NAV_PREVIEW_ITEM_LIMIT);
-const navItems = [
+const allNavItems = [
   {
     allLabel: "View all work",
     description:
@@ -159,7 +160,11 @@ const navItems = [
     title: "Playground",
   },
 ] as const;
-type NavItem = (typeof navItems)[number];
+type NavItem = (typeof allNavItems)[number];
+// Writing sits on Home until there is enough of it to fill an index.
+const navItems = allNavItems.filter(
+  (item) => item.path !== "/posts" || getPosts().length >= POSTS_NAV_THRESHOLD
+);
 const NavGraphicPreview = ({ path }: Pick<NavItem, "path">) => {
   if (path === "/work") {
     return (
