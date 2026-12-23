@@ -38,7 +38,7 @@ const RankColumn = ({ side }: { side: "after" | "before" }) => (
           </span>
           {side === "after" ? (
             <span className="ml-auto font-normal text-muted-foreground">
-              {getDiscount(move.after).toFixed(DECIMALS)}
+              {(move.relevant ? getDiscount(move.after) : 0).toFixed(DECIMALS)}
             </span>
           ) : null}
         </li>
