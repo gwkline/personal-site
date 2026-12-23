@@ -185,8 +185,11 @@ const useLift = () => {
         wasMoved.current = false;
       }
     },
-    // Keeps a drag from selecting the text it passes over.
-    onMouseDown: (event: React.MouseEvent) => event.preventDefault(),
+    // Keeps a drag from selecting text, which also skips the native focus.
+    onMouseDown: (event: React.MouseEvent<HTMLElement>) => {
+      event.preventDefault();
+      event.currentTarget.focus({ preventScroll: true });
+    },
     onPointerCancel: drop,
     onPointerDown: (event: PointerEvent<HTMLElement>) => {
       wasMoved.current = false;
