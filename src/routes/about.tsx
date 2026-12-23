@@ -61,7 +61,7 @@ const Career = () => {
 const AboutPage = () => (
   <div className="mx-auto max-w-5xl space-y-12 sm:space-y-16">
     <header
-      className="grid gap-6 lg:grid-cols-[2fr_3fr] lg:gap-x-16 lg:gap-y-5"
+      className="grid scroll-mt-24 gap-6 lg:grid-cols-[2fr_3fr] lg:gap-x-16 lg:gap-y-5"
       id="background"
     >
       <h1 className={pageTitleVariants({ size: "lg" })}>I’m Gavin Kline.</h1>
