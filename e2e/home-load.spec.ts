@@ -80,9 +80,6 @@ test("commit tower ledger walks the year's days from the keyboard", async ({
     "aria-valuetext",
     (await day.textContent()) ?? ""
   );
-  await expect(page.getByTestId("github-year-stats")).toContainText(
-    "Longest streak"
-  );
 });
 
 test("hero copy and the tower ledger never overlap", async ({ page }) => {

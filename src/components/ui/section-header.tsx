@@ -1,10 +1,9 @@
 import { cva } from "class-variance-authority";
 import type { VariantProps } from "class-variance-authority";
 
-import { Eyebrow } from "@/components/page-header";
 import { cn } from "@/lib/utils";
 
-const sectionTitleVariants = cva("font-heading font-semibold text-balance", {
+const sectionTitleVariants = cva("font-heading font-medium text-balance", {
   defaultVariants: {
     size: "default",
   },
@@ -12,7 +11,7 @@ const sectionTitleVariants = cva("font-heading font-semibold text-balance", {
     size: {
       compact: "text-xl sm:text-2xl",
       default: "text-2xl sm:text-3xl",
-      lg: "text-3xl sm:text-4xl",
+      lg: "text-3xl",
     },
   },
 });
@@ -20,17 +19,16 @@ const sectionTitleVariants = cva("font-heading font-semibold text-balance", {
 export const SectionHeader = ({
   action,
   description,
-  eyebrow,
   id,
-  marker,
   size = "default",
   title,
 }: {
   action?: React.ReactNode;
   description?: React.ReactNode;
+  /** @deprecated No longer rendered. */
   eyebrow?: React.ReactNode;
   id?: string;
-  /** Short index ("01") shown above the header beside a dithered rule. */
+  /** @deprecated No longer rendered. */
   marker?: string;
   title: React.ReactNode;
 } & VariantProps<typeof sectionTitleVariants>) => (
@@ -38,26 +36,17 @@ export const SectionHeader = ({
     className="flex flex-col justify-between gap-4 sm:flex-row sm:flex-wrap sm:items-end"
     data-slot="section-header"
   >
-    {marker ? (
-      <div aria-hidden="true" className="flex w-full items-center gap-3">
-        <span className="font-mono text-micro text-muted-foreground tracking-eyebrow">
-          {marker}
-        </span>
-        <span className="dither-rule flex-1" />
-      </div>
-    ) : null}
     <div className="space-y-2">
-      {eyebrow ? <Eyebrow>{eyebrow}</Eyebrow> : null}
       <h2 className={cn(sectionTitleVariants({ size }))} id={id}>
         {title}
       </h2>
       {description ? (
-        <p className="max-w-2xl text-muted-foreground text-sm leading-relaxed">
+        <p className="max-w-2xl text-base text-muted-foreground leading-relaxed">
           {description}
         </p>
       ) : null}
     </div>
-    {action}
+    {action ? <div className="shrink-0">{action}</div> : null}
   </header>
 );
 

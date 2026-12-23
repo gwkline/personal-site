@@ -1,7 +1,7 @@
 @import "tailwindcss";
 
 @import "tw-animate-css";
-@import "@fontsource-variable/mona-sans/wdth.css";
+@import "@fontsource-variable/mona-sans";
 @import "@fontsource-variable/geist-mono";
 
 @custom-variant dark (&:is(.dark *));
@@ -20,9 +20,6 @@ body {
   @apply m-0;
   background-color: var(--background);
   font-family: var(--font-sans);
-  font-variation-settings:
-    "wdth" 100,
-    "slnt" 0;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   text-rendering: optimizeLegibility;
@@ -80,11 +77,11 @@ kbd {
 }
 
 .prose blockquote {
-  @apply my-8 rounded-r-xl border-l-2 border-primary bg-primary/6 py-3 pr-5 pl-5 text-muted-foreground;
+  @apply my-8 border-l-2 border-foreground/20 py-1 pl-5 text-muted-foreground;
 }
 
 .prose pre {
-  @apply my-8 overflow-x-auto rounded-xl border bg-raised p-5 text-sm shadow-card;
+  @apply my-8 overflow-x-auto rounded-xl border bg-raised p-5 text-sm;
 }
 
 .prose code:not(pre code) {
@@ -96,36 +93,32 @@ kbd {
 }
 
 .prose img {
-  @apply my-10 rounded-2xl border shadow-raised;
+  @apply my-10 rounded-xl border;
 }
 
 /* ------------------------------------------------------------------
  * Primitives. Raw values only. Nothing outside this file reads them;
  * components use the semantic roles below. Chrome is one near-neutral
- * ramp; ember is the single accent and cobalt marks links and focus.
+ * ramp; ember is kept for primary actions and live data, cobalt marks
+ * links and focus.
  * ---------------------------------------------------------------- */
 :root {
   --bone-0: oklch(1 0 0);
-  --bone-50: oklch(0.985 0.002 85);
-  --bone-100: oklch(0.965 0.003 85);
-  --bone-200: oklch(0.94 0.004 85);
-  --bone-300: oklch(0.9 0.005 85);
+  --bone-50: oklch(0.99 0.001 85);
+  --bone-100: oklch(0.97 0.002 85);
+  --bone-200: oklch(0.945 0.002 85);
 
-  --carbon-300: oklch(0.72 0.008 255);
-  --carbon-500: oklch(0.5 0.008 255);
-  --carbon-600: oklch(0.27 0.008 255);
-  --carbon-700: oklch(0.235 0.007 255);
-  --carbon-750: oklch(0.21 0.007 255);
-  --carbon-800: oklch(0.185 0.006 255);
-  --carbon-900: oklch(0.155 0.006 255);
-  --carbon-950: oklch(0.125 0.005 255);
+  --carbon-300: oklch(0.7 0.006 255);
+  --carbon-500: oklch(0.49 0.006 255);
+  --carbon-600: oklch(0.26 0.005 255);
+  --carbon-700: oklch(0.22 0.005 255);
+  --carbon-750: oklch(0.195 0.004 255);
+  --carbon-800: oklch(0.17 0.004 255);
+  --carbon-900: oklch(0.14 0.004 255);
+  --carbon-950: oklch(0.11 0.003 255);
 
-  --ember-100: oklch(0.94 0.04 55);
-  --ember-200: oklch(0.9 0.07 58);
   --ember-400: oklch(0.76 0.175 52);
   --ember-500: oklch(0.68 0.2 45);
-  --ember-800: oklch(0.36 0.09 42);
-  --ember-900: oklch(0.27 0.055 45);
 
   --cobalt-400: oklch(0.72 0.14 258);
   --cobalt-500: oklch(0.52 0.2 262);
@@ -160,8 +153,8 @@ kbd {
   --secondary-foreground: var(--carbon-800);
   --muted: var(--bone-100);
   --muted-foreground: var(--carbon-500);
-  --accent: var(--ember-100);
-  --accent-foreground: var(--ember-800);
+  --accent: var(--bone-200);
+  --accent-foreground: var(--carbon-900);
   --destructive: var(--rose-500);
   --destructive-foreground: var(--bone-0);
   --info: var(--cobalt-500);
@@ -170,15 +163,15 @@ kbd {
   --success-foreground: var(--bone-0);
   --warning: var(--gold-500);
   --warning-foreground: var(--carbon-950);
-  --border: color-mix(in oklch, var(--carbon-900) 11%, transparent);
-  --input: color-mix(in oklch, var(--carbon-900) 18%, transparent);
+  --border: color-mix(in oklch, var(--carbon-900) 10%, transparent);
+  --input: color-mix(in oklch, var(--carbon-900) 15%, transparent);
   --ring: var(--cobalt-500);
   --field: var(--bone-0);
   --control: var(--bone-0);
   --raised: var(--bone-0);
   --sunken: var(--bone-100);
   --scrim: color-mix(in oklch, var(--carbon-950) 35%, transparent);
-  --shadow-color: oklch(0.155 0.006 255 / 14%);
+  --shadow-color: oklch(0.14 0.004 255 / 12%);
   --chart-1: var(--ember-500);
   --chart-2: var(--cobalt-500);
   --chart-3: var(--moss-500);
@@ -188,8 +181,8 @@ kbd {
   --sidebar-foreground: var(--carbon-900);
   --sidebar-primary: var(--ember-500);
   --sidebar-primary-foreground: var(--carbon-950);
-  --sidebar-accent: var(--ember-100);
-  --sidebar-accent-foreground: var(--ember-800);
+  --sidebar-accent: var(--bone-200);
+  --sidebar-accent-foreground: var(--carbon-900);
   --sidebar-border: color-mix(in oklch, var(--carbon-900) 10%, transparent);
   --sidebar-ring: var(--cobalt-500);
 }
@@ -207,8 +200,8 @@ kbd {
   --secondary-foreground: var(--bone-100);
   --muted: var(--carbon-700);
   --muted-foreground: var(--carbon-300);
-  --accent: var(--ember-900);
-  --accent-foreground: var(--ember-200);
+  --accent: var(--carbon-600);
+  --accent-foreground: var(--bone-100);
   --destructive: var(--rose-400);
   --destructive-foreground: var(--bone-50);
   --info: var(--cobalt-400);
@@ -217,8 +210,8 @@ kbd {
   --success-foreground: var(--carbon-950);
   --warning: var(--gold-400);
   --warning-foreground: var(--carbon-950);
-  --border: color-mix(in oklch, var(--bone-100) 11%, transparent);
-  --input: color-mix(in oklch, var(--bone-100) 18%, transparent);
+  --border: color-mix(in oklch, var(--bone-100) 9%, transparent);
+  --input: color-mix(in oklch, var(--bone-100) 15%, transparent);
   --ring: var(--cobalt-400);
   --field: color-mix(in oklch, var(--bone-100) 4%, transparent);
   --control: var(--carbon-750);
@@ -235,8 +228,8 @@ kbd {
   --sidebar-foreground: var(--bone-100);
   --sidebar-primary: var(--ember-400);
   --sidebar-primary-foreground: var(--carbon-950);
-  --sidebar-accent: var(--ember-900);
-  --sidebar-accent-foreground: var(--ember-200);
+  --sidebar-accent: var(--carbon-600);
+  --sidebar-accent-foreground: var(--bone-100);
   --sidebar-border: color-mix(in oklch, var(--bone-100) 10%, transparent);
   --sidebar-ring: var(--cobalt-400);
   color: var(--foreground);
@@ -307,20 +300,28 @@ kbd {
   --text-micro: 0.6875rem;
   --text-micro--line-height: 1rem;
   --text-micro--letter-spacing: 0.02em;
-  --text-lg--letter-spacing: -0.01em;
+  --text-lg--letter-spacing: -0.012em;
   --text-xl--letter-spacing: -0.015em;
   --text-2xl--letter-spacing: -0.02em;
-  --text-3xl--letter-spacing: -0.03em;
-  --text-4xl--letter-spacing: -0.035em;
-  --text-5xl--letter-spacing: -0.045em;
-  --text-6xl--letter-spacing: -0.05em;
-  --text-7xl--letter-spacing: -0.055em;
-  /* Uppercase mono labels are the one place tracking is chosen by role. */
+  --text-3xl--letter-spacing: -0.024em;
+  --text-4xl--letter-spacing: -0.028em;
+  --text-5xl: 2.75rem;
+  --text-5xl--line-height: 1.08;
+  --text-5xl--letter-spacing: -0.032em;
+  --text-6xl: 3.25rem;
+  --text-6xl--line-height: 1.05;
+  --text-6xl--letter-spacing: -0.036em;
+  --text-7xl: 3.75rem;
+  --text-7xl--line-height: 1.04;
+  --text-7xl--letter-spacing: -0.04em;
+  /* Hierarchy comes from size and color, so semibold sits just above medium. */
+  --font-weight-semibold: 540;
+  /* Label tracking is chosen by role. */
   --tracking-*: initial;
   --tracking-normal: 0em;
-  --tracking-label: 0.08em;
-  --tracking-tag: 0.12em;
-  --tracking-eyebrow: 0.16em;
+  --tracking-label: 0em;
+  --tracking-tag: 0.02em;
+  --tracking-eyebrow: 0em;
 
   /* Radius ladder: fixed steps, no arithmetic, kept tight so surfaces
      read as cut blocks. xs ticks, sm chips, md controls, lg fields and
@@ -334,19 +335,18 @@ kbd {
   --radius-2xl: 0.75rem;
 
   /* Shadows are named for the surface that casts them. Resting
-     surfaces are flat; lift is a hard, unblurred offset. Only floating
-     layers (popover, dialog) blur. */
+     surfaces are flat; raised ones cast a soft, close shadow. */
   --shadow-*: initial;
   --shadow-field: 0 0 0 0 transparent;
   --shadow-card: 0 0 0 0 transparent;
-  --shadow-raised: 4px 4px 0 0 color-mix(in oklch, var(--foreground), transparent 88%);
+  --shadow-raised: 0 1px 2px 0 color-mix(in oklch, var(--shadow-color), transparent 50%), 0 8px 24px -12px var(--shadow-color);
   --shadow-popover: 0 0 0 1px color-mix(in oklch, var(--foreground), transparent 92%), 0 12px 28px -8px var(--shadow-color);
   --shadow-dialog: 0 0 0 1px color-mix(in oklch, var(--foreground), transparent 90%), 0 28px 64px -16px var(--shadow-color);
   --shadow-glow: 0 0 0 3px color-mix(in oklch, var(--primary), transparent 72%);
   --inset-shadow-*: initial;
   --inset-shadow-highlight: inset 0 1px 0 color-mix(in oklch, var(--foreground), transparent 94%);
-  --inset-shadow-control: inset 0 -2px 0 oklch(0 0 0 / 16%);
-  --inset-shadow-pressed: inset 0 2px 0 oklch(0 0 0 / 20%);
+  --inset-shadow-control: inset 0 1px 0 oklch(1 0 0 / 18%);
+  --inset-shadow-pressed: inset 0 1px 2px oklch(0 0 0 / 16%);
   --inset-shadow-well: inset 0 1px 0 color-mix(in oklch, var(--foreground), transparent 92%);
 
   /* Motion: five durations and three curves. */
@@ -364,7 +364,7 @@ kbd {
   --ease-snap: cubic-bezier(0.45, 1.005, 0, 1.005);
   --default-transition-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
 
-  --container-page: 64rem;
+  --container-page: 80rem;
   --container-article: 48rem;
 }
 
@@ -383,10 +383,7 @@ kbd {
   h3,
   h4 {
     font-family: var(--font-heading);
-    font-variation-settings:
-      "wdth" 122,
-      "slnt" 0;
-    font-weight: 560;
+    font-weight: var(--font-weight-medium);
     text-wrap: balance;
   }
   :focus-visible {
@@ -414,19 +411,4 @@ kbd {
   syntax: "<number>";
   inherits: true;
   initial-value: 1;
-}
-
-/* A hairline resolved the way the commit tower is: an ordered-dither
- * checker that thins out to nothing. */
-@utility dither-rule {
-  height: 6px;
-  background-image: conic-gradient(
-    var(--color-primary) 25%,
-    transparent 0 50%,
-    var(--color-primary) 0 75%,
-    transparent 0
-  );
-  background-size: 6px 6px;
-  opacity: 0.55;
-  mask-image: linear-gradient(90deg, black, transparent 85%);
 }

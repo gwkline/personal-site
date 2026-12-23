@@ -3,37 +3,99 @@ import { useEffect, useRef } from "react";
 import {
   DITHER_FRAGMENT_SHADER,
   FIELD_FRAGMENT_SHADER,
+  TOWER_CAMERA,
   VERTEX_SHADER,
 } from "@/components/home/commit-tower-shader";
 import {
   blockDepth,
-  describeDay,
+  formatCount,
+  formatDay,
   referenceCount,
   TOWER_LEVELS as LEVELS,
   TOWER_SEGMENTS as SEGMENTS,
 } from "@/lib/commit-tower";
 import type { TowerDay } from "@/lib/commit-tower";
+import { cn } from "@/lib/utils";
 
-const BLOCK_CSS_PIXELS = 3;
+const BLOCK_CSS_PIXELS = 2;
 const BUILD_SECONDS = 3.4;
-// Tailwind `lg`: where the hero switches from stacked to side by side.
-const WIDE_QUERY = "(min-width: 64rem)";
-// Below the breakpoint the text sits under the tower, so the tower keeps a
-// fixed size and distance from the top however tall the hero grows.
-const NARROW_TOWER_CENTER = 185;
-const NARROW_TOWER_ZOOM = 1500;
+const TAU = Math.PI * 2;
+/** How far off centre the lit day rests, toward its label. */
+const REST_OFFSET = 0.5;
+const TURN_EASING = 0.1;
 const ORBIT_EASING = 0.06;
 const ORBIT_RANGE = 0.5;
-const IDLE_SPIN = 0.035;
+const SWAY_RANGE = 0.12;
+const SWAY_SPEED = 0.35;
+/** Where on the lit block, out from the tower's axis, its label attaches. */
+const LABEL_REACH = 0.35;
 const BYTE = 255;
 
-const COOL_RAMP = [
-  0.012, 0.063, 0.141, 0.043, 0.247, 0.596, 0.196, 0.475, 0.776, 0.957, 0.941,
-  0.91,
-];
-const WARM_RAMP = [
-  0.012, 0.063, 0.141, 0.43, 0.22, 0.17, 0.941, 0.604, 0.345, 1, 0.878, 0.741,
-];
+interface TowerPalette {
+  /** Four tones, shadow to lit, as flat sRGB triples. */
+  cool: number[];
+  /** Premultiplied RGBA of one ground dot. */
+  ground: number[];
+  isDark: boolean;
+  /** The same four tones for the lit day. */
+  warm: number[];
+}
+
+const DARK_PALETTE: TowerPalette = {
+  cool: [0.075, 0.09, 0.13, 0.2, 0.25, 0.36, 0.45, 0.54, 0.7, 0.9, 0.92, 0.95],
+  ground: [0.2, 0.22, 0.26, 1],
+  isDark: true,
+  warm: [0.16, 0.08, 0.05, 0.55, 0.25, 0.1, 1, 0.56, 0.24, 1, 0.86, 0.72],
+};
+const LIGHT_PALETTE: TowerPalette = {
+  cool: [0.15, 0.18, 0.27, 0.38, 0.45, 0.6, 0.67, 0.73, 0.83, 0.88, 0.9, 0.94],
+  ground: [0.78, 0.8, 0.84, 1],
+  isDark: false,
+  warm: [0.36, 0.15, 0.06, 0.74, 0.31, 0.1, 0.96, 0.4, 0.08, 0.99, 0.78, 0.6],
+};
+
+/** The camera angle that looks straight at a day's column of the tower. */
+const angleFacing = (index: number) =>
+  Math.PI / 2 -
+  (((index % SEGMENTS) + 0.5) / SEGMENTS) * TAU +
+  Math.PI +
+  REST_OFFSET;
+
+/** The signed shortest way round from one angle to another. */
+const shortestTurn = (from: number, to: number) => {
+  const turn = (to - from) % TAU;
+  if (turn > Math.PI) {
+    return turn - TAU;
+  }
+  return turn < -Math.PI ? turn + TAU : turn;
+};
+
+/** Where a day's block lands on the canvas, in CSS pixels. */
+const projectDay = (
+  index: number,
+  orbit: { elevation: number; spin: number },
+  size: { height: number; width: number }
+) => {
+  const around = (((index % SEGMENTS) + 0.5) / SEGMENTS) * TAU - Math.PI;
+  const level = Math.floor(index / SEGMENTS);
+  const radius =
+    TOWER_CAMERA.coreRadius - level * TOWER_CAMERA.taper + LABEL_REACH;
+  const x = Math.cos(around) * radius;
+  const z = Math.sin(around) * radius;
+  const y =
+    (level + 0.5) * TOWER_CAMERA.levelHeight - TOWER_CAMERA.targetHeight;
+  const across = x * Math.cos(orbit.spin) - z * Math.sin(orbit.spin);
+  const toward = x * Math.sin(orbit.spin) + z * Math.cos(orbit.spin);
+  const sin = Math.sin(orbit.elevation);
+  const cos = Math.cos(orbit.elevation);
+  const scale =
+    ((size.height / 2) * TOWER_CAMERA.zoom) /
+    (TOWER_CAMERA.distance - y * sin - toward * cos);
+  return {
+    x: size.width / 2 + across * scale,
+    y: size.height / 2 - (y * cos - toward * sin) * scale,
+  };
+};
 
 /** How far past the scale a record day reaches, 0..1 on a log scale. */
 const overshoot = (count: number, reference: number, busiest: number) =>
@@ -41,7 +103,7 @@ const overshoot = (count: number, reference: number, busiest: number) =>
     ? Math.min(1, Math.log(count / reference) / Math.log(busiest / reference))
     : 0;
 
-/** Sun (or moon) position, daylight and dusk warmth for a local time. */
+/** Sun (or moon) position and daylight for a local time. */
 const skyFor = (date: Date) => {
   const hour = date.getHours() + date.getMinutes() / 60;
   const sunPhase = (hour - 6) / 12;
@@ -57,7 +119,6 @@ const skyFor = (date: Date) => {
       Math.sin(elevation),
       Math.cos(azimuth) * Math.cos(elevation),
     ] as const,
-    warmth: isDay ? 1 - Math.min(Math.abs(sunHeight) / 0.5, 1) : 0,
   };
 };
 
@@ -134,10 +195,9 @@ const uploadDays = (gl: WebGL2RenderingContext, days: readonly TowerDay[]) => {
 
 const startTower = (
   canvas: HTMLCanvasElement,
-  surface: HTMLElement,
-  label: HTMLElement,
   gl: WebGL2RenderingContext,
   days: readonly TowerDay[],
+  label: HTMLElement,
   onPick: (index: number) => void
 ) => {
   const field = link(gl, FIELD_FRAGMENT_SHADER);
@@ -159,12 +219,13 @@ const startTower = (
   const fieldTexture = nearestTexture(gl);
   const fieldBuffer = gl.createFramebuffer();
 
-  const wideQuery = window.matchMedia(WIDE_QUERY);
   const motionQuery = window.matchMedia("(prefers-reduced-motion: reduce)");
   const orbit = { x: 0, y: 0 };
   const pointer = { active: false, x: 0, y: 0 };
-  const hover = { level: -1, segment: -1 };
+  let facing = angleFacing(days.length - 1);
+  let angle = facing - Math.PI * 0.75;
   let hovered = -1;
+  let palette = LIGHT_PALETTE;
   let selected = -1;
   const picked = new Uint8Array(4);
   const startedAt = performance.now();
@@ -195,15 +256,10 @@ const startTower = (
       const level = (picked[3] ?? 0) - 1;
       index = segment < 0 ? -1 : level * SEGMENTS + segment;
     }
-    const day = days[index];
-    if (!day) {
+    if (!days[index]) {
       hovered = -1;
-      label.style.opacity = "0";
       return;
     }
-    label.textContent = describeDay(day);
-    label.style.opacity = "1";
-    label.style.transform = `translate(${Math.min(pointer.x + 14, width - label.offsetWidth - 8)}px, ${Math.max(pointer.y - 30, 8)}px)`;
     if (index !== hovered) {
       hovered = index;
       onPick(index);
@@ -212,10 +268,12 @@ const startTower = (
 
   const draw = (timestamp: number) => {
     const seconds = reducedMotion ? 0 : (timestamp - startedAt) / 1000;
-    const isNarrow = !wideQuery.matches;
     const progress = reducedMotion ? 1 : Math.min(seconds / BUILD_SECONDS, 1);
     const built = (1 - (1 - progress) ** 3) * days.length;
-    const { daylight, sun, warmth } = skyFor(new Date());
+    const { daylight, sun } = skyFor(new Date());
+    const sway = Math.sin(seconds * SWAY_SPEED) * SWAY_RANGE;
+    angle +=
+      shortestTurn(angle, facing + sway) * (reducedMotion ? 1 : TURN_EASING);
 
     const targetX =
       pointer.active && !reducedMotion ? (pointer.x / width - 0.5) * 2 : 0;
@@ -224,6 +282,14 @@ const startTower = (
     orbit.x += (targetX - orbit.x) * ORBIT_EASING;
     orbit.y += (targetY - orbit.y) * ORBIT_EASING;
 
+    const spin = angle - orbit.x * ORBIT_RANGE;
+    const elevation = TOWER_CAMERA.elevation + orbit.y * 0.12;
+    const lit = selected < 0 ? days.length - 1 : selected;
+    const spot = projectDay(lit, { elevation, spin }, { height, width });
+    label.style.transform = `translateY(${Math.round(spot.y)}px)`;
+    label.style.width = `${Math.max(0, spot.x).toFixed(1)}px`;
+    label.style.opacity = built > lit ? "1" : "0";
+
     gl.bindFramebuffer(gl.FRAMEBUFFER, fieldBuffer);
     gl.viewport(0, 0, fieldWidth, fieldHeight);
     gl.useProgram(field);
@@ -231,29 +297,16 @@ const startTower = (
     gl.bindTexture(gl.TEXTURE_2D, daysTexture);
     gl.uniform1i(uniform(field, "uDays"), 0);
     gl.uniform2f(uniform(field, "uSize"), fieldWidth, fieldHeight);
-    gl.uniform2f(
-      uniform(field, "uCenter"),
-      isNarrow ? 0 : (width / height) * 0.42,
-      isNarrow ? 1 - (NARROW_TOWER_CENTER * 2) / height : 0.22
-    );
-    gl.uniform1f(
-      uniform(field, "uZoom"),
-      isNarrow ? NARROW_TOWER_ZOOM / height : 2.9
-    );
-    gl.uniform2f(
-      uniform(field, "uOrbit"),
-      0.5 + seconds * IDLE_SPIN - orbit.x * ORBIT_RANGE,
-      0.2 + orbit.y * 0.12
-    );
+    gl.uniform2f(uniform(field, "uOrbit"), spin, elevation);
     gl.uniform3fv(uniform(field, "uSun"), sun);
-    gl.uniform1f(uniform(field, "uDaylight"), daylight);
-    gl.uniform1f(uniform(field, "uWarm"), warmth);
+    gl.uniform1f(uniform(field, "uDaylight"), palette.isDark ? daylight : 1);
     gl.uniform1f(uniform(field, "uBuilt"), built);
-    gl.uniform1f(uniform(field, "uToday"), days.length - 1);
-    hover.segment = selected < 0 ? -1 : selected % SEGMENTS;
-    hover.level = selected < 0 ? -1 : Math.floor(selected / SEGMENTS);
-    gl.uniform2f(uniform(field, "uHover"), hover.segment, hover.level);
-    gl.uniform1f(uniform(field, "uTime"), seconds);
+    gl.uniform2f(
+      uniform(field, "uSelected"),
+      lit % SEGMENTS,
+      Math.floor(lit / SEGMENTS)
+    );
+    gl.uniform1i(uniform(field, "uDark"), palette.isDark ? 1 : 0);
     gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
     pick();
 
@@ -263,8 +316,9 @@ const startTower = (
     gl.bindTexture(gl.TEXTURE_2D, fieldTexture);
     gl.uniform1i(uniform(dither, "uField"), 0);
     gl.uniform1f(uniform(dither, "uBlock"), block);
-    gl.uniform3fv(uniform(dither, "uCool"), COOL_RAMP);
-    gl.uniform3fv(uniform(dither, "uWarmRamp"), WARM_RAMP);
+    gl.uniform3fv(uniform(dither, "uCool"), palette.cool);
+    gl.uniform3fv(uniform(dither, "uWarmRamp"), palette.warm);
+    gl.uniform4fv(uniform(dither, "uGround"), palette.ground);
     gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
     canvas.style.opacity = "1";
   };
@@ -341,6 +395,10 @@ const startTower = (
 
   const handlePointerLeave = () => {
     pointer.active = false;
+    hovered = -1;
+    if (selected >= 0) {
+      facing = angleFacing(selected);
+    }
     if (reducedMotion) {
       drawOnce();
     }
@@ -351,6 +409,19 @@ const startTower = (
     start();
   };
 
+  const readTheme = () => {
+    palette = canvas.closest(".dark") ? DARK_PALETTE : LIGHT_PALETTE;
+    if (reducedMotion) {
+      drawOnce();
+    }
+  };
+
+  const themeObserver = new MutationObserver(readTheme);
+  themeObserver.observe(document.documentElement, {
+    attributeFilter: ["class"],
+  });
+  readTheme();
+
   const resizeObserver = new ResizeObserver(resize);
   const visibilityObserver = new IntersectionObserver(([entry]) => {
     visible = entry?.isIntersecting ?? true;
@@ -358,9 +429,9 @@ const startTower = (
   });
   resizeObserver.observe(canvas);
   visibilityObserver.observe(canvas);
-  surface.addEventListener("pointermove", handlePointer);
-  surface.addEventListener("pointerdown", handlePointer);
-  surface.addEventListener("pointerleave", handlePointerLeave);
+  canvas.addEventListener("pointermove", handlePointer);
+  canvas.addEventListener("pointerdown", handlePointer);
+  canvas.addEventListener("pointerleave", handlePointerLeave);
   document.addEventListener("visibilitychange", start);
   motionQuery.addEventListener("change", handleReducedMotion);
 
@@ -369,9 +440,10 @@ const startTower = (
       window.cancelAnimationFrame(animationFrame);
       resizeObserver.disconnect();
       visibilityObserver.disconnect();
-      surface.removeEventListener("pointermove", handlePointer);
-      surface.removeEventListener("pointerdown", handlePointer);
-      surface.removeEventListener("pointerleave", handlePointerLeave);
+      themeObserver.disconnect();
+      canvas.removeEventListener("pointermove", handlePointer);
+      canvas.removeEventListener("pointerdown", handlePointer);
+      canvas.removeEventListener("pointerleave", handlePointerLeave);
       document.removeEventListener("visibilitychange", start);
       motionQuery.removeEventListener("change", handleReducedMotion);
       // The canvas outlives a restart with new data, so its context is kept.
@@ -383,6 +455,10 @@ const startTower = (
       gl.deleteBuffer(quad);
     },
     select: (index: number) => {
+      // A day chosen on the scrubber may be round the back: turn to face it.
+      if (index >= 0 && index !== hovered) {
+        facing = angleFacing(index);
+      }
       selected = index;
       if (reducedMotion) {
         drawOnce();
@@ -393,31 +469,32 @@ const startTower = (
 
 /**
  * The year as a building: one block per day, deeper for busier days, lit for
- * the visitor's local time. Decorative; `TowerLedger` is its accessible twin.
+ * the visitor's local time, with one lit day tied to its label. Decorative; `TowerLedger` is its accessible twin.
  */
 export const CommitTower = ({
+  className,
   days,
   onPick,
   selected,
 }: {
+  className?: string;
   days: readonly TowerDay[] | null;
   /** Must be stable: a new function restarts the tower. */
   onPick: (index: number) => void;
   selected: number | null;
 }) => {
   const canvasRef = useRef<HTMLCanvasElement>(null);
-  const labelRef = useRef<HTMLParagraphElement>(null);
+  const labelRef = useRef<HTMLDivElement>(null);
   const towerRef = useRef<ReturnType<typeof startTower>>(null);
 
   useEffect(() => {
     const canvas = canvasRef.current;
     const label = labelRef.current;
-    const surface = canvas?.closest<HTMLElement>("[data-tower-surface]");
-    if (!(canvas && label && surface && days)) {
+    if (!(canvas && label && days)) {
       return;
     }
     const gl = canvas.getContext("webgl2", {
-      alpha: false,
+      alpha: true,
       antialias: false,
       powerPreference: "high-performance",
     });
@@ -425,14 +502,14 @@ export const CommitTower = ({
       return;
     }
     try {
-      const tower = startTower(canvas, surface, label, gl, days, onPick);
+      const tower = startTower(canvas, gl, days, label, onPick);
       towerRef.current = tower;
       return () => {
         towerRef.current = null;
         tower.dispose();
       };
     } catch {
-      // Without WebGL the hero keeps its plain night-sky background.
+      // Without WebGL the hero keeps its copy and scrubber.
     }
   }, [days, onPick]);
 
@@ -440,20 +517,31 @@ export const CommitTower = ({
     towerRef.current?.select(selected ?? -1);
   }, [days, selected]);
 
+  const day = days?.[selected ?? days.length - 1];
+
   return (
-    <div
-      aria-hidden="true"
-      className="absolute inset-0 overflow-hidden bg-background"
-      data-testid="commit-tower"
-    >
+    <div aria-hidden="true" className={cn("relative", className)}>
       <canvas
-        className="absolute inset-0 size-full opacity-0 transition-opacity duration-reveal [image-rendering:pixelated]"
+        className="block size-full opacity-0 transition-opacity duration-reveal [image-rendering:pixelated]"
+        data-testid="commit-tower"
         ref={canvasRef}
       />
-      <p
-        className="pointer-events-none absolute top-0 left-0 z-20 whitespace-nowrap rounded-md border border-primary/40 bg-sunken/90 px-2.5 py-1 font-mono text-accent-foreground text-nano uppercase tracking-tag opacity-0 transition-opacity duration-fast"
+      <div
+        className="pointer-events-none absolute top-0 left-0 border-primary border-t opacity-0"
         ref={labelRef}
-      />
+      >
+        <span className="absolute top-0 right-0 size-1.5 translate-x-1/2 -translate-y-1/2 rounded-full bg-primary ring-2 ring-background" />
+        {day ? (
+          <span className="absolute top-2 left-0 grid whitespace-nowrap">
+            <span className="font-heading font-semibold text-2xl sm:text-3xl">
+              {formatCount(day.count)}
+            </span>
+            <span className="text-micro text-muted-foreground sm:text-xs">
+              {formatDay(day.date)}
+            </span>
+          </span>
+        ) : null}
+      </div>
     </div>
   );
 };

@@ -13,9 +13,9 @@ const cardVariants = cva(
     variants: {
       variant: {
         default: "bg-card shadow-card",
-        glass: "border-foreground/10 bg-card/78 shadow-raised backdrop-blur-xl",
+        glass: "border-foreground/10 bg-card/78 shadow-card backdrop-blur-xl",
         interactive:
-          "bg-card shadow-card transition-[transform,border-color,box-shadow,background-color] duration-base ease-out hover:-translate-x-0.5 hover:-translate-y-0.5 hover:border-foreground/30 hover:shadow-raised",
+          "bg-card shadow-card transition-[border-color,background-color] duration-base ease-out hover:border-foreground/20 hover:bg-raised",
         muted: "bg-muted/45 inset-shadow-highlight",
         sunken: "bg-sunken inset-shadow-well",
       },
@@ -40,7 +40,7 @@ const Card = ({
     data-variant={variant}
     className={cn(
       cardVariants({ variant }),
-      elevated && "rounded-2xl ring-1 ring-primary/8 shadow-raised",
+      elevated && "rounded-2xl shadow-raised",
       className
     )}
     {...props}
@@ -63,8 +63,8 @@ const cardTitleVariants = cva("leading-normal", {
   variants: {
     variant: {
       default: "text-base font-medium group-data-[size=sm]/card:text-sm",
-      display: "font-heading text-4xl font-semibold sm:text-5xl",
-      section: "font-heading text-2xl font-semibold",
+      display: "font-heading text-4xl font-medium sm:text-5xl",
+      section: "font-heading text-2xl font-medium",
     },
   },
 });

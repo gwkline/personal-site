@@ -4,149 +4,140 @@ import type { ChallengeDay } from "@/lib/hard75";
 import { REQUIREMENT_COUNT } from "@/lib/hard75";
 import { cn } from "@/lib/utils";
 
-type Anchor = readonly [number, number];
+type Point = readonly [number, number];
 
-interface Point {
-  x: number;
-  y: number;
-}
+const HEIGHT = 360;
+const WIDTH = 1080;
+const MAP_WIDTH = 600;
 
-interface CurveSegment {
-  controlOne: Point;
-  controlTwo: Point;
-  end: Point;
-  start: Point;
-}
-
-const COURSE_ANCHORS: Anchor[] = [
-  [48, 296],
-  [126, 258],
-  [164, 300],
-  [202, 242],
-  [246, 174],
-  [320, 168],
-  [370, 140],
-  [408, 82],
-  [474, 42],
-  [450, 102],
-  [416, 180],
-  [436, 242],
-  [398, 292],
-  [370, 272],
+// The course runs left to right, with north toward the right edge.
+const COURSE: Point[] = [
+  [90, 295],
+  [225, 268],
+  [259, 240],
+  [414, 215],
+  [487, 243],
+  [570, 230],
+  [640, 197],
+  [626, 146],
+  [860, 106],
+  [899, 111],
+  [964, 95],
+  [974, 55],
+  [926, 43],
+  [881, 65],
+  [791, 80],
+  [763, 97],
+  [680, 111],
+  [657, 94],
 ];
 
-const LAND_PATHS = {
-  bronx:
-    "M 446 58 C 460 31 486 18 516 25 C 538 30 548 47 536 63 C 520 79 489 84 463 74 C 453 70 447 65 446 58 Z",
-  brooklynQueens:
-    "M 108 257 C 118 225 143 207 172 202 C 195 192 202 163 229 148 C 264 128 315 125 356 118 C 382 114 400 126 397 146 C 393 168 360 178 344 202 C 320 238 282 260 254 289 C 229 316 198 331 163 324 C 128 316 103 288 108 257 Z",
-  manhattan:
-    "M 397 119 C 405 90 417 63 435 58 C 451 55 460 69 456 91 C 450 124 447 151 450 181 C 454 216 449 247 457 269 C 459 285 442 306 416 313 C 390 318 365 304 359 282 C 356 267 376 250 388 231 C 399 211 391 178 389 154 C 387 139 391 129 397 119 Z",
-  newJersey:
-    "M 0 20 L 151 20 C 132 45 121 76 103 107 C 82 144 64 184 38 215 C 23 233 10 241 0 244 Z",
-  statenIsland:
-    "M 10 284 C 21 259 46 248 68 254 C 91 260 104 278 96 299 C 88 320 61 331 36 325 C 13 319 2 303 10 284 Z",
-} as const;
+// Math.hypot differs in its last digits between Node and browsers, which
+// breaks hydration unless the results are rounded.
+const round = (value: number) => Math.round(value * 100) / 100;
 
-const point = ([x, y]: Anchor): Point => ({ x, y });
-
-const buildCurveSegments = (anchors: Anchor[]): CurveSegment[] =>
-  anchors.slice(0, -1).map((anchor, index) => {
-    const previous = point(anchors[index - 1] ?? anchor);
-    const start = point(anchor);
-    const end = point(anchors[index + 1] ?? anchor);
-    const next = point(anchors[index + 2] ?? anchors[index + 1] ?? anchor);
-    const tension = 0.72 / 6;
-    return {
-      controlOne: {
-        x: start.x + (end.x - previous.x) * tension,
-        y: start.y + (end.y - previous.y) * tension,
-      },
-      controlTwo: {
-        x: end.x - (next.x - start.x) * tension,
-        y: end.y - (next.y - start.y) * tension,
-      },
-      end,
-      start,
-    };
+const buildRoute = (width: number) => {
+  const points = COURSE.map(([x, y]) => [(x * width) / WIDTH, y] as const);
+  let length = 0;
+  const segments = points.slice(1).map(([x, y], i) => {
+    const [left, top] = points[i];
+    const dx = x - left;
+    const dy = y - top;
+    const distance = Math.hypot(dx, dy);
+    length += distance;
+    return { distance, dx, dy, end: length, left, top };
   });
-
-const curveSegments = buildCurveSegments(COURSE_ANCHORS);
-const routePath = curveSegments
-  .map((segment, index) => {
-    const move = index === 0 ? `M ${segment.start.x} ${segment.start.y} ` : "";
-    return `${move}C ${segment.controlOne.x} ${segment.controlOne.y}, ${segment.controlTwo.x} ${segment.controlTwo.y}, ${segment.end.x} ${segment.end.y}`;
-  })
-  .join(" ");
-
-const pointOnCurve = (segment: CurveSegment, progress: number): Point => {
-  const inverse = 1 - progress;
-  const startWeight = inverse ** 3;
-  const controlOneWeight = 3 * inverse ** 2 * progress;
-  const controlTwoWeight = 3 * inverse * progress ** 2;
-  const endWeight = progress ** 3;
-  return {
-    x:
-      startWeight * segment.start.x +
-      controlOneWeight * segment.controlOne.x +
-      controlTwoWeight * segment.controlTwo.x +
-      endWeight * segment.end.x,
-    y:
-      startWeight * segment.start.y +
-      controlOneWeight * segment.controlOne.y +
-      controlTwoWeight * segment.controlTwo.y +
-      endWeight * segment.end.y,
+  const at = (fraction: number): Point => {
+    const position = length * fraction;
+    const segment = segments.find((s) => s.end >= position);
+    if (!segment) {
+      return points.at(-1) ?? points[0];
+    }
+    const t = 1 - (segment.end - position) / segment.distance;
+    return [
+      round(segment.left + segment.dx * t),
+      round(segment.top + segment.dy * t),
+    ];
   };
+  return { at, path: points.map((p) => p.join(",")).join(" "), width };
 };
 
-const routeSamples = curveSegments.flatMap((segment, segmentIndex) =>
-  Array.from({ length: 25 }, (_, sampleIndex) => {
-    if (segmentIndex > 0 && sampleIndex === 0) {
-      return null;
-    }
-    return pointOnCurve(segment, sampleIndex / 24);
-  }).filter((sample): sample is Point => sample !== null)
+const { at, path, width } = buildRoute(MAP_WIDTH);
+
+const SHORELINE = [
+  "M0 0H577L534 21 411 48 372 64 248 88 172 85 136 119 80 122 54 158 0 173Z",
+  "M0 241L35 218 59 235 105 226 129 255 143 296 139 327 109 360H0Z",
+  "M178 360L185 277 214 232 247 205 259 181 306 158 332 178 372 176 420 191 502 178 552 194 599 176 644 174 708 156 751 161 769 149 846 140 896 153 982 124 1080 145V360Z",
+  "M339 134L392 98 504 78 525 61 689 30 762 27 857 11 879 27 872 49 902 78 886 96 844 91 794 111 693 130 655 153 587 166 544 158 464 168 433 155 386 163 343 149Z",
+  "M895 0H1080V107L1033 99 956 116 916 103 922 72 894 45Z",
+].join(" ");
+
+const MapGround = () => (
+  <g className="pointer-events-none">
+    <defs>
+      <pattern
+        id="city-blocks"
+        width="20"
+        height="24"
+        patternUnits="userSpaceOnUse"
+        patternTransform="rotate(-10)"
+      >
+        <path
+          className="fill-none stroke-foreground/10"
+          d="M0 24V0H20"
+          strokeWidth="1.5"
+        />
+      </pattern>
+    </defs>
+    <g transform={`scale(${width / WIDTH} 1)`}>
+      <path d={SHORELINE} className="fill-muted stroke-foreground/15" />
+      <path d={SHORELINE} fill="url(#city-blocks)" />
+      <path
+        className="fill-success/25 stroke-success/20"
+        d="M638 81L766 59 771 94 643 116ZM376 250L430 269 411 311 367 294ZM1000 0H1080V43L1036 56Z"
+      />
+      <path
+        className="fill-none stroke-foreground/10"
+        strokeWidth="3"
+        d="M200 360L249 267 336 201 463 360M321 360L345 270 482 248 518 209 661 227 801 163 971 360M744 360L811 273 1030 231M874 360L909 164M380 137L848 53"
+      />
+    </g>
+    <g
+      className="font-medium fill-muted-foreground text-lg sm:text-sm"
+      textAnchor="middle"
+    >
+      <text x="70" y="336">
+        Staten Island
+      </text>
+      <text x="189" y="289">
+        Brooklyn
+      </text>
+      <text x="451" y="228">
+        Queens
+      </text>
+      <text x="260" y="125">
+        Manhattan
+      </text>
+      <text x="542" y="28">
+        Bronx
+      </text>
+    </g>
+    <g className="font-mono fill-foreground text-lg sm:text-xs">
+      <text x="29" y="270">
+        Start
+      </text>
+      <text x="339" y="88" textAnchor="end">
+        Finish
+      </text>
+    </g>
+  </g>
 );
 
-const sampleLengths = routeSamples.slice(1).map((sample, index) => {
-  const previous = routeSamples[index] ?? sample;
-  return Math.hypot(sample.x - previous.x, sample.y - previous.y);
-});
-const totalLength = sampleLengths.reduce((total, length) => total + length, 0);
-const roundCoordinate = (value: number) => Number(value.toFixed(4));
-
-const pointAtProgress = (progress: number): Point => {
-  let remaining = Math.min(1, Math.max(0, progress)) * totalLength;
-  for (let index = 0; index < sampleLengths.length; index += 1) {
-    const length = sampleLengths[index] ?? 0;
-    if (remaining <= length) {
-      const start = routeSamples[index] ?? routeSamples[0];
-      const end = routeSamples[index + 1] ?? start;
-      if (!(start && end)) {
-        break;
-      }
-      const ratio = length === 0 ? 0 : remaining / length;
-      return {
-        x: roundCoordinate(start.x + (end.x - start.x) * ratio),
-        y: roundCoordinate(start.y + (end.y - start.y) * ratio),
-      };
-    }
-    remaining -= length;
-  }
-  return routeSamples.at(-1) ?? { x: 370, y: 272 };
-};
-
-const getMarkerClass = (day: ChallengeDay) => {
-  if (day.isFuture) {
-    return "fill-background stroke-muted-foreground/35";
-  }
-  if (day.isComplete) {
-    return "fill-info stroke-info";
-  }
-  if (day.completedCount > 0) {
-    return "fill-chart-4 stroke-chart-4";
-  }
-  return "fill-muted stroke-muted-foreground/50";
+const ARROW_STEPS: Partial<Record<string, -1 | 1>> = {
+  ArrowDown: -1,
+  ArrowLeft: -1,
+  ArrowRight: 1,
+  ArrowUp: 1,
 };
 
 const getMarkerLabel = (day: ChallengeDay) => {
@@ -162,275 +153,158 @@ const getMarkerLabel = (day: ChallengeDay) => {
   return "Unlogged";
 };
 
-const TOOLTIP_WIDTH = 160;
-const TOOLTIP_HEIGHT = 27;
-const TOOLTIP_GAP = 10;
-const VIEW_WIDTH = 540;
-const VIEW_TOP = 20;
-
-const getTooltipPosition = (marker: Point | null) => {
-  if (!marker) {
-    return { x: 0, y: 0 };
-  }
-  const fitsBeside = marker.x + TOOLTIP_GAP + TOOLTIP_WIDTH <= VIEW_WIDTH;
-  if (fitsBeside) {
-    return {
-      x: marker.x + TOOLTIP_GAP,
-      y: Math.max(marker.y - 16, VIEW_TOP + 8),
-    };
-  }
-  // Near the right edge, pin to the edge and sit above the marker (below it
-  // when there is no room) so the label never slides under the summary card.
-  const above = marker.y - TOOLTIP_GAP - TOOLTIP_HEIGHT;
-  return {
-    x: VIEW_WIDTH - TOOLTIP_WIDTH - 4,
-    y: above >= VIEW_TOP + 4 ? above : marker.y + TOOLTIP_GAP,
-  };
-};
-
 export const MarathonCourseGraphic = ({
-  className,
   days,
-  equivalentDays,
+  selectedDay,
   onSelectDay,
 }: {
-  className?: string;
   days: ChallengeDay[];
-  equivalentDays: number;
-  onSelectDay?: (day: ChallengeDay) => void;
+  selectedDay: number;
+  onSelectDay: (index: number) => void;
 }) => {
-  const [hoveredDayIndex, setHoveredDayIndex] = useState<number | null>(null);
-  const progress = Math.min(equivalentDays / 75, 1);
-  const runner = pointAtProgress(progress);
-  const hoveredDay = days.find((day) => day.dayIndex === hoveredDayIndex);
-  const hoveredPoint = hoveredDay
-    ? pointAtProgress((hoveredDay.dayIndex - 1) / 74)
-    : null;
-  const tooltip = getTooltipPosition(hoveredPoint);
+  const [hovered, setHovered] = useState<number | null>(null);
+  const progress = (selectedDay - 1) / (days.length - 1);
+  const [runnerX, runnerY] = at(progress);
+  const markers = days.map((_, i) => at(i / (days.length - 1)));
+  const active = hovered === null ? null : days[hovered];
+  const [x, y] = hovered === null ? [0, 0] : markers[hovered];
 
   return (
-    <svg
-      aria-labelledby="course-map-title course-map-description"
-      className={cn("w-full", className)}
-      viewBox="0 20 540 310"
-    >
-      <title id="course-map-title">75-day challenge course</title>
-      <desc id="course-map-description">
-        A stylized New York City Marathon route. Select an elapsed day marker to
-        open its log.
-      </desc>
-      <defs>
-        <filter
-          id="runner-shadow"
-          height="300%"
-          width="300%"
-          x="-100%"
-          y="-100%"
-        >
-          <feDropShadow
-            dx="0"
-            dy="2"
-            floodColor="currentColor"
-            floodOpacity="0.2"
-            stdDeviation="3"
-          />
-        </filter>
-        <pattern
-          height="18"
-          id="water-grid"
-          patternUnits="userSpaceOnUse"
-          width="18"
-        >
-          <path
-            className="stroke-muted-foreground/10"
-            d="M 18 0 L 0 0 0 18"
-            fill="none"
-            strokeWidth="0.6"
-          />
-        </pattern>
-      </defs>
-
-      <rect
-        className="fill-foreground/2.5"
-        height="310"
-        rx="10"
-        width="540"
-        x="0"
-        y="20"
-      />
-      <rect fill="url(#water-grid)" height="310" width="540" x="0" y="20" />
-
-      <g
-        className="fill-background/90 stroke-border/80"
-        strokeLinejoin="round"
-        strokeWidth="1"
+    <div className="relative overflow-hidden bg-info/20">
+      <svg
+        aria-labelledby="course-map-title course-map-description"
+        className="block w-full"
+        viewBox={`0 0 ${width} ${HEIGHT}`}
       >
-        <path d={LAND_PATHS.newJersey} />
-        <path d={LAND_PATHS.statenIsland} />
-        <path d={LAND_PATHS.brooklynQueens} />
-        <path d={LAND_PATHS.manhattan} />
-        <path d={LAND_PATHS.bronx} />
-      </g>
-
-      <path
-        className="fill-primary/10 stroke-primary/30"
-        d="M 365 262 C 372 257 386 256 394 261 L 395 297 C 387 303 374 304 366 299 Z"
-        strokeWidth="1"
-      />
-
-      <g className="fill-muted-foreground font-mono text-nano uppercase tracking-eyebrow">
-        <text x="18" y="315">
-          Staten Island
-        </text>
-        <text x="180" y="302">
-          Brooklyn
-        </text>
-        <text x="290" y="206">
-          Queens
-        </text>
-        <text x="485" y="50">
-          Bronx
-        </text>
-        <text x="459" y="196">
-          Manhattan
-        </text>
-      </g>
-
-      <path
-        className="fill-none stroke-background"
-        d={routePath}
-        strokeLinecap="round"
-        strokeLinejoin="round"
-        strokeWidth="10"
-      />
-      <path
-        className="fill-none stroke-muted-foreground/30"
-        d={routePath}
-        pathLength="100"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-        strokeWidth="5"
-      />
-      <path
-        className="fill-none stroke-primary transition-[stroke-dashoffset] duration-reveal ease-in-out motion-reduce:transition-none"
-        d={routePath}
-        pathLength="100"
-        strokeDasharray="100"
-        strokeDashoffset={100 - progress * 100}
-        strokeLinecap="round"
-        strokeLinejoin="round"
-        strokeWidth="5"
-      />
-
-      {days.map((day) => {
-        const marker = pointAtProgress((day.dayIndex - 1) / 74);
-        const isHovered = hoveredDayIndex === day.dayIndex;
-        const isMilestone = day.dayIndex === 25 || day.dayIndex === 50;
-        const isSelectable = Boolean(onSelectDay) && !day.isFuture;
-        return (
-          <g
-            aria-label={
-              isSelectable
-                ? `Open day ${day.dayIndex}: ${getMarkerLabel(day)}`
-                : undefined
-            }
-            className={cn(isSelectable ? "cursor-pointer" : "cursor-default")}
-            key={day.dayIndex}
-            onClick={isSelectable ? () => onSelectDay?.(day) : undefined}
-            onBlur={() => setHoveredDayIndex(null)}
-            onFocus={() => setHoveredDayIndex(day.dayIndex)}
-            onKeyDown={
-              isSelectable
-                ? (event) => {
-                    if (event.key === "Enter" || event.key === " ") {
-                      event.preventDefault();
-                      onSelectDay?.(day);
-                    }
-                  }
-                : undefined
-            }
-            onPointerEnter={() => setHoveredDayIndex(day.dayIndex)}
-            onPointerLeave={() => setHoveredDayIndex(null)}
-            role={isSelectable ? "button" : undefined}
-            tabIndex={isSelectable ? 0 : undefined}
-          >
-            <circle
-              className="fill-transparent"
-              cx={marker.x}
-              cy={marker.y}
-              r="13"
-            />
-            {isHovered ? (
+        <title id="course-map-title">75-day challenge course</title>
+        <desc id="course-map-description">
+          A stylized New York City Marathon route. Each marker opens a daily
+          log. The orange line ends at the selected day.
+        </desc>
+        <MapGround />
+        <g
+          className="pointer-events-none fill-none"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          strokeWidth="4"
+        >
+          <polyline className="stroke-card" points={path} strokeWidth="9" />
+          <polyline className="stroke-foreground/25" points={path} />
+          <polyline
+            className="stroke-primary"
+            points={path}
+            pathLength="1"
+            strokeDasharray="1"
+            strokeDashoffset={1 - progress}
+          />
+        </g>
+        {days.map((day, i) => {
+          const [cx, cy] = markers[i];
+          const selected = day.dayIndex === selectedDay;
+          return (
+            <g
+              aria-pressed={day.isFuture ? undefined : selected}
+              aria-label={
+                day.isFuture
+                  ? undefined
+                  : `Open day ${day.dayIndex}: ${getMarkerLabel(day)}`
+              }
+              className={cn("outline-none", !day.isFuture && "cursor-pointer")}
+              key={day.dayIndex}
+              onClick={
+                day.isFuture ? undefined : () => onSelectDay(day.dayIndex)
+              }
+              onBlur={() => setHovered(null)}
+              onFocus={() => setHovered(i)}
+              onKeyDown={(event) => {
+                if (
+                  !day.isFuture &&
+                  (event.key === "Enter" || event.key === " ")
+                ) {
+                  event.preventDefault();
+                  onSelectDay(day.dayIndex);
+                }
+                const step = ARROW_STEPS[event.key];
+                if (!step || event.altKey || event.ctrlKey || event.metaKey) {
+                  return;
+                }
+                event.preventDefault();
+                const target = days[i + step];
+                if (!target || target.isFuture) {
+                  return;
+                }
+                onSelectDay(target.dayIndex);
+                const { nextElementSibling, previousElementSibling } =
+                  event.currentTarget;
+                const marker =
+                  step === 1 ? nextElementSibling : previousElementSibling;
+                if (marker instanceof SVGElement) {
+                  marker.focus();
+                }
+              }}
+              onPointerEnter={() => setHovered(i)}
+              onPointerLeave={() => setHovered(null)}
+              role={day.isFuture ? undefined : "button"}
+              tabIndex={selected && !day.isFuture ? 0 : -1}
+            >
+              <circle className="fill-transparent" cx={cx} cy={cy} r="6" />
               <circle
-                className="fill-primary/15 stroke-primary/30"
-                cx={marker.x}
-                cy={marker.y}
-                r="7"
+                className={cn(
+                  "pointer-events-none fill-card stroke-foreground/25",
+                  day.dayIndex <= selectedDay && "stroke-primary",
+                  day.isComplete && "fill-success stroke-card",
+                  hovered === i && "fill-ring stroke-ring"
+                )}
+                cx={cx}
+                cy={cy}
+                r={day.updatedAt ? 3.5 : 2.25}
+                strokeWidth="1.5"
               />
-            ) : null}
-            <circle
-              className={cn(
-                "pointer-events-none transition-[fill,stroke] duration-fast ease-out motion-reduce:transition-none",
-                getMarkerClass(day),
-                day.isToday && "stroke-foreground"
-              )}
-              cx={marker.x}
-              cy={marker.y}
-              r={day.isToday || isMilestone ? 3.4 : 2}
-              strokeWidth={day.isToday ? 1.6 : 0.8}
-            />
-          </g>
-        );
-      })}
-
-      <g
-        className="pointer-events-none text-primary transition-transform duration-reveal ease-in-out will-change-transform motion-reduce:transition-none"
-        data-testid="marathon-runner"
-        filter="url(#runner-shadow)"
-        style={{ transform: `translate(${runner.x}px, ${runner.y}px)` }}
-      >
-        <circle
-          className={cn(
-            "origin-center fill-current opacity-20 transform-fill motion-reduce:hidden",
-            hoveredDay ? "hidden" : "animate-ping"
-          )}
-          r="8"
-        />
-        <circle
-          className="fill-background stroke-current"
-          r="8"
-          strokeWidth="2"
-        />
-        <circle className="fill-current" r="3" />
-      </g>
-
-      <g className="fill-muted-foreground font-mono text-nano uppercase tracking-label">
-        <circle className="fill-primary" cx="48" cy="296" r="3" />
-        <text x="16" y="285">
-          Start
-        </text>
-        <circle className="fill-foreground" cx="370" cy="272" r="3" />
-        <text x="341" y="263">
-          Finish
-        </text>
-      </g>
-
-      {hoveredDay && hoveredPoint ? (
+            </g>
+          );
+        })}
         <g
           className="pointer-events-none"
-          transform={`translate(${tooltip.x} ${tooltip.y})`}
+          data-testid="marathon-runner"
+          transform={`translate(${runnerX} ${runnerY})`}
         >
-          <rect
-            className="fill-foreground"
-            height={TOOLTIP_HEIGHT}
-            rx="7"
-            width={TOOLTIP_WIDTH}
+          <circle className="fill-primary/25" r="20" />
+          {!active && (
+            <g
+              className="fill-foreground"
+              transform={runnerY < 55 ? "translate(0 68)" : undefined}
+            >
+              <rect x="-40" y="-48" width="80" height="29" rx="7" />
+              <path
+                d={runnerY < 55 ? "M-6 -47L0 -53L6 -47" : "M-6 -20L0 -14L6 -20"}
+              />
+              <text
+                textAnchor="middle"
+                className="fill-background font-mono text-base font-medium sm:text-sm"
+                y="-28"
+              >
+                Day {selectedDay}
+              </text>
+            </g>
+          )}
+          <circle
+            className="fill-primary stroke-card"
+            r="9"
+            strokeWidth="2.5"
           />
-          <text className="fill-background font-mono text-nano" x="8" y="17">
-            Day {hoveredDay.dayIndex} · {getMarkerLabel(hoveredDay)}
-          </text>
         </g>
+      </svg>
+      {active ? (
+        <span
+          className="pointer-events-none absolute -translate-x-1/2 rounded-md bg-foreground px-2 py-1.5 font-mono text-xs whitespace-nowrap text-background shadow-card"
+          style={{
+            left: `clamp(6rem, ${(x / width) * 100}%, 100% - 6rem)`,
+            top: `calc(${(y / HEIGHT) * 100}% + ${y < 70 ? "1rem" : "-3rem"})`,
+          }}
+        >
+          Day {active.dayIndex} · {getMarkerLabel(active)}
+        </span>
       ) : null}
-    </svg>
+    </div>
   );
 };

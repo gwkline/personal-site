@@ -3,50 +3,51 @@ import { ArrowUpRight } from "lucide-react";
 import {
   blockDepth,
   dayUrl,
-  depthTone,
   describeDay,
   formatCount,
   referenceCount,
+  towerStats,
 } from "@/lib/commit-tower";
 import type { TowerDay } from "@/lib/commit-tower";
 import { cn } from "@/lib/utils";
 
-const STRIP_HEIGHT = 28;
-const BAR_WIDTH = 0.72;
-const MIN_BAR = 1.5;
+const DAYS_PER_BAR = 7;
+/** Half the browser's own slider thumb, so ours sits exactly over it. */
+const THUMB_INSET = "0.5rem";
+const MIN_BAR = 0.06;
 
-const TONE_CLASSES = [
-  "fill-muted-foreground/25",
-  "fill-info",
-  "fill-primary/70",
-  "fill-primary",
-  "fill-accent-foreground",
-];
+/** One bar per week, on the tower's own logarithmic scale. */
+const weeklyBars = (days: readonly TowerDay[]) => {
+  const weeks: TowerDay[] = [];
+  for (const [index, day] of days.entries()) {
+    if (index % DAYS_PER_BAR === 0) {
+      weeks.push({ ...day });
+      continue;
+    }
+    const week = weeks.at(-1);
+    if (week) {
+      week.count += day.count;
+    }
+  }
+  const reference = referenceCount(weeks);
+  return weeks.map(({ count, date }) => ({
+    date,
+    height: Math.max(MIN_BAR, blockDepth(count, reference) ** 2),
+  }));
+};
 
-const Panel = ({
-  children,
-  className,
-}: {
-  children: React.ReactNode;
-  className?: string;
-}) => (
-  <div
-    className={cn(
-      "relative z-10 mx-6 mb-8 max-w-sm rounded-2xl border border-primary/25 bg-sunken/70 p-4 shadow-dialog backdrop-blur-md sm:mx-10 sm:mb-10 lg:mx-0 lg:mr-8 lg:mb-12 lg:w-72 lg:shrink-0",
-      className
-    )}
+const Caption = ({ children }: { children: React.ReactNode }) => (
+  <figcaption
+    className="mt-3 min-h-28 text-muted-foreground text-xs"
     data-testid="tower-ledger"
   >
-    <p className="font-mono text-accent-foreground/80 text-nano uppercase tracking-eyebrow">
-      One block per day · GitHub, last 12 months
-    </p>
     {children}
-  </div>
+  </figcaption>
 );
 
 /**
- * The tower's readable, operable twin: the year's total, an elevation drawing
- * of every day, and a slider that walks the days by touch or keyboard.
+ * The tower's readable, operable twin: the year's total, and a slider that
+ * walks the days by touch or keyboard.
  */
 export const TowerLedger = ({
   days,
@@ -60,91 +61,87 @@ export const TowerLedger = ({
   selected: number | null;
   username: string;
 }) => {
-  if (!days || days.length === 0) {
+  const last = (days?.length ?? 0) - 1;
+  const index = Math.min(selected ?? last, last);
+  const day = days?.[index];
+  if (!(days && day)) {
     return (
-      <Panel>
-        <p className="mt-2 text-muted-foreground text-sm">
+      <Caption>
+        <p>
           {days === undefined
             ? "Reading the year from GitHub…"
             : "GitHub is not answering right now, so the tower is waiting for its blocks."}
         </p>
-      </Panel>
+      </Caption>
     );
   }
 
-  const reference = referenceCount(days);
-  const index = Math.min(selected ?? days.length - 1, days.length - 1);
-  const day = days[index];
-  let total = 0;
-  for (const { count } of days) {
-    total += count;
-  }
+  const { total } = towerStats(days);
+  const bars = weeklyBars(days);
+  const progress = index / Math.max(last, 1);
+  const position = `calc(${THUMB_INSET} + ${progress} * (100% - 2 * ${THUMB_INSET}))`;
 
   return (
-    <Panel>
-      <p className="mt-2 font-heading text-3xl font-semibold text-foreground">
-        {formatCount(total)}{" "}
-        <span className="font-sans text-muted-foreground text-sm font-normal tracking-normal">
-          contributions
-        </span>
+    <Caption>
+      <p>
+        <span className="font-medium text-foreground tabular-nums">
+          {formatCount(total)} contributions
+        </span>{" "}
+        in the past year, one block per day
       </p>
-
-      <div className="relative mt-3 rounded-md outline-primary outline-offset-4 has-focus-visible:outline-2">
-        <svg
+      <div className="group/scrub relative mt-3 mb-2 h-12 rounded-sm outline-ring outline-offset-2 has-focus-visible:outline-2">
+        <span
           aria-hidden="true"
-          className="block h-7 w-full"
-          preserveAspectRatio="none"
-          viewBox={`0 0 ${days.length} ${STRIP_HEIGHT}`}
+          className="absolute inset-x-2 top-1 bottom-1 flex items-end gap-0.5"
         >
-          {days.map(({ count, date }, position) => {
-            const barHeight =
-              MIN_BAR + blockDepth(count, reference) * (STRIP_HEIGHT - MIN_BAR);
-            return (
-              <rect
-                className={
-                  position === index
-                    ? "fill-foreground"
-                    : TONE_CLASSES[depthTone(count, reference)]
-                }
-                height={position === index ? STRIP_HEIGHT : barHeight}
-                key={date}
-                width={BAR_WIDTH}
-                x={position}
-                y={position === index ? 0 : STRIP_HEIGHT - barHeight}
-              />
-            );
-          })}
-        </svg>
+          {bars.map((bar, week) => (
+            <span
+              className={cn(
+                "flex-1 transition-colors duration-fast",
+                week * DAYS_PER_BAR <= index
+                  ? "bg-muted-foreground/70"
+                  : "bg-fill-3"
+              )}
+              key={bar.date}
+              style={{ height: `${(bar.height * 100).toFixed(1)}%` }}
+            />
+          ))}
+        </span>
+        <span
+          aria-hidden="true"
+          className="absolute inset-y-0 flex w-5 -translate-x-1/2 items-center justify-center gap-0.5 rounded-md border border-foreground/25 bg-control shadow-raised transition-[scale,border-color] duration-fast group-hover/scrub:border-foreground/50 group-active/scrub:scale-105 group-active/scrub:border-primary"
+          style={{ left: position }}
+        >
+          <span className="h-4 w-0.5 rounded-full bg-primary" />
+          <span className="h-4 w-0.5 rounded-full bg-primary" />
+        </span>
         <input
           aria-label="Day of the year"
-          aria-valuetext={day ? describeDay(day) : undefined}
-          className="absolute inset-0 size-full cursor-ew-resize touch-pan-y opacity-0"
-          max={days.length - 1}
+          aria-valuetext={describeDay(day)}
+          className="absolute inset-0 size-full cursor-grab active:cursor-grabbing touch-pan-y opacity-0"
+          max={last}
           min={0}
           onChange={(event) => onSelect(Number(event.target.value))}
           type="range"
           value={index}
         />
       </div>
-
-      {day ? (
-        <p className="mt-3 flex items-center justify-between gap-3 font-mono text-accent-foreground text-nano uppercase tracking-tag">
+      <p className="flex items-center justify-between gap-3 tabular-nums">
+        <span className="flex items-center gap-2">
+          <span aria-hidden="true" className="size-2 rounded-xs bg-primary" />
           <span data-testid="tower-day">{describeDay(day)}</span>
-          <a
-            aria-label={`Open ${describeDay(day)} on GitHub`}
-            className="flex shrink-0 items-center gap-1 text-accent-foreground/80 transition-colors hover:text-primary"
-            href={dayUrl(username, day.date)}
-            rel="noopener noreferrer"
-            target="_blank"
-          >
-            Open
-            <ArrowUpRight className="size-3" />
-          </a>
-        </p>
-      ) : null}
-      <p className="mt-2 text-muted-foreground/80 text-xs leading-relaxed">
-        Hover the tower, or drag the strip, to read a day.
+        </span>
+        <a
+          aria-label={`Open ${describeDay(day)} on GitHub`}
+          className="flex shrink-0 items-center gap-1 transition-colors hover:text-foreground"
+          href={dayUrl(username, day.date)}
+          rel="noopener noreferrer"
+          target="_blank"
+        >
+          GitHub
+          <ArrowUpRight className="size-3" />
+        </a>
       </p>
-    </Panel>
+    </Caption>
   );
 };

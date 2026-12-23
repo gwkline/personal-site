@@ -14,8 +14,14 @@ links:
   live: "https://plantry.io"
 ---
 
-Plantry is designed to solve the perennial "what's for dinner?" dilemma and minimize food waste through better, smarter planning.
+## Planning: start from the week
 
-The app enables users to plan their weekly meals, efficiently track pantry inventory, and automatically generate optimized grocery lists based on recipes and on-hand ingredients. A key feature is a robust recipe ingestion pipeline, making it easy to add new recipes from both URLs and uploaded documents, so users can seamlessly incorporate new ideas from across the web or personal files.
+Plantry answers "what's for dinner?" and cuts food waste by planning ahead. You plan the week's meals and track what is in the pantry, and it generates the grocery list from the difference.
 
-Currently under active development, Plantry prioritizes an intuitive, modern user experience that strives to make meal planning effortless and enjoyable rather than tedious or time-consuming.
+## Recipes: from a URL or a document
+
+The recipe ingestion pipeline accepts both URLs and uploaded documents, so a recipe from the web and one from a personal file end up in the same plan.
+
+## Status: in active development
+
+Plantry is under active development, with the focus on making meal planning feel effortless rather than time-consuming.

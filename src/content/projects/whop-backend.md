@@ -10,19 +10,25 @@ tech:
   - Redis
   - Sidekiq
 metrics:
-  - "1M+ | monthly active users"
+  - "70% | lower response time on 10 key transactions"
   - "7k | requests per minute, on average"
-  - "70% | faster on 10 key transactions"
+  - "1M+ | monthly active users"
   - "< 30 ms | average public API response"
   - "300k | paying customers with managed access"
 type: work
 highlighted: true
 ---
 
-Developed and scaled Ruby on Rails backend services, background workers, and internal GraphQL APIs receiving 7k requests/min on average for Whop's consumer-facing marketplace and business-facing dashboard, eventually supporting over 1M MAU.
+## Database: room to lower the timeout
 
-Performed critical database maintenance and performance enhancements for PostgreSQL, resulting in an average decrease in response time of 70% for 10 key transactions, allowing the team to reduce the sitewide timeout threshold from 30 to 7.5 seconds.
+I handled critical PostgreSQL maintenance and performance work. Average response time fell 70% across 10 key transactions, which let the team cut the sitewide timeout threshold from 30 seconds to 7.5.
 
-Built and maintained integrations with Discord, Telegram, and TradingView, processing millions of dollars in marketplace transactions and managing access for over 300k paying customers.
+## Backend: one set of services, two products
 
-Owned the design, development, and performance optimization of Whop's public RESTful API, achieving sub-30ms average response time and handling 1k requests/min on average, with peaks of 5k requests/min.
+I built and scaled the Ruby on Rails services, background workers, and internal GraphQL APIs behind Whop's consumer marketplace and its business dashboard. They received 7k requests per minute on average and eventually supported over 1M monthly active users.
+
+I also built and maintained the Discord, Telegram, and TradingView integrations, processing millions of dollars in marketplace transactions and managing access for over 300k paying customers.
+
+## Public API: under 30 ms
+
+I owned the design, development, and performance of Whop's public REST API. It averaged under 30 ms per response at 1k requests per minute, with peaks of 5k.

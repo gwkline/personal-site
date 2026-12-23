@@ -1,16 +1,22 @@
 import { createFileRoute, getRouteApi, Link } from "@tanstack/react-router";
 import { ArrowRight } from "lucide-react";
 
-import { Comments } from "@/components/comments";
-import { ProjectCard } from "@/components/content-preview";
+import {
+  FeaturedProject,
+  PostRow,
+  ProjectCard,
+} from "@/components/content-preview";
+import { ChapterHeader } from "@/components/home/chapter-header";
+import { ExperimentPreview } from "@/components/home/experiment-previews";
 import { GitHubActivity } from "@/components/home/github-activity";
+import { GorjianScene } from "@/components/home/gorjian-scene";
+import { GovDashScene } from "@/components/home/govdash-scene";
+import { Guestbook } from "@/components/home/guestbook";
 import { Hero } from "@/components/home/hero";
 import { useGitHubSnapshot } from "@/components/home/use-github-snapshot";
-import { PlaygroundCard } from "@/components/playground-card";
-import { POSTS_NAV_THRESHOLD, PostIndex } from "@/components/post-index";
+import { WhopScene } from "@/components/home/whop-scene";
+import { POSTS_NAV_THRESHOLD } from "@/components/post-index";
 import { Button } from "@/components/ui/button";
-import { Card } from "@/components/ui/card";
-import { SectionHeader } from "@/components/ui/section-header";
 import { playgroundItems } from "@/lib/playground";
 import { getPosts } from "@/lib/posts";
 import type { Post } from "@/lib/posts";
@@ -20,111 +26,141 @@ import type { Project } from "@/lib/projects";
 const routeApi = getRouteApi("/");
 const GITHUB_USERNAME = "gwkline";
 
-const FeaturedWork = ({ projects }: { projects: Project[] }) => (
-  <section className="space-y-7">
-    <SectionHeader
-      action={
-        <Button
-          nativeButton={false}
-          render={<Link to="/work" />}
-          size="sm"
-          variant="ghost"
-        >
-          View all
-          <ArrowRight />
-        </Button>
-      }
-      description="Selected systems, products, and teams I've helped move from idea to durable execution."
-      eyebrow="Selected work"
-      marker="01"
-      size="lg"
-      title="Current work and momentum"
-    />
+/** What each highlighted project changed, and the drawing that shows it. */
+const CHAPTERS: Record<string, { outcome: string; scene: React.ReactNode }> = {
+  "gorjian-platform": {
+    outcome: "Automated email outreach that gets answered.",
+    scene: <GorjianScene />,
+  },
+  "govdash-capture-cloud": {
+    outcome: "New government contracts reach the right customer in minutes.",
+    scene: <GovDashScene />,
+  },
+  "whop-backend": {
+    outcome: "A marketplace backend for over 1M monthly users.",
+    scene: <WhopScene />,
+  },
+};
 
-    <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
-      {projects.map((project, index) => (
-        <ProjectCard
-          className={
-            index === 0 && projects.length % 2 === 1
-              ? "md:col-span-2 lg:col-span-1"
-              : undefined
-          }
-          key={project.slug}
-          project={project}
-          showGraphic
-        />
-      ))}
-    </div>
-  </section>
+const chapterOf = (project: Project) =>
+  CHAPTERS[project.slug] ?? { outcome: project.summary, scene: null };
+
+const SectionLink = ({
+  children,
+  to,
+}: {
+  children: React.ReactNode;
+  to: "/playground" | "/work";
+}) => (
+  <Button
+    className="-mr-3"
+    nativeButton={false}
+    render={<Link to={to} />}
+    size="sm"
+    variant="ghost"
+  >
+    {children}
+    <ArrowRight />
+  </Button>
 );
 
-const LabPreview = () => (
-  <section className="space-y-7">
-    <SectionHeader
-      action={
-        <Button
-          nativeButton={false}
-          render={<Link to="/playground" />}
-          size="sm"
-          variant="ghost"
-        >
-          Playground
-          <ArrowRight />
-        </Button>
-      }
-      description="Small worlds, useful tools, and ongoing experiments built to learn by making."
-      eyebrow="Open lab"
-      marker="03"
-      title="Experiments and other live wires"
-    />
+const FeaturedWork = ({ projects }: { projects: Project[] }) => {
+  const [lead, ...rest] = projects;
+  if (!lead) {
+    return null;
+  }
+  return (
+    <section className="space-y-6 sm:space-y-10">
+      <ChapterHeader
+        action={<SectionLink to="/work">All work</SectionLink>}
+        title="Selected work"
+      />
+      <div className="grid gap-4 md:grid-cols-2">
+        <div className="grid md:col-span-2">
+          <FeaturedProject {...chapterOf(lead)} project={lead} />
+        </div>
+        {rest.map((project) => (
+          <ProjectCard
+            key={project.slug}
+            {...chapterOf(project)}
+            project={project}
+          />
+        ))}
+      </div>
+    </section>
+  );
+};
 
-    <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+const Experiments = () => (
+  <section className="space-y-6 sm:space-y-8">
+    <ChapterHeader
+      action={<SectionLink to="/playground">Playground</SectionLink>}
+      title="Experiments"
+    />
+    <ul className="grid gap-4 sm:grid-cols-2 sm:gap-y-8 lg:grid-cols-4">
       {playgroundItems.map((item) => (
-        <PlaygroundCard compact item={item} key={item.to} />
+        <li key={item.to}>
+          <Link
+            className="group/item grid grid-cols-[7rem_minmax(0,1fr)] items-center gap-4 sm:grid-cols-1"
+            to={item.to}
+          >
+            <ExperimentPreview
+              className="aspect-[8/5] transition-colors duration-base group-hover/item:border-foreground/40"
+              graphic={item.graphic}
+            />
+            <span className="space-y-1">
+              <span className="flex items-center justify-between font-medium">
+                {item.title}
+                <ArrowRight className="size-3.5 text-muted-foreground transition-transform duration-base group-hover/item:translate-x-0.5" />
+              </span>
+              <span className="block text-muted-foreground text-sm">
+                {item.navDescription}
+              </span>
+            </span>
+          </Link>
+        </li>
       ))}
-    </div>
+    </ul>
   </section>
 );
 
-const Writing = ({ posts }: { posts: Post[] }) => (
-  <section className="space-y-7">
-    <SectionHeader
-      description="Thoughts on software, design, and the craft of building things."
-      eyebrow="Field notes"
-      marker="04"
-      title="Writing"
-    />
-    <PostIndex posts={posts} />
-  </section>
-);
+const CLOSING_ROW =
+  "grid gap-x-8 gap-y-2 border-t py-5 sm:grid-cols-[10rem_minmax(0,1fr)] sm:items-center";
+const CLOSING_TITLE = "font-medium text-muted-foreground text-sm";
 
-const Guestbook = ({ marker }: { marker: string }) => (
-  <section className="space-y-7" id="guestbook">
-    <SectionHeader
-      description="A small corner of the site for hellos, questions, and notes from people passing through. Sign in, leave a note, or join a conversation."
-      eyebrow="Guestbook"
-      marker={marker}
-      title="Leave a signal."
-    />
-    <Card className="p-5 sm:p-8" elevated>
-      <Comments compact title="Guestbook" />
-    </Card>
-  </section>
+const Closing = ({ posts }: { posts: Post[] }) => (
+  <div className="border-b">
+    {posts.length > 0 ? (
+      <section className={CLOSING_ROW}>
+        <h2 className={CLOSING_TITLE}>Writing</h2>
+        <ul>
+          {posts.map((post) => (
+            <li key={post.slug}>
+              <PostRow post={post} />
+            </li>
+          ))}
+        </ul>
+      </section>
+    ) : null}
+    <section className={CLOSING_ROW} id="guestbook">
+      <h2 className={CLOSING_TITLE}>Guestbook</h2>
+      <Guestbook />
+    </section>
+  </div>
 );
 
 const HomePage = () => {
   const { posts, projects } = routeApi.useLoaderData();
-  const writingOnHome = posts.length > 0 && posts.length < POSTS_NAV_THRESHOLD;
+  const homePosts = posts.length < POSTS_NAV_THRESHOLD ? posts : [];
   const featuredProjects = projects.filter((p) => p.highlighted).slice(0, 3);
   const snapshot = useGitHubSnapshot();
   return (
-    <div className="space-y-24 pb-8 sm:space-y-28">
+    <div className="space-y-20 pb-4 sm:space-y-32">
       <Hero snapshot={snapshot} username={GITHUB_USERNAME} />
       <FeaturedWork projects={featuredProjects} />
+      <Experiments />
       <GitHubActivity snapshot={snapshot} username={GITHUB_USERNAME} />
-      <LabPreview />
-      {writingOnHome ? <Writing posts={posts} /> : null}
-      <Guestbook marker={writingOnHome ? "05" : "04"} />
+      <Closing posts={homePosts} />
     </div>
   );
 };

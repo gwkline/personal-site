@@ -11,8 +11,10 @@ links:
   github: "https://github.com/gwkline/artestian"
 ---
 
-Built Artestian to solve a common developer pain point: the tedious setup and boilerplate required when writing tests. While it won't replace careful thought on test design, it helps you focus on what's important - ensuring your code works as expected.
+## Why: the setup is the tedious part
 
-The tool uses AI (supporting both OpenAI and Anthropic) along with example templates and contextual information to automatically generate test files and setup code. It supports both Typescript and Go test suites.
+Writing a test often starts with boilerplate. Artestian generates the test file and its setup so you can spend the time on what the test should prove. It does not replace careful thought about test design.
 
-Features flexible configuration through JSON files, allowing you to provide test examples, context files (types, utils, constants), and customize behavior per project.
+## How: your examples, your context
+
+JSON configuration points the tool at example tests and at context files such as types, utilities, and constants, and can be customized per project. It sends them to OpenAI or Anthropic and writes test files for TypeScript and Go suites.

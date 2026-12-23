@@ -1,323 +1,299 @@
 import { Link } from "@tanstack/react-router";
-import {
-  ArrowUpRight,
-  Component,
-  DoorOpen,
-  Route as RouteIcon,
-  Waves,
-} from "lucide-react";
-import type { LucideIcon } from "lucide-react";
-import type { ComponentProps } from "react";
+import { ArrowRight, ArrowUpRight, RefreshCw } from "lucide-react";
+import { useId, useState } from "react";
 
-import { cardVariants } from "@/components/ui/card";
-import { Dither } from "@/components/ui/dither";
-import { MonoLabel } from "@/components/ui/mono-label";
-import type {
-  PlaygroundAccent,
-  PlaygroundGraphic,
-  PlaygroundItem,
-} from "@/lib/playground";
+import { Button } from "@/components/ui/button";
+import { WALLPAPER_PALETTES } from "@/components/wallpaper/wallpaper-types";
+import type { WallpaperPalette } from "@/components/wallpaper/wallpaper-types";
+import type { PlaygroundItem } from "@/lib/playground";
 import { cn } from "@/lib/utils";
 
-const accentStyles = {
-  amber: {
-    arrow: "group-hover/card:text-accent-foreground",
-    background: "bg-sunken",
-    dither: [
-      { from: "100% 0%", reach: 0.3, tone: "warning" },
-      { from: "0% 100%", reach: 0.2, strength: "soft", tone: "warning" },
-    ],
-    eyebrow: "text-accent-foreground",
-    icon: "bg-warning/12 text-accent-foreground ring-warning/25",
-    line: "via-warning/70",
-  },
-  info: {
-    arrow: "group-hover/card:text-info",
-    background: "bg-card",
-    dither: [
-      { from: "100% 0%", reach: 0.3, tone: "info" },
-      { from: "0% 100%", reach: 0.2, strength: "soft", tone: "primary" },
-    ],
-    eyebrow: "text-info",
-    icon: "bg-info/12 text-info ring-info/20",
-    line: "via-info/70",
-  },
-  primary: {
-    arrow: "group-hover/card:text-primary",
-    background: "bg-card",
-    dither: [{ from: "100% 0%", reach: 0.3, tone: "primary" }],
-    eyebrow: "text-primary",
-    icon: "bg-primary/12 text-primary ring-primary/20",
-    line: "via-primary/70",
-  },
-} satisfies Record<
-  PlaygroundAccent,
-  {
-    arrow: string;
-    background: string;
-    dither: Pick<
-      ComponentProps<typeof Dither>,
-      "from" | "reach" | "strength" | "tone"
-    >[];
-    eyebrow: string;
-    icon: string;
-    line: string;
-  }
->;
+// A vector study of the Lab's flow effect, without starting WebGL on the index.
+const strands = Array.from({ length: 96 }, (_, index) => {
+  const t = index / 95;
+  return `M-50 ${280 + t * 260} C260 ${480 - t * 410} 350 ${-140 + t * 730} 630 ${162 + t * 128} S940 ${490 - t * 680} 1270 ${-70 + t * 370}`;
+});
 
-const graphicIcons = {
-  depths: DoorOpen,
-  endurance: RouteIcon,
-  storybook: Component,
-  wallpaper: Waves,
-} satisfies Record<PlaygroundGraphic, LucideIcon>;
-
-const LAB_SWATCHES = [
-  "bg-background",
-  "bg-primary",
-  "bg-warning",
-  "bg-foreground",
-] as const;
-
-const WallpaperVisual = () => (
-  <div
-    aria-hidden="true"
-    className="relative my-7 h-32 overflow-hidden rounded-xl border bg-background"
-  >
-    <Dither
-      className="z-0"
-      density={0.5}
-      from="18% 20%"
-      reach={0.3}
-      strength="soft"
-      tone="foreground"
-    />
-    <Dither className="z-0" from="82% 74%" reach={0.36} />
+const FlowPreview = ({ palette }: { palette: WallpaperPalette }) => {
+  const id = useId();
+  const [base, mid, highlight, light] = palette.colors;
+  return (
     <svg
+      aria-hidden="true"
       className="absolute inset-0 size-full"
-      preserveAspectRatio="none"
-      viewBox="0 0 320 128"
+      viewBox="0 0 1200 420"
+      preserveAspectRatio="xMidYMid slice"
     >
       <defs>
-        <filter id="wallpaper-flow-grain">
-          <feTurbulence
-            baseFrequency="0.72"
-            numOctaves="4"
-            seed="2049"
-            type="fractalNoise"
-          />
-          <feColorMatrix type="saturate" values="0" />
-        </filter>
-        <linearGradient id="wallpaper-flow-vein" x1="0" x2="1" y1="0" y2="0">
-          <stop offset="0" stopColor="var(--foreground)" stopOpacity="0" />
-          <stop
-            offset="0.38"
-            stopColor="var(--foreground)"
-            stopOpacity="0.18"
-          />
-          <stop offset="0.58" stopColor="var(--primary)" stopOpacity="0.24" />
-          <stop offset="1" stopColor="var(--warning)" stopOpacity="0" />
+        <linearGradient id={id} x1="0" x2="1" y1="0" y2="0">
+          <stop stopColor={base} />
+          <stop offset=".32" stopColor={mid} />
+          <stop offset=".53" stopColor={light} />
+          <stop offset=".68" stopColor={highlight} />
+          <stop offset=".92" stopColor={mid} />
+          <stop offset="1" stopColor={highlight} />
         </linearGradient>
+        <filter id={`${id}-blur`} x="-25%" y="-50%" width="150%" height="200%">
+          <feGaussianBlur stdDeviation="36" />
+        </filter>
       </defs>
-      <rect
-        filter="url(#wallpaper-flow-grain)"
-        height="128"
-        opacity="0.2"
-        width="320"
-      />
-      <path
-        className="origin-center transition-transform duration-base ease-in-out group-hover/card:-translate-x-2"
-        d="M-34 79C18 39 57 91 109 59C161 27 204 32 251 63C288 87 317 71 351 42"
-        fill="none"
-        stroke="url(#wallpaper-flow-vein)"
-        strokeLinecap="round"
-        strokeWidth="28"
-      />
-      <path
-        className="origin-center transition-transform duration-base ease-in-out group-hover/card:translate-x-3"
-        d="M-30 45C24 70 58 13 108 38C158 64 190 91 244 58C284 33 309 42 350 68"
-        fill="none"
-        stroke="url(#wallpaper-flow-vein)"
-        strokeLinecap="round"
-        strokeOpacity="0.72"
-        strokeWidth="18"
-      />
-      <path
-        d="M8 72C56 44 92 74 136 51C179 28 217 51 266 39"
-        fill="none"
-        stroke="var(--foreground)"
-        strokeLinecap="round"
-        strokeOpacity="0.28"
-        strokeWidth="2"
-      />
-      <g fill="var(--foreground)" opacity="0.12">
-        <circle cx="38" cy="27" r="1.2" />
-        <circle cx="74" cy="93" r="0.9" />
-        <circle cx="232" cy="24" r="1.1" />
-        <circle cx="286" cy="88" r="0.8" />
-        <circle cx="156" cy="96" r="0.7" />
-        <circle cx="198" cy="42" r="0.6" />
+      <rect width="1200" height="420" fill={base} />
+      <g stroke={`url(#${id})`} fill="none">
+        <path
+          d={strands[48]}
+          filter={`url(#${id}-blur)`}
+          strokeWidth="80"
+          opacity=".7"
+        />
+        {strands.map((d) => (
+          <path key={d} d={d} strokeWidth="1.2" />
+        ))}
       </g>
     </svg>
-    <div className="absolute inset-0 bg-[repeating-linear-gradient(0deg,transparent_0,transparent_2px,color-mix(in_oklch,var(--foreground)_4%,transparent)_3px)] opacity-70 mix-blend-screen" />
-    <span className="absolute top-3 left-3 font-mono text-nano text-warning uppercase tracking-tag">
-      Flow / granite field
-    </span>
-    <div className="absolute right-3 bottom-3 flex gap-1.5">
-      {LAB_SWATCHES.map((swatch) => (
-        <span
-          className={cn(
-            "size-3 rounded-full border border-foreground/25",
-            swatch
-          )}
-          key={swatch}
+  );
+};
+
+const WallpaperFeature = ({
+  item,
+  className,
+}: {
+  item: PlaygroundItem;
+  className?: string;
+}) => {
+  const [index, setIndex] = useState(0);
+  const palette = WALLPAPER_PALETTES[index];
+  return (
+    <section
+      className={cn(
+        "dark relative isolate flex flex-col justify-end overflow-hidden rounded-xl bg-background text-foreground md:min-h-96 lg:min-h-[26rem]",
+        className
+      )}
+    >
+      <div className="absolute inset-x-0 top-0 -z-10 h-64 md:h-full">
+        <FlowPreview palette={palette} />
+        <div className="absolute inset-0 bg-linear-to-t from-background via-background/0 to-transparent md:bg-linear-to-r md:via-background/30 md:to-transparent" />
+      </div>
+      <div className="px-5 pt-52 pb-6 sm:p-10 sm:pt-52 md:p-12">
+        <h2 className="font-medium text-3xl sm:text-5xl">{item.title}</h2>
+        <p className="mt-3 max-w-xs text-sm leading-relaxed text-foreground/80 sm:text-base">
+          {item.description}
+        </p>
+        <div className="mt-6 flex flex-wrap items-center justify-between gap-2">
+          <Button
+            nativeButton={false}
+            render={<Link to={item.to} search={{ p: palette.id }} />}
+            className="bg-foreground text-background hover:bg-foreground/90"
+            size="lg"
+          >
+            Launch lab <ArrowRight />
+          </Button>
+          <Button
+            aria-label={`Switch palette. Current: ${palette.name}`}
+            onClick={() =>
+              setIndex((current) => (current + 1) % WALLPAPER_PALETTES.length)
+            }
+            className="border-foreground/15 bg-background/75 px-2.5 backdrop-blur-md"
+            variant="outline"
+            size="lg"
+          >
+            <span className="flex -space-x-1" aria-hidden="true">
+              {palette.colors.slice(1).map((color) => (
+                <span
+                  key={color}
+                  className="size-3 rounded-full ring-1 ring-background/30"
+                  style={{ backgroundColor: color }}
+                />
+              ))}
+            </span>
+            <span aria-live="polite" className="text-xs">
+              {palette.name}
+            </span>
+            <RefreshCw className="size-3.5" />
+          </Button>
+        </div>
+      </div>
+    </section>
+  );
+};
+
+const TrackPreview = () => (
+  <g transform="rotate(-18 200 100)">
+    <defs>
+      <linearGradient id="track" x2="1" y2=".6">
+        <stop className="[stop-color:var(--background)]" />
+        <stop offset=".5" className="[stop-color:var(--destructive)]" />
+        <stop offset=".9" className="[stop-color:var(--primary)]" />
+      </linearGradient>
+      <pattern id="finish" width="18" height="18" patternUnits="userSpaceOnUse">
+        <path d="M0 0H9V9H0ZM9 9H18V18H9Z" className="fill-foreground" />
+      </pattern>
+    </defs>
+    <rect x="-100" y="-125" width="600" height="450" fill="url(#track)" />
+    <path
+      d="M-100 -6H500M-100 47H500M-100 153H500M-100 206H500"
+      fill="none"
+      className="stroke-foreground/70"
+      strokeWidth="2"
+    />
+    <path
+      d="M-100 20H500M-100 180H500"
+      className="stroke-foreground/40"
+      strokeDasharray="24 16"
+      strokeWidth="2"
+    />
+    <rect x="270" y="-120" width="27" height="430" fill="url(#finish)" />
+    <path
+      d="M264 -120V320M303 -120V320"
+      className="stroke-foreground"
+      strokeWidth="2"
+    />
+    <g transform="translate(128 63) skewX(-13)" className="fill-foreground">
+      <path d="M0 0H58V15L32 74H10L38 17H0ZM68 0H123V16H85V28H106Q124 28 124 46V55Q124 74 105 74H83Q65 74 65 56V51H85V57H104V43H68Z" />
+      <path
+        d="M-90 0H-8V3H-90ZM-60 9H-8V13H-60ZM-36 19H-8V21H-36Z"
+        opacity=".6"
+      />
+    </g>
+  </g>
+);
+
+const DepthsPreview = () => (
+  <g transform="scale(4)" shapeRendering="crispEdges">
+    <defs>
+      <pattern id="bricks" width="12" height="8" patternUnits="userSpaceOnUse">
+        <path
+          d="M0 0H11V3H0ZM0 4H5V7H0ZM6 4H12V7H6Z"
+          className="fill-chart-5/10"
+        />
+      </pattern>
+      <radialGradient id="portal">
+        <stop className="[stop-color:var(--warning)]" />
+        <stop offset=".45" className="[stop-color:var(--primary)]" />
+        <stop offset="1" className="[stop-color:var(--destructive)]" />
+      </radialGradient>
+    </defs>
+    <rect width="100" height="50" fill="url(#bricks)" />
+    <circle cx="50" cy="25" r="38" fill="url(#portal)" opacity=".12" />
+    <path
+      d="M37 38V17H40V13H44V10H56V13H60V17H63V38Z"
+      className="fill-background stroke-chart-5/40"
+      strokeWidth="2"
+    />
+    <path d="M41 38V19H43V16H46V14H54V16H57V19H59V38Z" fill="url(#portal)" />
+    <path d="M46 37V25H48V22H52V25H54V37Z" className="fill-warning" />
+    <path d="M0 37H100V50H0Z" className="fill-background" />
+    {[0, 1, 2, 3].map((step) => (
+      <rect
+        key={step}
+        x={32 - 4 * step}
+        y={37 + 4 * step}
+        width={36 + 8 * step}
+        height="2"
+        className="fill-primary"
+        opacity={0.85 - step * 0.2}
+      />
+    ))}
+    {[24, 76].map((x) => (
+      <g key={x} transform={`translate(${x} 23)`}>
+        <circle r="10" fill="url(#portal)" opacity=".18" />
+        <path d="M-3 3H3V6H1V11H-1V6H-3Z" className="fill-background" />
+        <path d="M-2 3V-1H-1V-3H1V-6H2V-1H3V3Z" className="fill-primary" />
+        <path d="M-1 3V0H1V-1H2V3Z" className="fill-warning" />
+      </g>
+    ))}
+    <path
+      d="M47 27H53V32H54V37H51V35H49V37H46V32H47Z"
+      className="fill-background"
+    />
+    <path d="M48 29H52V31H48Z" className="fill-warning" />
+    <path d="M47 32H53V35H47Z" className="fill-destructive" />
+  </g>
+);
+
+const StorybookPreview = () => (
+  <g>
+    <defs>
+      <linearGradient id="studio" x1="0" y1="1" x2="1" y2="0">
+        <stop className="[stop-color:var(--background)]" />
+        <stop offset=".65" className="[stop-color:var(--info)]" />
+        <stop offset="1" className="[stop-color:var(--chart-5)]" />
+      </linearGradient>
+    </defs>
+    <rect width="400" height="200" fill="url(#studio)" />
+    <g transform="rotate(-12 200 100)">
+      <g className="stroke-foreground/30" strokeDasharray="3 4">
+        <path d="M-50 40H450M-50 160H450M109 -80V280M291 -80V280" />
+      </g>
+      <rect
+        x="109"
+        y="40"
+        width="182"
+        height="120"
+        rx="16"
+        className="fill-card stroke-foreground/50"
+      />
+      {[
+        "fill-chart-5",
+        "fill-info",
+        "fill-success",
+        "fill-warning",
+        "fill-primary",
+      ].map((color, i) => (
+        <circle
+          key={color}
+          cx={138 + i * 31}
+          cy="70"
+          r="12"
+          className={color}
         />
       ))}
-    </div>
-  </div>
-);
-
-const EnduranceVisual = () => (
-  <div
-    aria-hidden="true"
-    className="relative my-7 h-32 overflow-hidden rounded-xl border bg-sunken"
-  >
-    <svg className="absolute inset-0 size-full" viewBox="0 0 320 128">
-      <g fill="none" stroke="var(--border)" strokeWidth="1">
-        <path d="M18 22H300M18 48H300M18 76H300M18 104H300" />
-        <path d="M42 10V118M82 10V118M128 10V118M176 10V118M224 10V118M278 10V118" />
-        <path d="M18 33H70V90H112V17H160V110H205V55H252V97H300" />
-      </g>
+      <rect
+        x="126"
+        y="98"
+        width="58"
+        height="6"
+        rx="3"
+        className="fill-foreground/60"
+      />
+      <rect
+        x="126"
+        y="118"
+        width="77"
+        height="6"
+        rx="3"
+        className="fill-foreground/30"
+      />
+      <rect
+        x="126"
+        y="136"
+        width="63"
+        height="6"
+        rx="3"
+        className="fill-foreground/30"
+      />
+      <rect
+        x="222"
+        y="102"
+        width="54"
+        height="32"
+        rx="16"
+        className="fill-info"
+      />
+      <circle cx="260" cy="118" r="12" className="fill-foreground" />
       <path
-        className="[stroke-dasharray:1] [stroke-dashoffset:0.18] transition-[stroke-dashoffset] duration-base ease-out group-hover/card:[stroke-dashoffset:0]"
-        d="M35 96C52 84 45 63 69 61C93 58 91 89 117 85C146 81 134 43 164 41C195 39 190 76 216 73C246 70 246 42 286 35"
-        fill="none"
-        pathLength="1"
-        stroke="var(--primary)"
-        strokeLinecap="round"
-        strokeLinejoin="round"
+        d="M268 126L306 159L285 160L277 178Z"
+        className="fill-foreground stroke-background"
         strokeWidth="3"
-      />
-      <circle
-        cx="35"
-        cy="96"
-        fill="var(--card)"
-        r="5"
-        stroke="var(--primary)"
-      />
-      <circle
-        className="transition-transform duration-base ease-out group-hover/card:translate-x-1 group-hover/card:-translate-y-1"
-        cx="286"
-        cy="35"
-        fill="var(--primary)"
-        r="6"
-      />
-      <path
-        d="M283 35L285 37L289 32.5"
-        fill="none"
-        stroke="var(--primary-foreground)"
-        strokeLinecap="round"
         strokeLinejoin="round"
-        strokeWidth="1.5"
       />
-    </svg>
-    <span className="absolute top-3 left-3 font-mono text-nano text-primary uppercase tracking-tag">
-      NYC / 26.2 miles
-    </span>
-    <span className="absolute right-3 bottom-3 rounded-md border bg-card/80 px-2 py-1 font-mono text-nano text-muted-foreground backdrop-blur">
-      DAY 01 → 75
-    </span>
-  </div>
+    </g>
+  </g>
 );
 
-const DepthsVisual = () => (
-  <div
-    aria-hidden="true"
-    className="relative my-7 h-32 overflow-hidden rounded-xl border bg-background"
-  >
-    <Dither className="z-0" from="50% 28%" reach={0.32} tone="warning" />
-    <svg className="absolute inset-0 size-full" viewBox="0 0 320 128">
-      <g
-        className="origin-center transition-transform duration-base ease-in-out group-hover/card:scale-105"
-        fill="var(--card)"
-        stroke="color-mix(in oklch, var(--warning) 58%, var(--border))"
-      >
-        <path d="M45 108V35C45 26 52 19 61 19H111C120 19 127 26 127 35V108Z" />
-        <path d="M193 108V35C193 26 200 19 209 19H259C268 19 275 26 275 35V108Z" />
-      </g>
-      <g
-        fill="none"
-        stroke="color-mix(in oklch, var(--warning) 70%, var(--foreground))"
-      >
-        <path d="M59 108V39C59 34 63 30 68 30H104C109 30 113 34 113 39V108" />
-        <path d="M207 108V39C207 34 211 30 216 30H252C257 30 261 34 261 39V108" />
-      </g>
-      <circle cx="101" cy="70" fill="var(--warning)" r="3" />
-      <circle cx="249" cy="70" fill="var(--warning)" r="3" />
-      <path
-        className="transition-[opacity,transform] duration-base ease-out group-hover/card:translate-y-1 group-hover/card:opacity-100"
-        d="M133 73H187M151 59L161 73L151 87M169 59L159 73L169 87"
-        fill="none"
-        stroke="var(--muted-foreground)"
-        strokeDasharray="3 5"
-        strokeLinecap="round"
-        strokeOpacity="0.45"
-      />
-      <path
-        d="M22 109H298"
-        stroke="var(--muted-foreground)"
-        strokeOpacity="0.28"
-      />
-    </svg>
-    <span className="absolute top-3 left-3 font-mono text-nano text-warning uppercase tracking-tag">
-      Choose a door
-    </span>
-  </div>
-);
-
-const StorybookVisual = () => (
-  <div
-    aria-hidden="true"
-    className="relative my-7 h-32 overflow-hidden rounded-xl border bg-sunken"
-  >
-    <div className="absolute inset-y-2 left-2 w-10 rounded-md border bg-card p-1.5">
-      <span className="block h-1 w-5 rounded-full bg-primary/60" />
-      <span className="mt-1.5 block h-1 w-6 rounded-full bg-muted-foreground/25" />
-      <span className="mt-1.5 block h-1 w-4 rounded-full bg-muted-foreground/20" />
-      <span className="mt-1.5 block h-1 w-6 rounded-full bg-muted-foreground/20" />
-      <span className="mt-1.5 block h-1 w-5 rounded-full bg-muted-foreground/20" />
-    </div>
-    <div className="absolute inset-y-2 left-15 right-2 rounded-md border bg-card p-2 [background-image:radial-gradient(color-mix(in_oklch,var(--border)_80%,transparent)_1px,transparent_1px)] [background-size:8px_8px]">
-      <span className="block h-6 w-16 rounded-md bg-primary shadow-card transition-transform duration-base ease-out group-hover/card:-translate-y-0.5" />
-      <span className="mt-1.5 flex gap-1.5">
-        <span className="h-4 w-9 rounded-full bg-info/25 ring-1 ring-info/30" />
-        <span className="h-4 w-12 rounded-full bg-success/20 ring-1 ring-success/25" />
-        <span className="h-4 w-7 rounded-full bg-destructive/15 ring-1 ring-destructive/25" />
-      </span>
-      <span className="mt-2 block h-8 rounded-md border bg-sunken/60" />
-    </div>
-  </div>
-);
-
-const PlaygroundVisual = ({ graphic }: { graphic: PlaygroundGraphic }) => {
-  switch (graphic) {
-    case "wallpaper": {
-      return <WallpaperVisual />;
-    }
-    case "endurance": {
-      return <EnduranceVisual />;
-    }
-    case "depths": {
-      return <DepthsVisual />;
-    }
-    case "storybook": {
-      return <StorybookVisual />;
-    }
-    default: {
-      const exhaustiveGraphic: never = graphic;
-      return exhaustiveGraphic;
-    }
-  }
+const previews = {
+  depths: DepthsPreview,
+  endurance: TrackPreview,
+  storybook: StorybookPreview,
 };
 
 export const PlaygroundCard = ({
@@ -329,53 +305,38 @@ export const PlaygroundCard = ({
   compact?: boolean;
   item: PlaygroundItem;
 }) => {
-  const styles = accentStyles[item.accent];
-  const Icon = graphicIcons[item.graphic];
-
+  if (!compact && item.graphic === "wallpaper") {
+    return <WallpaperFeature item={item} className={className} />;
+  }
+  const Heading = compact ? "h3" : "h2";
+  const Preview = item.graphic === "wallpaper" ? null : previews[item.graphic];
   return (
     <Link
       className={cn(
-        cardVariants({ variant: "interactive" }),
-        "group/card relative isolate block overflow-hidden rounded-2xl p-6 hover:[--dither-gain:1.3] sm:p-8",
-        styles.background,
-        compact ? "min-h-72" : "min-h-96",
+        "group block min-w-0 focus-visible:outline-ring",
+        compact && "border-t py-5",
         className
       )}
       to={item.to}
     >
-      {styles.dither.map((field) => (
-        <Dither key={field.from} {...field} />
-      ))}
-      <div
-        className={cn(
-          "absolute inset-x-8 top-0 h-px bg-linear-to-r from-transparent to-transparent",
-          styles.line
-        )}
-      />
-      <div className="flex items-start justify-between">
-        <span
-          className={cn(
-            "grid size-11 place-content-center rounded-xl ring-1",
-            styles.icon
-          )}
-        >
-          <Icon className="size-5" />
-        </span>
-        <ArrowUpRight
-          className={cn(
-            "size-5 text-muted-foreground transition-[color,transform] duration-base ease-out group-hover/card:translate-x-0.5 group-hover/card:-translate-y-0.5",
-            styles.arrow
-          )}
-        />
+      {!compact && Preview && (
+        <div className="dark mb-4 overflow-hidden rounded-xl bg-background">
+          <svg
+            aria-hidden="true"
+            className="w-full transition-transform duration-slow ease-out motion-safe:group-hover:scale-105 motion-safe:group-focus-visible:scale-105"
+            viewBox="0 0 400 200"
+          >
+            <Preview />
+          </svg>
+        </div>
+      )}
+      <div className="flex items-center justify-between gap-4">
+        <Heading className="font-medium text-xl sm:text-2xl">
+          {item.title}
+        </Heading>
+        <ArrowUpRight className="size-5 text-muted-foreground transition-[color,transform] duration-base group-hover:text-foreground motion-safe:group-hover:translate-x-0.5 motion-safe:group-hover:-translate-y-0.5" />
       </div>
-
-      <PlaygroundVisual graphic={item.graphic} />
-
-      <MonoLabel className={cn("mb-2", styles.eyebrow)} tracking="eyebrow">
-        {item.eyebrow}
-      </MonoLabel>
-      <h3 className="font-heading text-3xl font-semibold">{item.title}</h3>
-      <p className="mt-3 max-w-xl text-muted-foreground text-sm leading-relaxed">
+      <p className="mt-2 max-w-sm text-sm leading-relaxed text-muted-foreground">
         {item.description}
       </p>
     </Link>

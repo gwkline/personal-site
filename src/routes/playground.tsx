@@ -1,26 +1,17 @@
 import { createFileRoute } from "@tanstack/react-router";
 
-import { PageHeader } from "@/components/page-header";
+import { pageTitleVariants } from "@/components/page-header";
 import { PlaygroundCard } from "@/components/playground-card";
-import { Badge } from "@/components/ui/badge";
 import { Grid } from "@/components/ui/grid";
 import { playgroundItems } from "@/lib/playground";
 
 const PlaygroundPage = () => (
-  <div className="space-y-12 sm:space-y-16">
-    <PageHeader
-      action={<Badge variant="info">Experiments</Badge>}
-      description="Things I’m building that don’t fit anywhere else."
-      eyebrow="Open lab"
-      title="Playground"
-    />
-
-    <Grid cols="2" from="md">
-      {playgroundItems.map((item, index) => (
+  <div className="space-y-6 sm:space-y-9">
+    <h1 className={pageTitleVariants()}>Playground</h1>
+    <Grid cols="3" gap="none" className="gap-x-6 gap-y-9">
+      {playgroundItems.map((item) => (
         <PlaygroundCard
-          className={
-            index === playgroundItems.length - 1 ? "md:col-span-2" : ""
-          }
+          className={item.graphic === "wallpaper" ? "md:col-span-3" : undefined}
           item={item}
           key={item.to}
         />

@@ -26,28 +26,27 @@ export const playgroundItems: readonly PlaygroundItem[] = [
   {
     accent: "info",
     description:
-      "Compose living backdrops from flow, type, glass, contours, and interference.",
+      "Turn flowing light, type, and glass into a wallpaper you can take with you.",
     eyebrow: "Interactive · WebGL",
     graphic: "wallpaper",
     navDescription:
       "Compose living backdrops with type, glass, and interference.",
-    title: "Wallpaper lab",
+    title: "Wallpaper Lab",
     to: "/wallpaper-lab",
   },
   {
     accent: "primary",
-    description:
-      "Training for the NYC Marathon, getting wedding-ready, and logging all 75 days.",
-    eyebrow: "Live · July—September 2026",
+    description: "My 75-day training log, mapped onto the NYC Marathon course.",
+    eyebrow: "July–September 2026",
     graphic: "endurance",
-    navDescription: "Training for the NYC Marathon and logging all 75 days.",
+    navDescription: "My 75-day training log for the NYC Marathon.",
     title: "75 Hard",
     to: "/75-hard",
   },
   {
     accent: "amber",
     description:
-      "Read the doors, build a relic set, and chase the public arcade high score.",
+      "Choose a door, collect relics, and see how far you can get in an endless dungeon.",
     eyebrow: "Playable · Endless",
     graphic: "depths",
     navDescription:
@@ -58,7 +57,7 @@ export const playgroundItems: readonly PlaygroundItem[] = [
   {
     accent: "info",
     description:
-      "Every component on one page—tune tokens, variants, and states against real surfaces.",
+      "Try the components, colors, and interaction states behind this site.",
     eyebrow: "Reference · Living docs",
     graphic: "storybook",
     navDescription:
