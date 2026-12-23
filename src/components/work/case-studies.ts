@@ -1,6 +1,7 @@
 import type { ComponentType } from "react";
 
-import { AgentsScene, DiscoverScene, RankingScene } from "./govdash-scenes";
+import { DurableRunScene } from "./durable-run-scene";
+import { OpportunityWalkthrough } from "./opportunity-walkthrough";
 import {
   BackendScene,
   EnrichmentScene,
@@ -12,6 +13,7 @@ import {
   StackScene,
   TimeoutScene,
 } from "./project-scenes";
+import { RankingScene } from "./ranking-scene";
 
 export interface CaseStudy {
   /** What changed because of the work. Opens the page. */
@@ -37,8 +39,8 @@ export const caseStudies: Record<string, CaseStudy> = {
     outcome:
       "New government opportunities reached customers in under five minutes",
     scenes: {
-      Agents: AgentsScene,
-      Discover: DiscoverScene,
+      Agents: DurableRunScene,
+      Discover: OpportunityWalkthrough,
       Ranking: RankingScene,
     },
   },

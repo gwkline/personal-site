@@ -1,83 +1,112 @@
 import { createFileRoute, getRouteApi, Link } from "@tanstack/react-router";
-import { ArrowRight } from "lucide-react";
+import { useState } from "react";
 
-import { caseStudies } from "@/components/work/case-studies";
+import { getOutcome, WorkLead, WorkStage } from "@/components/work/work-stage";
 import { getProjectsInIndexOrder } from "@/lib/projects";
 import type { Project } from "@/lib/projects";
+import { cn } from "@/lib/utils";
 
 const routeApi = getRouteApi("/work/");
 
 const groups = [
   { label: "Professional", type: "work" },
   { label: "Personal", type: "personal" },
-  { label: "Open source", type: "oss" },
+  { label: "Open Source", type: "oss" },
 ] as const satisfies readonly { label: string; type: Project["type"] }[];
 
-/** The first metric when there is one, otherwise the outcome in words. */
-const ProjectResult = ({ project }: { project: Project }) => {
-  const [metric] = project.metrics;
-  return metric ? (
-    <>
-      <span className="font-medium text-foreground">{metric.value}</span>{" "}
-      {metric.label}
-    </>
-  ) : (
-    (caseStudies[project.slug]?.outcome ?? project.summary)
-  );
-};
-
-const ProjectRow = ({ project }: { project: Project }) => (
+const ProjectRow = ({
+  isActive,
+  onPreview,
+  project,
+}: {
+  isActive: boolean;
+  onPreview: (slug: string) => void;
+  project: Project;
+}) => (
   <Link
-    className="group/row -mx-3 grid grid-cols-[minmax(0,1fr)_auto] gap-x-6 gap-y-1 rounded-lg px-3 py-4 transition-colors duration-fast hover:bg-fill-1 md:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)_9rem_1rem] md:items-center md:py-5"
+    className={cn(
+      "group/row -mx-3 grid grid-cols-[minmax(0,1fr)_auto] gap-x-6 gap-y-1 rounded-lg px-3 py-4 transition-colors duration-base hover:bg-fill-1",
+      isActive && "lg:bg-fill-1"
+    )}
+    onFocus={() => onPreview(project.slug)}
+    onPointerEnter={(event) => {
+      if (event.pointerType === "mouse") {
+        onPreview(project.slug);
+      }
+    }}
     params={{ slug: project.slug }}
     to="/work/$slug"
   >
-    <h3 className="font-medium text-base">{project.title}</h3>
-    <p className="self-center text-muted-foreground text-sm md:col-start-3 md:row-span-2 md:row-start-1 md:text-right">
+    <h3
+      className={cn(
+        "font-medium text-base transition-colors duration-base",
+        !isActive && "lg:text-muted-foreground"
+      )}
+    >
+      {project.title}
+    </h3>
+    <p className="self-center text-muted-foreground text-sm">
       {project.period}
     </p>
-    <p className="col-span-2 text-muted-foreground text-sm md:col-span-1 md:col-start-1 md:row-start-2">
-      {project.role}
+    <p className="col-span-2 text-muted-foreground text-sm">
+      {getOutcome(project)}
     </p>
-    <p className="col-span-2 mt-1 text-muted-foreground text-sm md:col-span-1 md:col-start-2 md:row-span-2 md:row-start-1 md:mt-0">
-      <ProjectResult project={project} />
-    </p>
-    <ArrowRight
-      aria-hidden="true"
-      className="hidden size-4 text-muted-foreground transition-[color,transform] duration-fast group-hover/row:translate-x-0.5 group-hover/row:text-foreground md:col-start-4 md:row-span-2 md:row-start-1 md:block"
-    />
   </Link>
 );
 
 const WorkPage = () => {
   const { projects } = routeApi.useLoaderData();
+  const [activeSlug, setActiveSlug] = useState(projects[0]?.slug);
+  const [lead] = projects;
+  const active = projects.find(({ slug }) => slug === activeSlug) ?? lead;
 
   return (
     <div className="pb-8">
       <h1 className="font-heading font-semibold text-4xl sm:text-5xl">Work</h1>
-      <div className="mt-8 space-y-10 sm:mt-12 sm:space-y-14">
-        {groups.map((group) => {
-          const groupProjects = projects.filter(
-            (project) => project.type === group.type
-          );
-          return groupProjects.length > 0 ? (
-            <section aria-labelledby={`work-${group.type}`} key={group.type}>
-              <h2
-                className="border-b pb-3 text-muted-foreground text-sm"
-                id={`work-${group.type}`}
-              >
-                {group.label}
-              </h2>
-              <ul className="divide-y">
-                {groupProjects.map((project) => (
-                  <li key={project.slug}>
-                    <ProjectRow project={project} />
-                  </li>
-                ))}
-              </ul>
-            </section>
-          ) : null;
-        })}
+      <div className="mt-8 grid gap-x-12 gap-y-10 sm:mt-12 lg:grid-cols-[minmax(0,5fr)_minmax(0,8fr)] xl:gap-x-16">
+        {lead ? (
+          <div className="lg:hidden">
+            <WorkLead project={lead} />
+          </div>
+        ) : null}
+        <div className="space-y-10">
+          {groups.map((group) => {
+            const groupProjects = projects.filter(
+              (project) => project.type === group.type
+            );
+            return groupProjects.length > 0 ? (
+              <section aria-labelledby={`work-${group.type}`} key={group.type}>
+                <h2
+                  className="border-b pb-3 text-muted-foreground text-sm"
+                  id={`work-${group.type}`}
+                >
+                  {group.label}
+                </h2>
+                <ul className="divide-y">
+                  {groupProjects.map((project) => (
+                    <li
+                      className={cn(project === lead && "hidden lg:block")}
+                      key={project.slug}
+                    >
+                      <ProjectRow
+                        isActive={project === active}
+                        onPreview={setActiveSlug}
+                        project={project}
+                      />
+                    </li>
+                  ))}
+                </ul>
+              </section>
+            ) : null;
+          })}
+        </div>
+        {active ? (
+          <div className="hidden lg:block">
+            <div className="sticky top-24">
+              <WorkStage active={active} projects={projects} />
+            </div>
+          </div>
+        ) : null}
       </div>
     </div>
   );

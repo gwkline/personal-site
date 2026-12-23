@@ -10,7 +10,6 @@ tech:
   - TRPC
   - React
 metrics:
-  - "< 5 min | from government source to customer"
   - "~40% | relative lift in recommendation nDCG"
   - "20 | people in the organization I lead engineering for"
 type: work
@@ -19,7 +18,7 @@ highlighted: true
 
 ## Discover: source to customer
 
-I owned product and technical strategy for Discover, GovDash's government opportunity intelligence platform. I engineered the ingestion and recommendation system that carries a new opportunity from its government source to the customers it fits in under five minutes.
+I owned product and technical strategy for Discover, GovDash's government opportunity intelligence platform. I engineered the ingestion and recommendation system that carries a new opportunity from its government source to the customers it fits.
 
 ## Ranking: the right ones first
 
