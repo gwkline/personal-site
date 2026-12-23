@@ -174,7 +174,8 @@ export const WhopScene = () => {
           onChange={(event) => setIndex(Number(event.target.value))}
           onPointerDown={scrub}
           onPointerLeave={(event) => {
-            if (event.pointerType === "mouse") {
+            const isFocused = document.activeElement === event.currentTarget;
+            if (event.pointerType === "mouse" && !isFocused) {
               setIndex(null);
             }
           }}
