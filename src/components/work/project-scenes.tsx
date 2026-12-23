@@ -170,9 +170,9 @@ export const MappingScene = () => (
       </g>
       <path
         d="M60 40H180L210 160H30Z"
-        fill="var(--primary)"
+        fill="var(--tone)"
         fillOpacity="0.08"
-        stroke="var(--primary)"
+        stroke="var(--tone)"
       />
       <path
         d="M228 100H282M276 94L282 100L276 106"
@@ -186,10 +186,10 @@ export const MappingScene = () => (
         strokeOpacity="0.3"
       />
       <rect
-        fill="var(--primary)"
+        fill="var(--tone)"
         fillOpacity="0.12"
         height="80"
-        stroke="var(--primary)"
+        stroke="var(--tone)"
         width="80"
         x="350"
         y="70"

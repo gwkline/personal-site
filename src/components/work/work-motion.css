@@ -1,0 +1,146 @@
+/* Keyframes describe only where a drawing starts, so its resting markup is
+ * always the finished picture: with reduced motion, without JavaScript, and
+ * while a scene fades out. */
+@media (prefers-reduced-motion: no-preference) {
+  [data-active]
+    :is(
+      .scene-rise,
+      .scene-from,
+      .scene-pop,
+      .scene-grow,
+      .scene-fade,
+      .scene-type,
+      .scene-drop
+    ) {
+    animation: 700ms cubic-bezier(0.22, 1, 0.36, 1) var(--delay, 0ms) backwards;
+  }
+  [data-active] .scene-rise {
+    animation-name: scene-rise;
+  }
+  [data-active] .scene-from {
+    animation-duration: 900ms;
+    animation-name: scene-from;
+    animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
+  }
+  [data-active] .scene-pop {
+    animation-duration: 450ms;
+    animation-name: scene-pop;
+  }
+  [data-active] .scene-grow {
+    animation-name: scene-grow;
+  }
+  [data-active] .scene-fade {
+    animation-name: scene-fade;
+  }
+  [data-active] .scene-type {
+    animation-duration: 450ms;
+    animation-name: scene-type;
+  }
+  [data-active] .scene-drop {
+    animation-duration: 1100ms;
+    animation-name: scene-drop;
+  }
+  [data-active] .scene-sweep {
+    animation: scene-sweep 1800ms cubic-bezier(0.65, 0, 0.35, 1) 500ms 2
+      backwards;
+  }
+  .group\/stage:is(:hover, :focus-visible) [data-active] .scene-sweep {
+    animation-iteration-count: infinite;
+  }
+  .group\/stage:is(:hover, :focus-visible) [data-active] .scene-hover {
+    animation: scene-hover 2400ms ease-in-out infinite;
+  }
+  .run-fill {
+    animation: scene-grow linear backwards;
+  }
+  .run-playhead {
+    animation: run-playhead linear both;
+  }
+}
+
+@keyframes scene-rise {
+  from {
+    opacity: 0;
+    translate: 0 1rem;
+  }
+}
+
+/* Slides in from wherever `--from` says the piece used to be. */
+@keyframes scene-from {
+  from {
+    transform: translate(var(--from));
+  }
+}
+
+@keyframes scene-pop {
+  from {
+    opacity: 0;
+    scale: 0.4;
+  }
+  60% {
+    opacity: 1;
+    scale: 1.15;
+  }
+}
+
+@keyframes scene-grow {
+  from {
+    transform: scaleX(0);
+  }
+}
+
+@keyframes scene-fade {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes scene-type {
+  from {
+    clip-path: inset(0 100% 0 0);
+  }
+  to {
+    clip-path: inset(0);
+  }
+}
+
+/* Reaches the old level, holds, then falls to the new one. */
+@keyframes scene-drop {
+  from {
+    transform: scaleY(0);
+  }
+  35%,
+  50% {
+    transform: scaleY(var(--was, 1));
+  }
+}
+
+@keyframes scene-sweep {
+  from {
+    opacity: 0;
+    transform: translateY(0);
+  }
+  15%,
+  85% {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+    transform: translateY(98px);
+  }
+}
+
+@keyframes scene-hover {
+  50% {
+    transform: translateY(-5px);
+  }
+}
+
+@keyframes run-playhead {
+  from {
+    left: 0;
+  }
+  to {
+    left: 100%;
+  }
+}
