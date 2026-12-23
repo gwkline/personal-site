@@ -427,7 +427,7 @@ const GlobalCommentForm = () => {
         className="min-h-16 resize-none text-sm"
         disabled={isSubmitting}
         onChange={(e) => setContent(e.target.value)}
-        placeholder="Leave a comment..."
+        placeholder="Write a note…"
         value={content}
       />
       <Button
@@ -437,7 +437,7 @@ const GlobalCommentForm = () => {
         type="submit"
       >
         {isSubmitting ? <Loader2 className="size-3 animate-spin" /> : null}
-        Post comment
+        Post note
       </Button>
     </form>
   );
@@ -519,7 +519,7 @@ export const CommentsSidebar = () => {
                 No comments yet
               </p>
               <p className="text-muted-foreground text-xs">
-                Be the first to join the conversation!
+                Nothing posted yet. Leave the first note.
               </p>
             </div>
           ) : (
@@ -542,7 +542,7 @@ export const CommentsSidebar = () => {
           ) : (
             <div className="space-y-2 text-center">
               <p className="text-muted-foreground text-xs">
-                Sign in to join the conversation
+                Sign in to leave a note
               </p>
               <AuthDialog />
             </div>

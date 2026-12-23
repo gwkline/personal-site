@@ -18,13 +18,13 @@ export const Route = createFileRoute("/wallpaper-lab")({
       { title: "Wallpaper Lab — Gavin Kline" },
       {
         content:
-          "Create responsive animated wallpapers from flowing light, ASCII waves, virtual glass, contours, and interference.",
+          "Real-time WebGL wallpaper studio: flowing light, ASCII waves, virtual glass, contours, and interference.",
         name: "description",
       },
       { content: "Wallpaper Lab — Gavin Kline", property: "og:title" },
       {
         content:
-          "A fast, immersive generator for moving wallpapers and ambient backgrounds.",
+          "Compose and export animated WebGL wallpapers from light, glass, and interference.",
         property: "og:description",
       },
       { content: "website", property: "og:type" },

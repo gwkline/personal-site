@@ -32,7 +32,8 @@ const WritingPage = () => {
             Writing
           </h1>
           <p className="mt-5 max-w-xl text-lg text-muted-foreground leading-relaxed sm:text-xl">
-            Thoughts on software, design, and the craft of building things.
+            Notes on engineering leadership, AI systems, and building software
+            that holds up.
           </p>
         </div>
         <MonoLabel
@@ -65,13 +66,13 @@ export const Route = createFileRoute("/posts/")({
       { title: "Writing — Gavin Kline" },
       {
         content:
-          "Thoughts on software, design, engineering leadership, and the craft of building things.",
+          "Field notes from Gavin Kline on engineering leadership, AI systems, and building software.",
         name: "description",
       },
       { content: "Writing — Gavin Kline", property: "og:title" },
       {
         content:
-          "Thoughts on software, design, engineering leadership, and the craft of building things.",
+          "Field notes from Gavin Kline on engineering leadership, AI systems, and building software.",
         property: "og:description",
       },
       { content: "website", property: "og:type" },

@@ -24,7 +24,7 @@ test("guestbook hydrates into the signed-out state without a mismatch", async ({
   await expect(
     page
       .getByTestId("comments-thread")
-      .getByText("Join the conversation. Sign in to leave a comment.")
+      .getByText("Leave a note—sign in to add your name to the book.")
   ).toBeVisible();
   expect(hydrationErrors).toEqual([]);
 });

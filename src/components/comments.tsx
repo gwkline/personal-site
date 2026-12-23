@@ -382,9 +382,7 @@ export const Comments = ({
               className={cn("resize-none", compact ? "min-h-16" : "min-h-24")}
               disabled={isSubmitting}
               onChange={(e) => setContent(e.target.value)}
-              placeholder={
-                postSlug ? "Share your thoughts..." : "Leave a comment..."
-              }
+              placeholder={postSlug ? "Add a note…" : "Write a note…"}
               value={content}
             />
             <Button
@@ -396,7 +394,7 @@ export const Comments = ({
               {isSubmitting ? (
                 <Loader2 className="size-4 animate-spin" />
               ) : null}
-              Post Comment
+              Post note
             </Button>
           </form>
         </div>
@@ -408,7 +406,7 @@ export const Comments = ({
           className={cn("text-center", compact ? "space-y-3" : "space-y-4")}
         >
           <p className="text-muted-foreground text-sm leading-relaxed">
-            Join the conversation. Sign in to leave a comment.
+            Sign in to leave a note.
           </p>
           <AuthDialog />
         </CardContent>
@@ -433,7 +431,7 @@ export const Comments = ({
                 compact ? "py-1 text-xs" : "py-3 text-sm"
               )}
             >
-              No comments yet. Be the first to share your thoughts.
+              Nothing here yet. Leave the first note.
             </p>
           </CardContent>
         </Card>

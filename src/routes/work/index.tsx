@@ -127,7 +127,7 @@ export const Route = createFileRoute("/work/")({
       { title: "Work — Gavin Kline" },
       {
         content:
-          "Selected products, platforms, and open-source projects built and led by Gavin Kline.",
+          "Shipped systems, platforms, and open-source tools built and led by Gavin Kline.",
         name: "description",
       },
     ],

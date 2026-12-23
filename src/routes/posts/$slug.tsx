@@ -42,7 +42,7 @@ const PostPage = () => {
       <PageHeader
         description={
           post.description ||
-          "A field note on software, systems, and the craft of building."
+          "A field note on software, AI systems, and engineering."
         }
         eyebrow={`${post.date} · ${post.readingTime}`}
         size="detail"

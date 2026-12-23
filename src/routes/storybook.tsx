@@ -830,7 +830,8 @@ export const Route = createFileRoute("/storybook")({
     meta: [
       { title: "Storybook — Gavin Kline" },
       {
-        content: "Component gallery for dialing in the design system.",
+        content:
+          "Live component gallery and design tokens powering gavinkline.com.",
         name: "description",
       },
     ],

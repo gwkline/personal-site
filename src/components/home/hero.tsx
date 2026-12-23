@@ -42,8 +42,8 @@ export const Hero = ({
           Gavin Kline
         </h1>
         <p className="mt-5 max-w-md text-lg text-muted-foreground leading-relaxed text-pretty sm:mt-6 sm:text-xl sm:leading-relaxed">
-          I lead engineering at GovDash and build the systems behind its AI
-          agents.
+          Head of Engineering at GovDash. I architect the AI agent platform, run
+          the team, and stay in the code.
         </p>
         <nav
           aria-label="Homepage destinations"
@@ -55,7 +55,7 @@ export const Hero = ({
             render={<Link to="/work" />}
             size="lg"
           >
-            See my work
+            Selected work
             <ArrowRight />
           </Button>
           <Button
@@ -65,7 +65,7 @@ export const Hero = ({
             size="lg"
             variant="ghost"
           >
-            About me
+            About
           </Button>
         </nav>
       </div>

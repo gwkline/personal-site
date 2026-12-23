@@ -9,7 +9,7 @@ export const Route = createFileRoute("/75-hard")({
       { title: "75 Hard — Gavin Kline" },
       {
         content:
-          "My 75 Hard daily log while training for the NYC Marathon and getting ready for my wedding.",
+          "75 days of daily discipline, marathon miles, and wedding prep—plotted along the NYC Marathon course.",
         name: "description",
       },
       {
@@ -18,7 +18,7 @@ export const Route = createFileRoute("/75-hard")({
       },
       {
         content:
-          "My 75 Hard log from July to September 2026, when I trained for the NYC Marathon and prepared for my wedding.",
+          "75 days from July to September 2026: training for the NYC Marathon and getting ready for my wedding.",
         property: "og:description",
       },
       { content: "website", property: "og:type" },

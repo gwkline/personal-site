@@ -179,7 +179,7 @@ const rss = `<?xml version="1.0" encoding="UTF-8"?>
   <channel>
     <title>Gavin Kline — Writing</title>
     <link>${ORIGIN}/posts</link>
-    <description>Essays and notes on software, design, and the craft of building things.</description>
+    <description>Field notes on engineering leadership, AI systems, and building software.</description>
     <atom:link href="${ORIGIN}/rss.xml" rel="self" type="application/rss+xml"/>
     <language>en-us</language>
 ${posts
@@ -238,7 +238,7 @@ writeFileSync(path.resolve(publicDir, "sitemap.xml"), sitemap);
 
 const llms = `# Gavin Kline
 
-> Personal site of Gavin Kline, a software builder and Head of Engineering at GovDash. The site hosts essays on software and design, an archive of shipped work, a 75 Hard training log, and interactive playgrounds.
+> Personal site of Gavin Kline, Head of Engineering at GovDash. Hosts shipped systems and case studies, field notes on engineering and AI, a 75 Hard marathon log, and interactive WebGL and game experiments.
 
 ## Blog
 
@@ -261,12 +261,12 @@ ${projects
 
 ## Pages
 
-- [About](${ORIGIN}/about): career story, principles, and how I work.
-- [Playground](${ORIGIN}/playground): interactive toys and experiments.
-- [75 Hard](${ORIGIN}/75-hard): daily training log for the 75 Hard challenge.
-- [Depths](${ORIGIN}/depths): a browser roguelike built with Effect.
-- [Wallpaper Lab](${ORIGIN}/wallpaper-lab): generative wallpaper studio.
-- [RSS](${ORIGIN}/rss.xml): full-text feed of new posts.
+- [About](${ORIGIN}/about): background, how I work, and what I build with.
+- [Playground](${ORIGIN}/playground): WebGL shaders, an endless roguelike, and live experiments.
+- [75 Hard](${ORIGIN}/75-hard): 75-day training log along the NYC Marathon course.
+- [Depths](${ORIGIN}/depths): endless pixel-art roguelike with relic builds and a leaderboard.
+- [Wallpaper Lab](${ORIGIN}/wallpaper-lab): real-time WebGL wallpaper studio.
+- [RSS](${ORIGIN}/rss.xml): full-text feed of new field notes.
 `;
 writeFileSync(path.resolve(publicDir, "llms.txt"), llms);
 

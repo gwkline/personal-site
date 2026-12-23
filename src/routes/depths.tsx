@@ -16,13 +16,13 @@ export const Route = createFileRoute("/depths")({
       { title: "Depths — Gavin Kline" },
       {
         content:
-          "An original endless pixel-art dungeon crawler with procedural floors and an arcade leaderboard.",
+          "An endless pixel-art roguelike with procedural floors, relic builds, and a public arcade leaderboard.",
         name: "description",
       },
       { content: "Depths — Gavin Kline", property: "og:title" },
       {
         content:
-          "Descend through an endless procedurally generated dungeon and chase the public high score.",
+          "Pick a door, stack relics, and chase the public high score in an endless procedural dungeon.",
         property: "og:description",
       },
       { content: "website", property: "og:type" },

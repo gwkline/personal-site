@@ -62,7 +62,7 @@ export const LiveStats = () => {
           <Count>{stats?.activeUsers ?? 0}</Count>
           online
         </TooltipTrigger>
-        <TooltipContent>Users active in the last 30 seconds</TooltipContent>
+        <TooltipContent>Active in the last 30 seconds</TooltipContent>
       </Tooltip>
 
       <Tooltip>
@@ -72,7 +72,7 @@ export const LiveStats = () => {
           <Count>{stats?.totalSessions ?? 0}</Count>
           visitors
         </TooltipTrigger>
-        <TooltipContent>Total unique sessions all-time</TooltipContent>
+        <TooltipContent>Unique sessions all-time</TooltipContent>
       </Tooltip>
 
       <Button

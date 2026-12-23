@@ -6,40 +6,40 @@ import { getPostBySlug } from "@/lib/posts";
 const STATIC_PAGE_MARKDOWN: Record<string, string> = {
   "/": `# Gavin Kline
 
-Software builder and Head of Engineering at GovDash. This site hosts
-essays on software and design, an archive of shipped work, a 75 Hard
-training log, and interactive playgrounds.
+Head of Engineering at GovDash. Building AI agent systems, backend
+infrastructure, and web software. This site hosts shipped case studies,
+field notes, a 75 Hard marathon log, and interactive experiments.
 
 ## Where to go next
 
-- /posts: essays and notes, newest first
-- /work: shipped projects with case studies
-- /about: career story and principles
-- /playground: interactive experiments
+- /work: shipped systems and case studies
+- /posts: field notes on engineering and AI systems, newest first
+- /about: background, working style, and toolkit
+- /playground: WebGL shaders, an endless roguelike, and interactive builds
 - /llms.txt: machine-readable index of everything above
 `,
   "/75-hard": `# 75 Hard
 
-A daily training log for the 75 Hard challenge: two workouts, a diet,
-ten pages of reading, a gallon of water, and a progress photo every
-day for 75 days.
+Seventy-five days of NYC Marathon training and wedding prep, plotted
+along the five-borough course: two workouts, a diet, ten pages of
+reading, a gallon of water, and a progress photo every day.
 `,
   "/about": `# About Gavin Kline
 
-Head of Engineering at GovDash. Career story, principles, and how I
-work live on this page.
+Syracuse lacrosse and computer science to Head of Engineering at
+GovDash. Background, how I work, and what I build with.
 
-See /work for shipped projects and /posts for writing.
+See /work for shipped projects and /posts for field notes.
 `,
   "/playground": `# Playground
 
-Interactive toys and experiments, including a generative wallpaper
-studio and a browser roguelike.
+Interactive builds and experiments: a WebGL wallpaper studio, a 75 Hard
+marathon log, an endless pixel-art roguelike, and a live component lab.
 `,
   "/work": `# Work
 
-Shipped projects with case studies, newest first. Each project page
-covers role, period, and a technical summary.
+Shipped systems, platforms, and open-source tools, newest first. Each
+case study covers role, period, metrics, and architecture.
 
 See /llms.txt for the full project index.
 `,

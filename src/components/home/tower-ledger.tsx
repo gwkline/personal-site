@@ -73,7 +73,7 @@ export const TowerLedger = ({
         <p>
           {days === undefined
             ? "Reading the year from GitHub…"
-            : "GitHub is not answering right now, so the tower is waiting for its blocks."}
+            : "GitHub isn’t responding right now—check back for the year’s blocks."}
         </p>
       </Caption>
     );

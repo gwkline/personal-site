@@ -2,7 +2,7 @@
 title: "Full-Stack Skeleton"
 role: "Creator & Developer"
 period: "2023 – 2024"
-summary: "A production-ready, dockerized full-stack application template with Go backend, Next.js frontend, and GraphQL API."
+summary: "A dockerized full-stack starter pairing a Go and GraphQL backend with a Next.js frontend, PostgreSQL, and Redis."
 tech:
   - Go
   - TypeScript
@@ -17,10 +17,10 @@ links:
   github: "https://github.com/gwkline/full-stack-skeleton"
 ---
 
-## What: a starting point that runs
+## What: skip day-one plumbing
 
-I built this template to speed up the start of a new web application. It is opinionated enough to use as it comes and flexible enough to adapt.
+I built this template so a new web app can start with real features instead of wiring auth, containers, and schemas from scratch. It makes clear defaults out of the box without locking you into them.
 
-## Stack: typed from page to database
+## Stack: typed from browser to database
 
-A Next.js and TypeScript frontend talks to a Go application through a GraphQL API. PostgreSQL handles persistence and Redis handles caching. Everything is dockerized, so development and deployment run in consistent environments.
+A Next.js and TypeScript frontend speaks to a Go backend over GraphQL, backed by PostgreSQL for storage and Redis for caching. Everything runs in Docker so local development and production share the same footprint.

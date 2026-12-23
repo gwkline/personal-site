@@ -172,7 +172,7 @@ export const Route = createRootRouteWithContext<{
       },
       {
         content:
-          "Engineering leader and hands-on software builder working across AI, backend systems, and product architecture.",
+          "Head of Engineering at GovDash. Building AI agent systems, backend infrastructure, and web software.",
         name: "description",
       },
       {
