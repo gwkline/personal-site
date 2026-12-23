@@ -6,6 +6,9 @@ import { cn } from "@/lib/utils";
 
 import { caseStudies } from "./case-studies";
 import { previewScenes } from "./preview-scenes";
+import { getProjectTone } from "./project-tones";
+
+import "./work-motion.css";
 
 const NUMBER = /\d+/u;
 
@@ -30,21 +33,21 @@ const SceneFrame = ({
   isActive: boolean;
   project: Project;
 }) => {
-  const scene = previewScenes[project.slug];
-  if (!scene) {
+  const Art = previewScenes[project.slug];
+  if (!Art) {
     return null;
   }
   return (
     <div
       aria-hidden="true"
       className={cn(
-        "group/scene absolute inset-0 select-none overflow-hidden bg-sunken opacity-0 transition-opacity duration-slow data-active:opacity-100",
-        scene.tone
+        "absolute inset-0 select-none overflow-hidden bg-sunken opacity-0 transition-opacity duration-slow data-active:z-10 data-active:opacity-100",
+        getProjectTone(project.slug)
       )}
       data-active={isActive ? "" : undefined}
     >
-      <div className="absolute inset-0 bg-[radial-gradient(90%_80%_at_80%_0%,color-mix(in_oklab,var(--tone)_16%,transparent),transparent)]" />
-      <scene.Art />
+      <div className="absolute inset-0 opacity-80 transition-opacity duration-slow bg-[radial-gradient(90%_80%_at_80%_0%,color-mix(in_oklab,var(--tone)_22%,transparent),transparent)] group-hover/stage:opacity-100" />
+      <Art />
     </div>
   );
 };
@@ -112,7 +115,10 @@ export const WorkStage = ({
         />
       ))}
     </div>
-    <div className="fade-in-0 animate-in duration-slow" key={active.slug}>
+    <div
+      className="fade-in-0 slide-in-from-bottom-1 animate-in duration-slow"
+      key={active.slug}
+    >
       <StageCaption project={active} />
     </div>
   </Link>

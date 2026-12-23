@@ -56,7 +56,7 @@ export const Flow = ({ stages }: { stages: FlowStage[] }) => (
           )}
           <span
             aria-hidden="true"
-            className="absolute top-1.5 left-0 size-2.25 rounded-full border border-muted-foreground bg-card md:top-0"
+            className="absolute top-1.5 left-0 size-2.25 rounded-full border border-(--tone) bg-card md:top-0"
           />
           <p className="font-medium text-sm">{stage.name}</p>
           <p className="mt-1 text-muted-foreground text-sm leading-relaxed">
@@ -86,13 +86,20 @@ export const Bars = ({ bars }: { bars: Bar[] }) => (
       <div key={bar.label}>
         <div className="flex items-baseline justify-between gap-4 text-sm">
           <dt className="text-muted-foreground">{bar.label}</dt>
-          <dd className="shrink-0 font-medium">{bar.value}</dd>
+          <dd
+            className={cn(
+              "shrink-0 font-medium",
+              bar.accent && "text-(--tone-ink)"
+            )}
+          >
+            {bar.value}
+          </dd>
         </div>
         <div aria-hidden="true" className="mt-2 h-2 rounded-full bg-fill-1">
           <div
             className={cn(
               "h-full rounded-full",
-              bar.accent ? "bg-primary" : "bg-fill-4"
+              bar.accent ? "bg-(--tone)" : "bg-fill-4"
             )}
             style={{ width: `${bar.share * PERCENT}%` }}
           />

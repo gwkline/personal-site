@@ -1,6 +1,7 @@
 import { createFileRoute, getRouteApi, Link } from "@tanstack/react-router";
 import { useState } from "react";
 
+import { getProjectTone } from "@/components/work/project-tones";
 import { getOutcome, WorkLead, WorkStage } from "@/components/work/work-stage";
 import { getProjectsInIndexOrder } from "@/lib/projects";
 import type { Project } from "@/lib/projects";
@@ -25,8 +26,9 @@ const ProjectRow = ({
 }) => (
   <Link
     className={cn(
-      "group/row -mx-3 grid grid-cols-[minmax(0,1fr)_auto] gap-x-6 gap-y-1 rounded-lg px-3 py-4 transition-colors duration-base hover:bg-fill-1",
-      isActive && "lg:bg-fill-1"
+      "group/row relative -mx-3 grid grid-cols-[minmax(0,1fr)_auto] gap-x-6 gap-y-1 rounded-lg px-3 py-4 transition-colors duration-base hover:bg-fill-1",
+      isActive && "lg:bg-fill-1",
+      getProjectTone(project.slug)
     )}
     onFocus={() => onPreview(project.slug)}
     onPointerEnter={(event) => {
@@ -37,6 +39,13 @@ const ProjectRow = ({
     params={{ slug: project.slug }}
     to="/work/$slug"
   >
+    <span
+      aria-hidden="true"
+      className={cn(
+        "absolute inset-y-4 left-0 hidden w-0.5 rounded-full bg-(--tone) transition-transform duration-slow lg:block",
+        isActive ? "scale-y-100" : "scale-y-0"
+      )}
+    />
     <h3
       className={cn(
         "font-medium text-base transition-colors duration-base",

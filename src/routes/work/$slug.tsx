@@ -15,6 +15,7 @@ import {
 } from "@/components/work/case-sections";
 import type { CaseSection } from "@/components/work/case-sections";
 import { caseStudies } from "@/components/work/case-studies";
+import { getProjectTone } from "@/components/work/project-tones";
 import { getProjectBySlug, getProjectsInIndexOrder } from "@/lib/projects";
 import type { Project } from "@/lib/projects";
 import { cn } from "@/lib/utils";
@@ -123,7 +124,7 @@ const ProjectDetailPage = () => {
   const leadsWithEvidence = metrics.length > 0;
 
   return (
-    <div className="pb-8">
+    <div className={cn("pb-8", getProjectTone(slug))}>
       <Link
         className="group/back inline-flex items-center gap-2 text-muted-foreground text-sm transition-colors duration-fast hover:text-foreground"
         to="/work"
@@ -133,7 +134,10 @@ const ProjectDetailPage = () => {
       </Link>
 
       <header className="pt-8 sm:pt-12">
-        <p className="font-medium text-sm">{project.title}</p>
+        <p className="flex items-center gap-2.5 font-medium text-sm">
+          <span aria-hidden="true" className="size-2 rounded-xs bg-(--tone)" />
+          {project.title}
+        </p>
         <h1 className="mt-3 max-w-4xl text-balance font-heading font-semibold text-4xl sm:text-5xl md:text-6xl">
           {study?.outcome ?? project.title}
         </h1>
