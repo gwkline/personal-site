@@ -6,6 +6,7 @@
     :is(
       .scene-rise,
       .scene-from,
+      .scene-nest,
       .scene-pop,
       .scene-grow,
       .scene-fade,
@@ -25,6 +26,9 @@
   [data-active] .scene-pop {
     animation-duration: 450ms;
     animation-name: scene-pop;
+  }
+  [data-active] .scene-nest {
+    animation-name: scene-nest;
   }
   [data-active] .scene-grow {
     animation-name: scene-grow;
@@ -80,6 +84,13 @@
   60% {
     opacity: 1;
     scale: 1.15;
+  }
+}
+
+@keyframes scene-nest {
+  from {
+    opacity: 0;
+    scale: 0.8;
   }
 }
 

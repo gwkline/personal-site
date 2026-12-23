@@ -5,6 +5,7 @@ import type { ComponentType, CSSProperties, ReactNode } from "react";
 import { cn } from "@/lib/utils";
 
 import { exampleOpportunity, rankedExamples } from "./example-opportunity";
+import type { RankedExample } from "./example-opportunity";
 
 /* Every scene fills its frame and assembles when the frame becomes active:
  * the frame carries `data-active`, which starts the `scene-*` animations in
@@ -39,6 +40,12 @@ const Plate = ({
   </div>
 );
 
+const shownExamples = rankedExamples.slice(0, 4);
+
+/** How many rows down a result sat while the list was in posting order. */
+const getRowsMoved = (row: RankedExample, position: number): number =>
+  shownExamples.filter(({ posted }) => posted < row.posted).length - position;
+
 /** Lets the list be read in posting order before it sorts. */
 const SORT_DELAY = 500;
 
@@ -71,7 +78,7 @@ const GovDashPreview = () => (
         Recommended
       </p>
       <ol>
-        {rankedExamples.slice(0, 4).map((row, position) => (
+        {shownExamples.map((row, position) => (
           <li
             className={cn(
               "scene-from grid grid-cols-[1rem_minmax(0,1fr)_22%] items-center gap-3 border-b px-4 py-2.5 text-xs last:border-b-0 max-sm:last:hidden sm:px-5 sm:py-3.5",
@@ -83,11 +90,14 @@ const GovDashPreview = () => (
             style={
               {
                 ...delay(SORT_DELAY),
-                "--from": `0, ${(row.posted - position - 1) * PERCENT}%`,
+                "--from": `0, ${getRowsMoved(row, position) * PERCENT}%`,
               } as MotionStyle
             }
           >
-            <span className={row.tracked ? "text-(--tone-ink)" : undefined}>
+            <span
+              className={cn("scene-fade", row.tracked && "text-(--tone-ink)")}
+              style={delay(SORT_DELAY + 700)}
+            >
               {position + 1}
             </span>
             <span className="truncate">{row.title}</span>
@@ -114,6 +124,8 @@ const SAMPLES = 56;
 const CHANGE_AT = 28;
 const LEVEL_BEFORE = 62;
 const LEVEL_AFTER = LEVEL_BEFORE * 0.3;
+/** Keeps the arrow clear of the tallest bar beneath it. */
+const ARROW_GAP = 9;
 /** Deterministic jitter so the server and the browser draw the same bars. */
 const LATENCY = Array.from({ length: SAMPLES }, (_, index) => {
   const wobble = Math.sin(index * 1.7) * 0.5 + Math.sin(index * 4.3) * 0.5;
@@ -167,13 +179,13 @@ const WhopPreview = () => (
         className="scene-fade absolute right-[4%] flex items-center gap-3"
         style={{
           ...delay(1300),
-          bottom: `${LEVEL_AFTER + 6}%`,
-          height: `${LEVEL_BEFORE - LEVEL_AFTER - 6}%`,
+          bottom: `${LEVEL_AFTER + ARROW_GAP}%`,
+          height: `${LEVEL_BEFORE - LEVEL_AFTER - ARROW_GAP}%`,
         }}
       >
         <p className="text-right font-heading font-medium text-(--tone-ink) text-3xl">
           70%
-          <span className="block font-normal text-muted-foreground text-xs">
+          <span className="block font-normal text-muted-foreground text-xs tracking-normal">
             less time
           </span>
         </p>
@@ -473,7 +485,7 @@ const NESTED_PAGES = 5;
 const NestedPage = ({ depth }: { depth: number }) => (
   <div
     className={cn(
-      "scene-pop grid size-full grid-cols-[34%_minmax(0,1fr)] grid-rows-[9%_minmax(0,1fr)] overflow-hidden rounded-lg border bg-background",
+      "scene-nest grid size-full grid-cols-[34%_minmax(0,1fr)] grid-rows-[9%_minmax(0,1fr)] overflow-hidden rounded-lg border bg-background",
       depth === NESTED_PAGES
         ? "shadow-raised"
         : "transition-transform duration-reveal ease-out motion-safe:group-hover/stage:scale-107"
