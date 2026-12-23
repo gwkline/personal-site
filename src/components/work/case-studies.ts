@@ -1,6 +1,8 @@
 import type { ComponentType } from "react";
 
-import { DurableRunScene } from "./durable-run-scene";
+import { AgentTraceScene } from "./agent-trace-scene";
+import { ApiExplorerScene } from "./api-explorer-scene";
+import { FactoryScene } from "./factory-scene";
 import { OpportunityWalkthrough } from "./opportunity-walkthrough";
 import {
   BackendScene,
@@ -13,7 +15,7 @@ import {
   StackScene,
   TimeoutScene,
 } from "./project-scenes";
-import { RankingScene } from "./ranking-scene";
+import { UpstreamPerfScene } from "./upstream-perf-scene";
 
 export interface CaseStudy {
   /** What changed because of the work. Opens the page. */
@@ -36,11 +38,13 @@ export const caseStudies: Record<string, CaseStudy> = {
     scenes: { Data: EnrichmentScene, Outreach: OutreachScene },
   },
   "govdash-capture-cloud": {
-    outcome: "Federal contracts matched to customers in under five minutes",
+    outcome: "AI agents, a public API, and the factory that ships them",
     scenes: {
-      Agents: DurableRunScene,
+      "Agent harness": AgentTraceScene,
       Discover: OpportunityWalkthrough,
-      Ranking: RankingScene,
+      Performance: UpstreamPerfScene,
+      "Public API": ApiExplorerScene,
+      "Software factory": FactoryScene,
     },
   },
   "personal-site": {

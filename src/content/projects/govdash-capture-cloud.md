@@ -2,40 +2,50 @@
 title: "GovDash Engineering"
 role: "Head of Engineering @ GovDash"
 period: "May 2024 – Present"
-summary: "Leading engineering and AI strategy at GovDash—from opportunity discovery and Capture to the Temporal platform running its agents."
+summary: "I lead engineering at GovDash and build its core systems: the agent runtime, the public API and MCP server, the software factory behind every change, and the frontend."
 tech:
   - TypeScript
-  - PostgreSQL
-  - Temporal
-  - TRPC
+  - Effect
   - React
-metrics:
-  - "~40% | relative lift in recommendation nDCG"
-  - "20 | people in the organization I lead engineering for"
+  - PostgreSQL
+  - MCP
+  - Temporal
 type: work
 highlighted: true
 ---
 
-## Discover: source to customer in minutes
+## Agent harness: one request, one lifetime
 
-I owned product and technical strategy for Discover, GovDash's government opportunity intelligence platform, and engineered the ingestion and recommendation pipeline that takes a newly posted solicitation straight to the customers it fits.
+Dash Agents run on a harness built with Effect. Model calls and database queries share one typed runtime, so errors, retries, and cleanup are part of the program instead of something each caller has to remember.
 
-## Ranking: put the right ones first
+Agents work inside persistent cloud sandboxes. Files outlive a single request, so the next one can pick up where the last one stopped.
 
-Speed only matters if the right contract lands near the top of the list. I built the evaluation framework, relevance metrics, and ranking models together—lifting recommendation nDCG by roughly 40%.
+Cancellation travels the whole way down. When someone presses stop, the signal reaches the model stream, the query, and the sandbox command, and nothing keeps working on an answer nobody is waiting for.
 
-That lift belongs strictly to Discover's recommendations. The agents below run on their own evaluation harness.
+## Public API: a front door for people and agents
 
-## Agents: durable execution on Temporal
+GovDash is also something other software can call. The Public API serves customer integrations, and a public MCP server gives AI clients tools they can use, with OAuth deciding what each one may touch.
 
-I architected GovDash's agent execution platform on Temporal, its evaluation framework, and the Agents product on top. Workflows run on a schedule or autonomously.
+Usage lands in a billing ledger that handles both prepaid credits and pay-as-you-go, so what a request did and what it cost stay connected.
 
-Because Temporal persists a durable history of every run, a failed step retries cleanly without re-running the work that already succeeded.
+## Software factory: the repo helps maintain itself
 
-## Capture: from side feature to flagship
+Fast teams need a short path from an idea to production. I consolidated repositories, moved linting from ESLint and Biome to oxlint, and cut feature flags back to the ones still making a decision.
 
-As lead engineer and product owner for Capture, I took an underutilized feature set and grew it into GovDash's largest product line—now the main engine of customer engagement and revenue.
+Then I automated the chores. Workflows hunt flaky tests, triage alerts, and open fixes, so a problem arrives with its evidence and a proposed change attached.
+
+## Performance: from the table to the type checker
+
+On the frontend, that meant DataTable 2.0, Design System 2.0, and a steady run of startup and rendering work.
+
+When the slow part was a dependency, I went upstream. My type-checking work for ts-pattern shipped in 5.9.1, and I have proposed performance changes to TypeScript and Prisma.
+
+## Discover: from a notice to the right customer
+
+Before the platform work, I owned product and technical strategy for Discover, GovDash's opportunity intelligence product. I built the ingestion pipeline, the ranking models, and the evaluation framework that told us whether a change made recommendations better.
+
+I was also lead engineer and product owner for Capture, taking it from a side feature to a core part of the product.
 
 ## How I lead
 
-I lead engineering for a 20-person organization and set AI strategy across the company. I'm still the top code contributor and lead reviewer, keeping architecture decisions grounded in the codebase while shaping the roadmap alongside marketing, sales, and customer success.
+I set technical direction and AI strategy, and I still write and review code. Architecture decisions stay grounded in the codebase, and the roadmap gets shaped alongside marketing, sales, and customer success.

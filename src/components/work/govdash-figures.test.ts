@@ -1,74 +1,88 @@
 import { describe, expect, it } from "vitest";
 
-import { getDurableRun, getStepStatus, RUN_LENGTH } from "./durable-run";
+import {
+  getKeptFiles,
+  getSpanStatus,
+  getTraceSummary,
+  TRACE_LENGTH,
+  traceSpans,
+} from "./agent-trace";
+import {
+  charge,
+  getRequest,
+  getResponse,
+  OPENING_BALANCE,
+  openingLedger,
+  operations,
+} from "./api-ledger";
 import { projectTones } from "./project-tones";
-import { exampleMoves, exampleNdcg, getNdcg, getWorth } from "./ranking-lift";
+import { benchmarks, getReduction } from "./upstream-perf";
 
-describe("getNdcg", () => {
-  it("is 1 for a perfect order and lower when results sink", () => {
-    expect(getNdcg([1, 2, 3])).toBe(1);
-    expect(getNdcg([2, 3, 6])).toBeCloseTo(0.698, 3);
-  });
+const getStatuses = (cancelAt: number) =>
+  traceSpans.map((span) => getSpanStatus(span, cancelAt));
 
-  it("draws an example whose lift is close to the measured 40%", () => {
-    expect(exampleNdcg.after / exampleNdcg.before - 1).toBeCloseTo(0.4, 1);
-  });
-
-  it("gives every example result its own position", () => {
-    const positions = [1, 2, 3, 4, 5, 6];
-    expect(exampleMoves.map((move) => move.before).toSorted()).toEqual(
-      positions
-    );
-    expect(exampleMoves.map((move) => move.after).toSorted()).toEqual(
-      positions
+describe("agent trace", () => {
+  it("stops what is running and starts nothing after it", () => {
+    expect(getStatuses(9)).toEqual([
+      "interrupted",
+      "done",
+      "interrupted",
+      "interrupted",
+      "skipped",
+      "skipped",
+    ]);
+    expect(getTraceSummary(9)).toBe(
+      "db.query and sandbox.exec stopped mid-flight, and 2 later steps never started."
     );
   });
-});
 
-describe("getDurableRun", () => {
-  it.each([0, 1, 2])("retries only step %i", (failing) => {
-    const run = getDurableRun(failing);
-    for (const [position, step] of run.entries()) {
-      expect(
-        step.segments.filter((segment) => segment.kind === "completed")
-      ).toHaveLength(1);
-      expect(step.segments.some((segment) => segment.kind === "failed")).toBe(
-        position === failing
-      );
-    }
-    expect(run.at(-1)?.segments.at(-1)?.end).toBe(RUN_LENGTH);
+  it("finishes every span when nobody cancels", () => {
+    expect(new Set(getStatuses(TRACE_LENGTH))).toEqual(new Set(["done"]));
+  });
+
+  it("keeps only the files written before the cancel", () => {
+    expect(getKeptFiles(9)).toEqual([]);
+    expect(getKeptFiles(16)).toEqual(["notes.md"]);
+    expect(getKeptFiles(TRACE_LENGTH)).toEqual(["notes.md", "draft.md"]);
   });
 });
 
-const getStatuses = (failing: number, clock: number) => {
-  const run = getDurableRun(failing);
-  return run.map((_, position) => getStepStatus(run, position, clock));
-};
+describe("api explorer", () => {
+  const [search] = operations;
 
-describe("getStepStatus", () => {
-  it("keeps finished steps while the failed one retries", () => {
-    expect(getStatuses(1, 0)).toEqual(["running", "queued", "queued"]);
-    expect(getStatuses(1, 3)).toEqual(["ran", "failed", "queued"]);
-    expect(getStatuses(1, 5)).toEqual(["kept", "waiting", "queued"]);
-    expect(getStatuses(1, 6)).toEqual(["kept", "retrying", "queued"]);
-    expect(getStatuses(1, RUN_LENGTH)).toEqual(["kept", "retried", "ran"]);
+  it("refuses a call outside the granted scopes", () => {
+    expect(getResponse(search, []).status).toBe("403 Forbidden");
+    expect(getResponse(search, [search.scope]).isAllowed).toBe(true);
   });
 
-  it("keeps nothing when the first step fails and both when the last does", () => {
-    expect(getStatuses(0, RUN_LENGTH)).toEqual(["retried", "ran", "ran"]);
-    expect(getStatuses(2, RUN_LENGTH)).toEqual(["kept", "kept", "retried"]);
+  it("describes the same operation for both surfaces", () => {
+    expect(getRequest(search, "rest")).toBe(
+      "GET /v1/opportunities?query=health+records"
+    );
+    expect(getRequest(search, "mcp")).toContain(
+      '"name": "search_opportunities"'
+    );
   });
-});
 
-describe("getWorth", () => {
-  it("scores a relevant result by position and others at nothing", () => {
-    const [relevant] = exampleMoves;
-    expect(getWorth([relevant]).before).toBeCloseTo(0.63, 2);
-    expect(getWorth([relevant]).after).toBe(1);
-    expect(getWorth(exampleMoves.filter((move) => !move.relevant))).toEqual({
-      after: 0,
-      before: 0,
+  it("spends prepaid credits before metering the rest", () => {
+    const costly = { ...search, credits: OPENING_BALANCE - 1 };
+    const first = charge(openingLedger, costly);
+    const second = charge(first, costly);
+    expect(first.entries[0]).toMatchObject({
+      credits: OPENING_BALANCE - 1,
+      metered: 0,
     });
+    expect(second.balance).toBe(0);
+    expect(second.entries[0]).toMatchObject({
+      credits: 1,
+      metered: OPENING_BALANCE - 2,
+    });
+  });
+});
+
+describe("upstream benchmarks", () => {
+  it("matches the reductions in the release notes", () => {
+    expect(benchmarks.map(getReduction)).toEqual([82, 69, 35]);
   });
 });
 

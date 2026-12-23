@@ -54,12 +54,6 @@
   .group\/stage:is(:hover, :focus-visible) [data-active] .scene-hover {
     animation: scene-hover 2400ms ease-in-out infinite;
   }
-  .run-fill {
-    animation: scene-grow linear backwards;
-  }
-  .run-playhead {
-    animation: run-playhead linear both;
-  }
 }
 
 @keyframes scene-rise {
@@ -144,14 +138,5 @@
 @keyframes scene-hover {
   50% {
     transform: translateY(-5px);
-  }
-}
-
-@keyframes run-playhead {
-  from {
-    left: 0;
-  }
-  to {
-    left: 100%;
   }
 }
