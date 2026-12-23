@@ -42,3 +42,42 @@ export const getDurableRun = (failingStep: number): RunStep[] => {
         : [advance(step.length, "completed")],
   }));
 };
+
+export type StepStatus =
+  | "failed"
+  | "kept"
+  | "queued"
+  | "ran"
+  | "retried"
+  | "retrying"
+  | "running"
+  | "waiting";
+
+/** What a step is doing at one moment of the run. A step that finished before
+ * the failure is "kept" from then on: its result is read, not redone. */
+export const getStepStatus = (
+  steps: RunStep[],
+  position: number,
+  clock: number
+): StepStatus => {
+  const { segments } = steps[position];
+  const isRetried = segments.length > 1;
+  if (clock < segments[0].start) {
+    return "queued";
+  }
+  const current = segments.find(({ end }) => clock < end);
+  if (current?.kind === "completed") {
+    return isRetried ? "retrying" : "running";
+  }
+  if (current) {
+    return current.kind === "failed" ? "failed" : "waiting";
+  }
+  if (isRetried) {
+    return "retried";
+  }
+  const failure = steps
+    .slice(position + 1)
+    .flatMap((step) => step.segments)
+    .find(({ kind }) => kind === "failed");
+  return failure && clock >= failure.end ? "kept" : "ran";
+};

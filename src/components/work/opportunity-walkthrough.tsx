@@ -28,7 +28,7 @@ const Sheet = ({
 
 /** A phrase in the notice that comes back as a field in the record. */
 const Fact = ({ children }: { children: ReactNode }) => (
-  <span className="box-decoration-clone rounded-xs bg-primary/15 px-1 py-0.5 font-medium text-foreground">
+  <span className="box-decoration-clone rounded-xs bg-(--tone)/15 px-1 py-0.5 font-medium text-foreground">
     {children}
   </span>
 );
@@ -99,19 +99,21 @@ const RankingArt = () => (
             className={cn(
               "grid h-13 translate-y-0 grid-cols-[1.25rem_minmax(0,1fr)_4rem] items-center gap-3 border-b px-5 text-sm transition-transform duration-reveal ease-in-out last:border-b-0 starting:translate-y-(--from) sm:h-15 sm:grid-cols-[1.25rem_minmax(0,1fr)_8rem] sm:px-6",
               row.tracked
-                ? "relative z-10 bg-[color-mix(in_oklab,var(--primary)_14%,var(--raised))] font-medium"
+                ? "relative z-10 bg-[color-mix(in_oklab,var(--tone)_14%,var(--raised))] font-medium"
                 : "bg-raised text-muted-foreground"
             )}
             key={row.title}
             style={from}
           >
-            <span className={cn(row.tracked && "text-primary")}>{rank}</span>
+            <span className={cn(row.tracked && "text-(--tone-ink)")}>
+              {rank}
+            </span>
             <span className="truncate">{row.title}</span>
             <span aria-hidden="true" className="h-1.5 rounded-full bg-fill-2">
               <span
                 className={cn(
                   "block h-full rounded-full",
-                  row.tracked ? "bg-primary" : "bg-fill-4"
+                  row.tracked ? "bg-(--tone)" : "bg-fill-4"
                 )}
                 style={{ width: `${row.fit * PERCENT}%` }}
               />
@@ -128,8 +130,8 @@ const DeliveryArt = () => (
     <p className="border-b px-5 py-4 text-muted-foreground text-sm sm:px-6">
       Recommended for your company
     </p>
-    <div className="border-primary border-l-2 bg-primary/10 px-5 py-5 sm:px-6 sm:py-6">
-      <p className="flex items-center gap-1.5 text-primary text-xs">
+    <div className="border-(--tone) border-l-2 bg-(--tone)/10 px-5 py-5 sm:px-6 sm:py-6">
+      <p className="flex items-center gap-1.5 text-(--tone-ink) text-xs">
         <ArrowUp aria-hidden="true" className="size-3.5" />
         New
       </p>
@@ -207,7 +209,7 @@ export const OpportunityWalkthrough = () => {
                   aria-hidden="true"
                   className={cn(
                     "absolute top-8 -bottom-8 left-6.75 z-10 w-px transition-colors duration-slow md:hidden",
-                    position < active ? "bg-primary" : "bg-fill-3"
+                    position < active ? "bg-(--tone)" : "bg-fill-3"
                   )}
                 />
               )}
@@ -226,23 +228,23 @@ export const OpportunityWalkthrough = () => {
                   className={cn(
                     "relative z-20 size-3.75 shrink-0 rounded-full border-2 transition-colors duration-slow",
                     isReached
-                      ? "border-primary"
+                      ? "border-(--tone)"
                       : "border-fill-4 group-hover/stop:border-muted-foreground",
-                    isActive ? "bg-primary" : "bg-card"
+                    isActive ? "bg-(--tone)" : "bg-card"
                   )}
                 />
                 {name}
                 <span
                   aria-hidden="true"
                   className={cn(
-                    "absolute inset-x-0 -bottom-px hidden h-0.5 origin-left bg-primary transition-transform duration-slow ease-out md:block",
+                    "absolute inset-x-0 -bottom-px hidden h-0.5 origin-left bg-(--tone) transition-transform duration-slow ease-out md:block",
                     isReached ? "scale-x-100" : "scale-x-0"
                   )}
                 />
               </button>
               <div
                 className={cn(
-                  "pt-1.5 pr-5 pb-7 pl-13 md:col-span-4 md:row-start-2 md:min-h-112 md:grid-cols-[minmax(0,2fr)_minmax(0,3fr)] md:items-center md:gap-12 md:bg-[radial-gradient(70%_90%_at_75%_0%,color-mix(in_oklab,var(--primary)_13%,var(--sunken)),var(--sunken))] md:p-10 lg:gap-16 lg:px-14",
+                  "pt-1.5 pr-5 pb-7 pl-13 md:col-span-4 md:row-start-2 md:min-h-112 md:grid-cols-[minmax(0,2fr)_minmax(0,3fr)] md:items-center md:gap-12 md:bg-[radial-gradient(70%_90%_at_75%_0%,color-mix(in_oklab,var(--tone)_13%,var(--sunken)),var(--sunken))] md:p-10 lg:gap-16 lg:px-14",
                   isActive ? "md:grid" : "hidden"
                 )}
                 id={`${id}-${name}`}
