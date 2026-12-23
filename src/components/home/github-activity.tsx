@@ -1,260 +1,124 @@
-import SiGithub from "@icons-pack/react-simple-icons/icons/SiGithub.mjs";
 import { formatDistanceToNow } from "date-fns";
-import {
-  ArrowUpRight,
-  CircleDot,
-  FolderPlus,
-  GitCommitHorizontal,
-  GitFork,
-  GitPullRequest,
-  Rocket,
-  Star,
-} from "lucide-react";
-import type { LucideIcon } from "lucide-react";
+import { ArrowUpRight, Star } from "lucide-react";
 
 import type { GitHubSnapshot } from "@/components/home/use-github-snapshot";
 import { Button } from "@/components/ui/button";
-import { Card } from "@/components/ui/card";
-import { MonoLabel } from "@/components/ui/mono-label";
 import { SectionHeader } from "@/components/ui/section-header";
 import { Skeleton } from "@/components/ui/skeleton";
-import {
-  formatCount,
-  formatDay,
-  TOWER_CAPACITY,
-  towerDays,
-  towerStats,
-} from "@/lib/commit-tower";
+import { cn } from "@/lib/utils";
 
-import type { ContributionCalendar } from "../../../convex/lib/contributions";
+const MAX_ROWS = 4;
+const SKELETON_ROWS = ["first", "second", "third", "fourth"] as const;
 
-const EVENT_ICONS: Record<string, LucideIcon> = {
-  branch: GitFork,
-  create: FolderPlus,
-  fork: GitFork,
-  issue: CircleDot,
-  merge: GitPullRequest,
-  pr: GitPullRequest,
-  push: GitCommitHorizontal,
-  release: Rocket,
-};
-
-const EventIcon = ({ kind }: { kind: string }) => {
-  const Icon = EVENT_ICONS[kind] ?? SiGithub;
-  return (
-    <span className="flex size-8 shrink-0 items-center justify-center rounded-lg border bg-background/60 text-muted-foreground">
-      <Icon className="size-4" />
-    </span>
-  );
-};
-
-const Stat = ({
-  detail,
-  label,
-  value,
-}: {
-  detail?: string;
-  label: string;
-  value: string;
-}) => (
-  <div className="bg-card px-5 py-4">
-    <dt>
-      <MonoLabel tracking="label">{label}</MonoLabel>
-    </dt>
-    <dd className="mt-1.5 flex items-baseline gap-2">
-      <span className="font-heading text-2xl font-semibold tabular-nums sm:text-3xl">
-        {value}
-      </span>
-      {detail ? (
-        <span className="truncate text-muted-foreground text-xs">{detail}</span>
-      ) : null}
-    </dd>
-  </div>
+const ActivityList = ({ events }: { events: GitHubSnapshot["events"] }) => (
+  <ul className="divide-y self-start border-y">
+    {events.slice(0, MAX_ROWS).map((event) => (
+      <li className="py-4" key={event.id}>
+        <a
+          className="group/event flex items-baseline justify-between gap-6 text-sm"
+          href={`https://github.com/${event.repo}`}
+          rel="noopener noreferrer"
+          target="_blank"
+        >
+          <span className="min-w-0 truncate">
+            {event.message}{" "}
+            <span className="text-muted-foreground transition-colors group-hover/event:text-foreground">
+              {event.repo.split("/").at(-1)}
+            </span>
+          </span>
+          <time
+            className="shrink-0 text-muted-foreground text-xs"
+            dateTime={new Date(event.createdAt).toISOString()}
+          >
+            {formatDistanceToNow(new Date(event.createdAt), {
+              addSuffix: true,
+            })}
+          </time>
+        </a>
+      </li>
+    ))}
+  </ul>
 );
 
-/** The numbers behind the tower, for the same days it is built from. */
-const YearStats = ({ calendar }: { calendar: ContributionCalendar }) => {
-  const stats = towerStats(towerDays(calendar));
-  return (
-    <dl
-      className="grid grid-cols-2 gap-px overflow-hidden rounded-xl border bg-border lg:grid-cols-4"
-      data-testid="github-year-stats"
-    >
-      <Stat
-        detail="past year"
-        label="Contributions"
-        value={formatCount(stats.total)}
-      />
-      <Stat
-        detail={`of ${Math.min(calendar.counts.length, TOWER_CAPACITY)}`}
-        label="Active days"
-        value={formatCount(stats.activeDays)}
-      />
-      <Stat
-        detail={
-          stats.currentStreak > 0 ? `${stats.currentStreak} running` : undefined
-        }
-        label="Longest streak"
-        value={`${stats.longestStreak}d`}
-      />
-      <Stat
-        detail={stats.busiest ? formatDay(stats.busiest.date) : undefined}
-        label="Busiest day"
-        value={formatCount(stats.busiest?.count ?? 0)}
-      />
-    </dl>
-  );
-};
+const RepoList = ({ repos }: { repos: GitHubSnapshot["repos"] }) => (
+  <ul className="divide-y self-start border-y">
+    {repos.slice(0, MAX_ROWS).map((repo) => (
+      <li className="py-4" key={repo.name}>
+        <a
+          className="flex items-baseline justify-between gap-6 text-sm transition-colors hover:text-muted-foreground"
+          href={repo.url}
+          rel="noopener noreferrer"
+          target="_blank"
+        >
+          <span className="min-w-0 truncate">{repo.name}</span>
+          <span className="flex shrink-0 items-center gap-1 text-muted-foreground text-xs tabular-nums">
+            {repo.language ? (
+              <span className="mr-2">{repo.language}</span>
+            ) : null}
+            <Star aria-label="Stars" className="size-3" />
+            {repo.stars}
+          </span>
+        </a>
+      </li>
+    ))}
+  </ul>
+);
 
-const GitHubActivity = ({
+/** What shipped most recently. The year's total lives in the tower caption. */
+export const GitHubActivity = ({
   snapshot,
   username,
 }: {
   snapshot: GitHubSnapshot | null | undefined;
   username: string;
 }) => {
-  if (snapshot === undefined || snapshot === null) {
-    return (
-      <section className="space-y-7" id="github">
-        <SectionHeader
-          description="The year the tower is built from, and what shipped most recently."
-          eyebrow="Live from GitHub"
-          marker="02"
-          title="Recently shipping"
-        />
-        <div className="grid gap-4 lg:grid-cols-5">
-          <Card className="gap-3 lg:col-span-3" variant="muted">
-            {[0, 1, 2].map((index) => (
-              <div className="flex items-center gap-3 px-6" key={index}>
-                <Skeleton className="size-8 rounded-lg" />
-                <Skeleton className="h-4 flex-1" />
-              </div>
-            ))}
-          </Card>
-          <Card className="gap-3 lg:col-span-2" variant="muted">
-            {[0, 1, 2].map((index) => (
-              <div className="flex items-center gap-3 px-6" key={index}>
-                <Skeleton className="h-4 flex-1" />
-                <Skeleton className="size-4" />
-              </div>
-            ))}
-          </Card>
-        </div>
-      </section>
-    );
-  }
-
-  const { contributions, events, repos } = snapshot;
-  if (!contributions && events.length === 0 && repos.length === 0) {
+  const events = snapshot?.events ?? [];
+  const repos = snapshot?.repos ?? [];
+  const hasBoth = events.length > 0 && repos.length > 0;
+  if (snapshot && events.length === 0 && repos.length === 0) {
     return null;
   }
 
   return (
-    <section className="space-y-7" id="github" data-testid="github-activity">
+    <section className="space-y-8" data-testid="github-activity" id="github">
       <SectionHeader
         action={
           <Button
+            className="-ml-3 self-start sm:-mr-3 sm:ml-0 sm:self-auto"
             nativeButton={false}
             render={
               <a
                 aria-label="View GitHub profile"
                 href={`https://github.com/${username}`}
-                rel="noreferrer"
+                rel="noopener noreferrer"
                 target="_blank"
               />
             }
             size="sm"
             variant="ghost"
           >
-            <SiGithub className="size-4" />
-            Follow along
+            GitHub
             <ArrowUpRight />
           </Button>
         }
-        description="The year the tower is built from, and what shipped most recently."
-        eyebrow="Live from GitHub"
-        marker="02"
-        title="Recently shipping"
+        title="Recently shipped"
       />
-
-      {contributions ? <YearStats calendar={contributions} /> : null}
-
-      <div className="grid gap-4 lg:grid-cols-5">
-        {events.length > 0 ? (
-          <Card className="lg:col-span-3" variant="muted">
-            <ul className="divide-y">
-              {events.map((event) => (
-                <li
-                  className="flex items-center gap-3 px-5 py-3.5"
-                  key={event.id}
-                >
-                  <EventIcon kind={event.kind} />
-                  <div className="min-w-0 flex-1">
-                    <p className="truncate text-sm leading-snug">
-                      {event.message}{" "}
-                      <a
-                        className="font-medium text-foreground/80 transition-colors hover:text-primary"
-                        href={`https://github.com/${event.repo}`}
-                        rel="noreferrer"
-                        target="_blank"
-                      >
-                        {event.repo}
-                      </a>
-                    </p>
-                    <MonoLabel className="mt-0.5" tracking="label">
-                      {formatDistanceToNow(new Date(event.createdAt), {
-                        addSuffix: true,
-                      })}
-                    </MonoLabel>
-                  </div>
-                </li>
-              ))}
-            </ul>
-          </Card>
-        ) : null}
-
-        {repos.length > 0 ? (
-          <Card
-            className={events.length > 0 ? "lg:col-span-2" : "lg:col-span-5"}
-            variant="muted"
-          >
-            <ul className="divide-y">
-              {repos.map((repo) => (
-                <li key={repo.name}>
-                  <a
-                    className="flex items-center gap-3 px-5 py-3.5 transition-colors hover:bg-muted/60"
-                    href={repo.url}
-                    rel="noreferrer"
-                    target="_blank"
-                  >
-                    <div className="min-w-0 flex-1">
-                      <p className="truncate font-medium text-sm">
-                        {repo.name}
-                      </p>
-                      {repo.description ? (
-                        <p className="mt-0.5 truncate text-muted-foreground text-xs">
-                          {repo.description}
-                        </p>
-                      ) : null}
-                    </div>
-                    <span className="flex shrink-0 items-center gap-1 font-mono text-xs text-muted-foreground">
-                      {repo.language ? (
-                        <span className="mr-1 hidden sm:inline">
-                          {repo.language}
-                        </span>
-                      ) : null}
-                      <Star className="size-3.5" />
-                      {repo.stars}
-                    </span>
-                  </a>
-                </li>
-              ))}
-            </ul>
-          </Card>
-        ) : null}
-      </div>
+      {snapshot ? (
+        <div
+          className={cn("grid gap-x-12 gap-y-8", hasBoth && "lg:grid-cols-2")}
+        >
+          {events.length > 0 ? <ActivityList events={events} /> : null}
+          {repos.length > 0 ? <RepoList repos={repos} /> : null}
+        </div>
+      ) : (
+        <div className="divide-y border-y">
+          {SKELETON_ROWS.map((row) => (
+            <div className="py-4" key={row}>
+              <Skeleton className="h-5 w-full max-w-md" />
+            </div>
+          ))}
+        </div>
+      )}
     </section>
   );
 };
-
-export { GitHubActivity };
