@@ -9,6 +9,8 @@ export const TOWER_CAMERA = {
   distance: 24,
   elevation: 0.4,
   levelHeight: 0.36,
+  /** How far the lit day slides out of the wall. */
+  pop: 0.26,
   taper: 0.02,
   targetHeight: 4.7,
   zoom: 3.75,
@@ -44,6 +46,7 @@ uniform vec3 uSun;
 uniform float uDaylight;
 uniform float uBuilt;
 uniform vec2 uSelected;
+uniform float uPop;
 uniform bool uDark;
 
 const float PI = 3.14159265;
@@ -53,7 +56,7 @@ const float LEVELS = ${LEVELS}.0;
 const float LEVEL_HEIGHT = ${TOWER_CAMERA.levelHeight};
 const float BASE_RADIUS = ${TOWER_CAMERA.coreRadius};
 const float TAPER = ${TOWER_CAMERA.taper};
-const float MAX_RADIUS = 3.7;
+const float MAX_RADIUS = 3.8;
 const float ZOOM = ${TOWER_CAMERA.zoom.toFixed(2)};
 const float GROUND_REACH = 4.7;
 const float HIT = 0.004;
@@ -98,6 +101,10 @@ float map(vec3 point, bool limit, out vec3 cell) {
     if (commits > 0.0) {
       // Record days cantilever past the regular silhouette.
       float depth = (0.1 + 0.62 * commits + 0.5 * day.g) * grow;
+      // The lit day slides out of the wall like a drawer.
+      if (vec2(segment, level) == uSelected) {
+        depth += ${TOWER_CAMERA.pop} * uPop;
+      }
       vec3 offset = abs(vec3(radius - core - depth * 0.5, height, local * arc));
       vec3 size = vec3(
         depth * 0.5 + 0.05,

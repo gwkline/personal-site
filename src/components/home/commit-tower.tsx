@@ -23,6 +23,7 @@ const TAU = Math.PI * 2;
 /** How far off centre the lit day rests, toward its label. */
 const REST_OFFSET = 0.5;
 const TURN_EASING = 0.1;
+const POP_EASING = 0.14;
 const ORBIT_EASING = 0.06;
 const ORBIT_RANGE = 0.5;
 const SWAY_RANGE = 0.12;
@@ -226,6 +227,7 @@ const startTower = (
   let angle = facing - Math.PI * 0.75;
   let hovered = -1;
   let palette = LIGHT_PALETTE;
+  let pop = 0;
   let selected = -1;
   const picked = new Uint8Array(4);
   const startedAt = performance.now();
@@ -285,6 +287,7 @@ const startTower = (
     const spin = angle - orbit.x * ORBIT_RANGE;
     const elevation = TOWER_CAMERA.elevation + orbit.y * 0.12;
     const lit = selected < 0 ? days.length - 1 : selected;
+    pop += (1 - pop) * (reducedMotion ? 1 : POP_EASING);
     const spot = projectDay(lit, { elevation, spin }, { height, width });
     label.style.transform = `translateY(${Math.round(spot.y)}px)`;
     label.style.width = `${Math.max(0, spot.x).toFixed(1)}px`;
@@ -306,6 +309,7 @@ const startTower = (
       lit % SEGMENTS,
       Math.floor(lit / SEGMENTS)
     );
+    gl.uniform1f(uniform(field, "uPop"), pop);
     gl.uniform1i(uniform(field, "uDark"), palette.isDark ? 1 : 0);
     gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
     pick();
@@ -459,6 +463,9 @@ const startTower = (
       if (index >= 0 && index !== hovered) {
         facing = angleFacing(index);
       }
+      if (index !== selected) {
+        pop = 0;
+      }
       selected = index;
       if (reducedMotion) {
         drawOnce();
@@ -530,10 +537,18 @@ export const CommitTower = ({
         className="pointer-events-none absolute top-0 left-0 border-primary border-t opacity-0"
         ref={labelRef}
       >
-        <span className="absolute top-0 right-0 size-1.5 translate-x-1/2 -translate-y-1/2 rounded-full bg-primary ring-2 ring-background" />
+        <span className="absolute top-0 right-0 size-1.5 translate-x-1/2 -translate-y-1/2 rounded-full bg-primary ring-2 ring-background">
+          <span
+            className="absolute inset-0 scale-400 rounded-full border border-primary opacity-0 transition-[scale,opacity] duration-slow starting:scale-100 starting:opacity-100"
+            key={day?.date}
+          />
+        </span>
         {day ? (
           <span className="absolute top-2 left-0 grid whitespace-nowrap">
-            <span className="font-heading font-semibold text-2xl sm:text-3xl">
+            <span
+              className="font-heading font-semibold text-2xl tabular-nums transition-[translate] duration-base starting:translate-y-1 sm:text-3xl"
+              key={day.date}
+            >
               {formatCount(day.count)}
             </span>
             <span className="text-micro text-muted-foreground sm:text-xs">

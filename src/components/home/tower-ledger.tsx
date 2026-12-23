@@ -1,4 +1,5 @@
 import { ArrowUpRight } from "lucide-react";
+import { useState } from "react";
 
 import {
   blockDepth,
@@ -13,7 +14,8 @@ import { cn } from "@/lib/utils";
 
 const DAYS_PER_BAR = 7;
 /** Half the browser's own slider thumb, so ours sits exactly over it. */
-const THUMB_INSET = "0.5rem";
+const THUMB_INSET_PX = 8;
+const THUMB_INSET = `${THUMB_INSET_PX}px`;
 const MIN_BAR = 0.06;
 
 /** One bar per week, on the tower's own logarithmic scale. */
@@ -61,6 +63,7 @@ export const TowerLedger = ({
   selected: number | null;
   username: string;
 }) => {
+  const [hoveredWeek, setHoveredWeek] = useState<number | null>(null);
   const last = (days?.length ?? 0) - 1;
   const index = Math.min(selected ?? last, last);
   const day = days?.[index];
@@ -79,6 +82,7 @@ export const TowerLedger = ({
   const { total } = towerStats(days);
   const bars = weeklyBars(days);
   const progress = index / Math.max(last, 1);
+  const selectedWeek = Math.floor(index / DAYS_PER_BAR);
   const position = `calc(${THUMB_INSET} + ${progress} * (100% - 2 * ${THUMB_INSET}))`;
 
   return (
@@ -97,10 +101,10 @@ export const TowerLedger = ({
           {bars.map((bar, week) => (
             <span
               className={cn(
-                "flex-1 transition-colors duration-fast",
-                week * DAYS_PER_BAR <= index
-                  ? "bg-muted-foreground/70"
-                  : "bg-fill-3"
+                "flex-1 origin-bottom transition-[background-color,scale] duration-fast",
+                week <= selectedWeek ? "bg-muted-foreground/70" : "bg-fill-3",
+                week === hoveredWeek && "scale-y-115 bg-foreground",
+                week === selectedWeek && "bg-primary"
               )}
               key={bar.date}
               style={{ height: `${(bar.height * 100).toFixed(1)}%` }}
@@ -122,6 +126,22 @@ export const TowerLedger = ({
           max={last}
           min={0}
           onChange={(event) => onSelect(Number(event.target.value))}
+          onPointerLeave={() => setHoveredWeek(null)}
+          onPointerMove={(event) => {
+            if (event.pointerType !== "mouse") {
+              return;
+            }
+            const bounds = event.currentTarget.getBoundingClientRect();
+            const share =
+              (event.clientX - bounds.left - THUMB_INSET_PX) /
+              (bounds.width - THUMB_INSET_PX * 2);
+            setHoveredWeek(
+              Math.min(
+                bars.length - 1,
+                Math.max(0, Math.floor(share * bars.length))
+              )
+            );
+          }}
           type="range"
           value={index}
         />
