@@ -1,110 +1,276 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { ArrowUpRight, Download, Mail } from "lucide-react";
+import { ArrowUpRight, Box, Download, Mail } from "lucide-react";
+import { useState } from "react";
 
 import { pageTitleVariants } from "@/components/page-header";
 import { Button } from "@/components/ui/button";
-import { getProjects } from "@/lib/projects";
 
-const highlights: Record<string, string> = {
-  "gorjian-platform":
-    "I built internal tools in Go and React and automated the acquisitions team’s email outreach.",
-  "govdash-capture-cloud":
-    "I built a system that finds and recommends new contract opportunities in under five minutes.",
-  "pm-ivas": "I used Python and OpenCV to turn drone footage into flat maps.",
-  "whop-backend":
-    "I tuned PostgreSQL queries to cut response times by 70% across ten key marketplace transactions.",
-};
+// A ten-diamond pocket. Alternate rows are half a diamond narrower;
+// the center strings sag farther than the ones tied to the sidewalls.
+const pocket = Array.from({ length: 25 }, (_, row) => {
+  const t = row / 24;
+  const s = 1 - t;
+  // Follow the cubic Bézier on the inside of the rail.
+  const width =
+    114 * s ** 3 + 3 * 116 * s * s * t + 3 * 30 * s * t * t + 19 * t ** 3;
+  const y =
+    6 * s ** 3 + 3 * 135 * s * s * t + 3 * 219 * s * t * t + 312 * t ** 3;
+  return Array.from({ length: 11 - (row % 2) }, (_cell, column) => {
+    const u = (column + (row % 2) / 2 - 5) / 5;
+    const bow = -7 * s + 20 * Math.sin(t * Math.PI);
+    return `${(width * u).toFixed(2)},${(y + bow * (1 - u * u)).toFixed(2)}`;
+  });
+});
 
-const Career = () => {
-  const roles = getProjects().filter((project) => project.type === "work");
+const webbing = pocket
+  .slice(1)
+  .map((row, i) => {
+    const [wide, narrow] = i % 2 ? [row, pocket[i]] : [pocket[i], row];
+    return `M${narrow.map((p, j) => `${wide[j]} ${p}`).join(" ")} ${wide.at(-1)}`;
+  })
+  .join(" ");
+
+const rim =
+  "M-35 328 C-32 200 -120 145 -127 10 Q-130 -19 -102 -21 Q0 -35 102 -21 Q130 -19 127 10 C120 145 32 200 35 328 Q0 354 -35 328Z";
+const rail =
+  "M-19 340 L-19 312 C-30 219 -116 135 -114 6 Q-114 -8 -99 -7 Q0 -21 99 -7 Q114 -8 114 6 C116 135 30 219 19 312 L19 340Z";
+
+const LacrosseHead = ({ wire }: { wire: boolean }) => (
+  <svg aria-hidden="true" className="w-full" viewBox="0 0 580 440" fill="none">
+    <defs>
+      <pattern
+        id="draft-grid"
+        width="24"
+        height="24"
+        patternUnits="userSpaceOnUse"
+      >
+        <path d="M24 0H0V24" className="stroke-foreground/15" />
+      </pattern>
+      <linearGradient id="frame" x2="1" y2="0.2">
+        <stop className="[stop-color:var(--destructive)]" />
+        <stop offset=".3" className="[stop-color:var(--primary)]" />
+        <stop offset=".48" className="[stop-color:var(--warning)]" />
+        <stop offset=".55" className="[stop-color:var(--primary)]" />
+        <stop offset="1" className="[stop-color:var(--destructive)]" />
+      </linearGradient>
+      <linearGradient id="shaft">
+        <stop className="[stop-color:var(--muted-foreground)]" />
+        <stop offset=".4" className="[stop-color:var(--foreground)]" />
+        <stop offset=".45" className="[stop-color:var(--muted-foreground)]" />
+        <stop offset="1" className="[stop-color:var(--secondary)]" />
+      </linearGradient>
+      <radialGradient id="backlight">
+        <stop
+          className={
+            wire ? "[stop-color:var(--info)]" : "[stop-color:var(--primary)]"
+          }
+          stopOpacity=".24"
+        />
+        <stop offset="1" stopOpacity="0" />
+      </radialGradient>
+    </defs>
+    <rect
+      width="580"
+      height="440"
+      fill="url(#draft-grid)"
+      opacity={wire ? 1 : 0.35}
+    />
+    <rect width="580" height="440" fill="url(#backlight)" />
+    <g transform="translate(376 104) rotate(37)" strokeLinejoin="round">
+      <path
+        d="M-16 332V560H16V332Z"
+        fill={wire ? "none" : "url(#shaft)"}
+        className="stroke-foreground/60"
+      />
+      <path d="M-6 347V560M8 347V560" className="stroke-foreground/30" />
+      <path
+        d={`${rim} ${rail}`}
+        fillRule="evenodd"
+        transform="translate(-4 6)"
+        className={wire ? "stroke-info" : "fill-destructive stroke-destructive"}
+      />
+      <path
+        d={`${rim} ${rail}`}
+        fill={wire ? "none" : "url(#frame)"}
+        fillRule="evenodd"
+        className="stroke-foreground/80"
+      />
+      <path
+        d="M-35 318L-20 349V377H20V349L35 318Q0 336 -35 318Z"
+        fill={wire ? "none" : "url(#frame)"}
+        className="stroke-foreground/70"
+      />
+      <path
+        d="M-18 366H18M-18 371H18M-29 331L0 343L29 331"
+        className="stroke-background/70"
+        strokeWidth="3"
+      />
+      <circle cy="354" r="4" className="fill-background stroke-foreground" />
+      <path
+        d={webbing}
+        className={wire ? "stroke-info" : "stroke-foreground/90"}
+        strokeWidth={wire ? 1 : 2.25}
+      />
+      {[1, -1].map((side) => (
+        <g key={side} transform={`scale(${side} 1)`}>
+          {pocket
+            .filter((_, i) => i % 2 === 0)
+            .map(([point]) => (
+              <g key={point} transform={`translate(${point})`}>
+                <circle
+                  cx="-7"
+                  r="4"
+                  className={wire ? "stroke-info" : "fill-background"}
+                />
+                <path
+                  d="M-8 0L0 -3L3 2L-8 1"
+                  className="stroke-foreground"
+                  strokeWidth={wire ? 1 : 2}
+                />
+              </g>
+            ))}
+        </g>
+      ))}
+      {pocket[0].map((p) => (
+        <path
+          key={p}
+          transform={`translate(${p})`}
+          d="M-4 0L-5 -20H4L3 0"
+          className="stroke-foreground"
+          strokeWidth={wire ? 1 : 3}
+        />
+      ))}
+      {wire ? (
+        <g className="stroke-foreground/70">
+          <path
+            strokeDasharray="5 5"
+            d="M0 -100V540 M-300 0H300M-300 308H300M-127 -100V440M127 -100V440"
+          />
+          <path d="M-127 10L-120 145M-35 328L-32 200M127 10L120 145M35 328L32 200" />
+          {["-120 145", "-32 200", "120 145", "32 200"].map((point) => (
+            <circle
+              key={point}
+              transform={`translate(${point})`}
+              r="4"
+              className="fill-primary"
+            />
+          ))}
+        </g>
+      ) : (
+        [4, 6, 8].map((row) => (
+          <g key={row}>
+            <polyline
+              points={pocket[row].join(" ")}
+              className="stroke-background"
+              strokeWidth="9"
+            />
+            <polyline
+              points={pocket[row].join(" ")}
+              className="stroke-foreground"
+              strokeWidth="7"
+            />
+            <polyline
+              points={pocket[row].join(" ")}
+              className="stroke-muted-foreground/70"
+              strokeWidth="7"
+              strokeDasharray="1.5 4"
+            />
+          </g>
+        ))
+      )}
+    </g>
+  </svg>
+);
+
+const StickStudy = () => {
+  const [wire, setWire] = useState(false);
   return (
-    <section
-      id="career"
-      className="scroll-mt-24"
-      aria-labelledby="career-title"
-    >
-      <h2 id="career-title" className="mb-5 font-medium text-2xl sm:text-3xl">
-        Career
-      </h2>
-      <ol className="divide-y border-y">
-        {roles.map((project) => {
-          const [role, company] = project.role.split(" @ ");
-          return (
-            <li key={project.slug}>
-              <Link
-                className="group grid grid-cols-[1fr_auto] items-baseline gap-x-4 gap-y-2 py-5 sm:py-6 md:grid-cols-[11rem_1fr_auto] lg:grid-cols-[11rem_1fr_1.4fr_auto] lg:gap-x-8"
-                params={{ slug: project.slug }}
-                to="/work/$slug"
-              >
-                <span className="font-mono text-xs text-muted-foreground">
-                  {project.period}
-                </span>
-                <span className="col-start-1 md:col-start-2">
-                  <span className="block text-xl font-medium transition-colors group-hover:text-info">
-                    {company ?? project.title}
-                  </span>
-                  <span className="text-sm text-muted-foreground">{role}</span>
-                </span>
-                <span className="col-span-2 max-w-lg text-sm leading-relaxed text-muted-foreground md:col-span-1 md:col-start-2 lg:col-start-3">
-                  {highlights[project.slug] ?? project.summary}
-                </span>
-                <ArrowUpRight className="col-start-2 md:col-start-3 lg:col-start-4 row-start-1 size-4 self-center text-muted-foreground transition-[color,transform] duration-base group-hover:text-info motion-safe:group-hover:translate-x-0.5 motion-safe:group-hover:-translate-y-0.5" />
-              </Link>
-            </li>
-          );
-        })}
-      </ol>
-    </section>
+    <figure className="dark relative isolate overflow-hidden rounded-xl border bg-background text-foreground">
+      <LacrosseHead wire={wire} />
+      <figcaption className="absolute inset-x-4 bottom-4 flex items-end justify-end sm:inset-x-6 sm:bottom-6">
+        <Button
+          variant="outline"
+          className="border-foreground/20 bg-card/80 aria-pressed:border-info aria-pressed:text-info"
+          aria-pressed={wire}
+          onClick={() => setWire(!wire)}
+        >
+          <Box /> Wireframe
+        </Button>
+      </figcaption>
+    </figure>
   );
 };
 
 const AboutPage = () => (
-  <div className="mx-auto max-w-5xl space-y-12 sm:space-y-16">
+  <div className="mx-auto max-w-6xl">
     <header
-      className="grid scroll-mt-24 gap-6 lg:grid-cols-[2fr_3fr] lg:gap-x-16 lg:gap-y-5"
+      className="grid scroll-mt-24 items-center gap-9 lg:grid-cols-[0.92fr_1.08fr] lg:gap-16"
       id="background"
     >
-      <h1 className={pageTitleVariants({ size: "lg" })}>I’m Gavin Kline.</h1>
-      <div className="space-y-4 lg:col-start-2 lg:row-span-2 lg:pt-2">
-        <p className="text-xl leading-relaxed text-pretty sm:text-2xl">
-          I earned my computer science degree at Syracuse in three years while
-          playing Division I lacrosse.
+      <div>
+        <h1 className={pageTitleVariants({ size: "lg" })}>I’m Gavin Kline.</h1>
+        <p className="mt-6 max-w-xl text-xl text-pretty leading-relaxed sm:text-2xl">
+          I spent three years at Syracuse playing Division I lacrosse and
+          earning a computer science degree.
         </p>
-        <p
-          className="scroll-mt-24 text-base leading-relaxed text-muted-foreground sm:text-lg"
-          id="working-style"
-        >
-          I still like being on the field. At GovDash, I lead a team of 20
-          engineers and write code alongside them.{" "}
-          <span className="scroll-mt-24" id="toolkit">
-            I designed our agent platform in TypeScript and Temporal so
-            customers can put recurring work on a schedule.
-          </span>
+        <p className="mt-4 max-w-lg text-pretty text-muted-foreground leading-relaxed sm:text-lg">
+          Now I lead engineering at GovDash. I still like being on the field, so
+          I write code alongside the team.
         </p>
+        <div className="mt-7 flex flex-wrap gap-2">
+          <Button
+            nativeButton={false}
+            render={
+              <a aria-label="Email me" href="mailto:hello@gavinkline.com" />
+            }
+            size="lg"
+          >
+            <Mail /> Email me
+          </Button>
+          <Button
+            nativeButton={false}
+            render={
+              <a aria-label="Download resume" download href="/resume.pdf" />
+            }
+            variant="outline"
+            size="lg"
+          >
+            <Download /> Download resume
+          </Button>
+        </div>
       </div>
-      <div className="flex flex-wrap gap-2 lg:self-start">
-        <Button
-          nativeButton={false}
-          render={
-            <a aria-label="Email me" href="mailto:hello@gavinkline.com" />
-          }
-          size="lg"
-        >
-          <Mail /> Email me
-        </Button>
-        <Button
-          nativeButton={false}
-          render={
-            <a aria-label="Download resume" download href="/resume.pdf" />
-          }
-          variant="outline"
-          size="lg"
-        >
-          <Download /> Download resume
-        </Button>
-      </div>
+      <StickStudy />
     </header>
-    <Career />
+    <div className="mt-12 grid gap-10 border-t pt-8 sm:mt-16 sm:pt-10 md:grid-cols-2 lg:gap-20">
+      <section id="working-style" className="scroll-mt-24">
+        <h2 className="text-2xl font-medium sm:text-3xl">How I work</h2>
+        <p className="mt-3 text-pretty text-muted-foreground leading-relaxed sm:text-lg">
+          I want to hear the customer’s problem and read the pull request that
+          solves it. At GovDash, I work with sales and customer success on the
+          roadmap, then review the code that ships.
+        </p>
+        <Link
+          to="/work"
+          className="mt-4 inline-flex items-center gap-1 font-medium hover:text-info"
+        >
+          Selected work <ArrowUpRight className="size-4" />
+        </Link>
+      </section>
+      <section id="toolkit" className="scroll-mt-24">
+        <h2 className="text-2xl font-medium sm:text-3xl">What I build with</h2>
+        <p className="mt-3 text-pretty text-muted-foreground leading-relaxed sm:text-lg">
+          Most days it’s TypeScript, React and PostgreSQL. On my own time I like
+          to see how far I can get with a little math and a browser. The pocket
+          in this stick is just a set of points connected in pairs.
+        </p>
+        <Link
+          to="/playground"
+          className="mt-4 inline-flex items-center gap-1 font-medium hover:text-info"
+        >
+          Playground <ArrowUpRight className="size-4" />
+        </Link>
+      </section>
+    </div>
   </div>
 );
 

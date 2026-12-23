@@ -1,6 +1,5 @@
 import { useState } from "react";
 
-import { useIsMobile } from "@/hooks/use-mobile";
 import type { ChallengeDay } from "@/lib/hard75";
 import { REQUIREMENT_COUNT } from "@/lib/hard75";
 import { cn } from "@/lib/utils";
@@ -9,7 +8,7 @@ type Point = readonly [number, number];
 
 const HEIGHT = 360;
 const WIDTH = 1080;
-const PHONE_WIDTH = 360;
+const MAP_WIDTH = 600;
 
 // The course runs left to right, with north toward the right edge.
 const COURSE: Point[] = [
@@ -63,8 +62,7 @@ const buildRoute = (width: number) => {
   return { at, path: points.map((p) => p.join(",")).join(" "), width };
 };
 
-const desktop = buildRoute(WIDTH);
-const phone = buildRoute(PHONE_WIDTH);
+const { at, path, width } = buildRoute(MAP_WIDTH);
 
 const SHORELINE = [
   "M0 0H577L534 21 411 48 372 64 248 88 172 85 136 119 80 122 54 158 0 173Z",
@@ -74,28 +72,28 @@ const SHORELINE = [
   "M895 0H1080V107L1033 99 956 116 916 103 922 72 894 45Z",
 ].join(" ");
 
-const MapGround = ({ mobile }: { mobile: boolean }) => (
+const MapGround = () => (
   <g className="pointer-events-none">
     <defs>
       <pattern
         id="city-blocks"
-        width={mobile ? 37 : 16}
-        height="30"
+        width="20"
+        height="24"
         patternUnits="userSpaceOnUse"
         patternTransform="rotate(-10)"
       >
         <path
           className="fill-none stroke-foreground/10"
-          d={mobile ? "M0 30V0H37" : "M0 30V0H16"}
+          d="M0 24V0H20"
           strokeWidth="1.5"
         />
       </pattern>
     </defs>
-    <g transform={mobile ? "scale(0.333333 1)" : undefined}>
-      <path d={SHORELINE} className="fill-card stroke-foreground/15" />
+    <g transform={`scale(${width / WIDTH} 1)`}>
+      <path d={SHORELINE} className="fill-muted stroke-foreground/15" />
       <path d={SHORELINE} fill="url(#city-blocks)" />
       <path
-        className="fill-success/15 stroke-success/20"
+        className="fill-success/25 stroke-success/20"
         d="M638 81L766 59 771 94 643 116ZM376 250L430 269 411 311 367 294ZM1000 0H1080V43L1036 56Z"
       />
       <path
@@ -105,34 +103,30 @@ const MapGround = ({ mobile }: { mobile: boolean }) => (
       />
     </g>
     <g
-      className="font-medium fill-muted-foreground"
-      fontSize={mobile ? 12 : 15}
+      className="font-medium fill-muted-foreground text-lg sm:text-sm"
       textAnchor="middle"
     >
-      <text x={mobile ? 53 : 80} y="332">
+      <text x="70" y="336">
         Staten Island
       </text>
-      <text x={mobile ? 131 : 337} y="284">
+      <text x="189" y="289">
         Brooklyn
       </text>
-      <text x={mobile ? 273 : 791} y="232">
+      <text x="451" y="228">
         Queens
       </text>
-      <text x={mobile ? 166 : 490} y="129">
+      <text x="260" y="125">
         Manhattan
       </text>
-      <text x={mobile ? 328 : 1014} y="27">
+      <text x="542" y="28">
         Bronx
       </text>
     </g>
-    <g
-      className="font-mono fill-foreground font-medium"
-      fontSize={mobile ? 12 : 14}
-    >
-      <text x={mobile ? 13 : 66} y="271">
+    <g className="font-mono fill-foreground text-lg sm:text-xs">
+      <text x="29" y="270">
         Start
       </text>
-      <text x={mobile ? 208 : 638} y="88" textAnchor="end">
+      <text x="339" y="88" textAnchor="end">
         Finish
       </text>
     </g>
@@ -154,24 +148,22 @@ const getMarkerLabel = (day: ChallengeDay) => {
 
 export const MarathonCourseGraphic = ({
   days,
-  equivalentDays,
+  selectedDay,
   onSelectDay,
 }: {
   days: ChallengeDay[];
-  equivalentDays: number;
-  onSelectDay: (day: ChallengeDay) => void;
+  selectedDay: number;
+  onSelectDay: (index: number) => void;
 }) => {
-  const mobile = useIsMobile();
   const [hovered, setHovered] = useState<number | null>(null);
-  const { at, path, width } = mobile ? phone : desktop;
-  const progress = equivalentDays / days.length;
+  const progress = (selectedDay - 1) / (days.length - 1);
   const [runnerX, runnerY] = at(progress);
   const markers = days.map((_, i) => at(i / (days.length - 1)));
   const active = hovered === null ? null : days[hovered];
   const [x, y] = hovered === null ? [0, 0] : markers[hovered];
 
   return (
-    <div className="relative overflow-hidden rounded-xl border bg-info/10">
+    <div className="relative overflow-hidden bg-info/20">
       <svg
         aria-labelledby="course-map-title course-map-description"
         className="block w-full"
@@ -180,21 +172,17 @@ export const MarathonCourseGraphic = ({
         <title id="course-map-title">75-day challenge course</title>
         <desc id="course-map-description">
           A stylized New York City Marathon route. Each marker opens a daily
-          log. The runner shows the share of all tasks completed.
+          log. The orange line ends at the selected day.
         </desc>
-        <MapGround mobile={mobile} />
+        <MapGround />
         <g
           className="pointer-events-none fill-none"
           strokeLinecap="round"
           strokeLinejoin="round"
-          strokeWidth={mobile ? 2 : 3}
+          strokeWidth="4"
         >
-          <polyline
-            className="stroke-card"
-            points={path}
-            strokeWidth={mobile ? 7 : 12}
-          />
-          <polyline className="stroke-foreground/55" points={path} />
+          <polyline className="stroke-card" points={path} strokeWidth="9" />
+          <polyline className="stroke-foreground/25" points={path} />
           <polyline
             className="stroke-primary"
             points={path}
@@ -205,15 +193,10 @@ export const MarathonCourseGraphic = ({
         </g>
         {days.map((day, i) => {
           const [cx, cy] = markers[i];
-          // Stop each hit area halfway to its neighbors, even on tight turns.
-          const radius = Math.min(
-            ...markers
-              .slice(Math.max(i - 1, 0), i + 2)
-              .filter((point) => point !== markers[i])
-              .map(([px, py]) => round(Math.hypot(px - cx, py - cy) / 2))
-          );
+          const selected = day.dayIndex === selectedDay;
           return (
             <g
+              aria-pressed={day.isFuture ? undefined : selected}
               aria-label={
                 day.isFuture
                   ? undefined
@@ -221,7 +204,9 @@ export const MarathonCourseGraphic = ({
               }
               className={cn("outline-none", !day.isFuture && "cursor-pointer")}
               key={day.dayIndex}
-              onClick={day.isFuture ? undefined : () => onSelectDay(day)}
+              onClick={
+                day.isFuture ? undefined : () => onSelectDay(day.dayIndex)
+              }
               onBlur={() => setHovered(null)}
               onFocus={() => setHovered(i)}
               onKeyDown={(event) => {
@@ -230,27 +215,26 @@ export const MarathonCourseGraphic = ({
                   (event.key === "Enter" || event.key === " ")
                 ) {
                   event.preventDefault();
-                  onSelectDay(day);
+                  onSelectDay(day.dayIndex);
                 }
               }}
               onPointerEnter={() => setHovered(i)}
               onPointerLeave={() => setHovered(null)}
               role={day.isFuture ? undefined : "button"}
-              tabIndex={day.isFuture ? undefined : 0}
+              tabIndex={selected && !day.isFuture ? 0 : -1}
             >
-              <circle className="fill-transparent" cx={cx} cy={cy} r={radius} />
+              <circle className="fill-transparent" cx={cx} cy={cy} r="6" />
               <circle
                 className={cn(
-                  "pointer-events-none fill-card stroke-foreground/70",
-                  day.completedCount > 0 && "fill-chart-4 stroke-chart-4",
-                  day.isComplete && "fill-primary stroke-primary",
-                  i === days.length - 1 && "fill-foreground",
+                  "pointer-events-none fill-card stroke-foreground/25",
+                  day.dayIndex <= selectedDay && "stroke-primary",
+                  day.isComplete && "fill-success stroke-card",
                   hovered === i && "fill-ring stroke-ring"
                 )}
                 cx={cx}
                 cy={cy}
-                r={mobile ? 2 : 3.5}
-                strokeWidth={mobile ? 1.2 : 1.75}
+                r={day.updatedAt ? 3.5 : 2.25}
+                strokeWidth="1.5"
               />
             </g>
           );
@@ -260,10 +244,28 @@ export const MarathonCourseGraphic = ({
           data-testid="marathon-runner"
           transform={`translate(${runnerX} ${runnerY})`}
         >
-          <circle className="fill-primary/20" r={mobile ? 12 : 18} />
+          <circle className="fill-primary/25" r="20" />
+          {!active && (
+            <g
+              className="fill-foreground"
+              transform={runnerY < 55 ? "translate(0 68)" : undefined}
+            >
+              <rect x="-40" y="-48" width="80" height="29" rx="7" />
+              <path
+                d={runnerY < 55 ? "M-6 -47L0 -53L6 -47" : "M-6 -20L0 -14L6 -20"}
+              />
+              <text
+                textAnchor="middle"
+                className="fill-background font-mono text-base font-medium sm:text-sm"
+                y="-28"
+              >
+                Day {selectedDay}
+              </text>
+            </g>
+          )}
           <circle
             className="fill-primary stroke-card"
-            r={mobile ? 6 : 9}
+            r="9"
             strokeWidth="2.5"
           />
         </g>
