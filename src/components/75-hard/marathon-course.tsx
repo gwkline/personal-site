@@ -133,6 +133,13 @@ const MapGround = () => (
   </g>
 );
 
+const ARROW_STEPS: Partial<Record<string, -1 | 1>> = {
+  ArrowDown: -1,
+  ArrowLeft: -1,
+  ArrowRight: 1,
+  ArrowUp: 1,
+};
+
 const getMarkerLabel = (day: ChallengeDay) => {
   if (day.isFuture) {
     return "Upcoming";
@@ -216,6 +223,20 @@ export const MarathonCourseGraphic = ({
                 ) {
                   event.preventDefault();
                   onSelectDay(day.dayIndex);
+                }
+                const step = ARROW_STEPS[event.key];
+                const target = step && days[i + step];
+                if (!target || target.isFuture) {
+                  return;
+                }
+                event.preventDefault();
+                onSelectDay(target.dayIndex);
+                const { nextElementSibling, previousElementSibling } =
+                  event.currentTarget;
+                const marker =
+                  step === 1 ? nextElementSibling : previousElementSibling;
+                if (marker instanceof SVGElement) {
+                  marker.focus();
                 }
               }}
               onPointerEnter={() => setHovered(i)}
