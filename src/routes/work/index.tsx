@@ -1,16 +1,11 @@
 import { createFileRoute, getRouteApi, Link } from "@tanstack/react-router";
-import { ArrowUpRight } from "lucide-react";
+import { ArrowRight } from "lucide-react";
 
-import { Dither } from "@/components/ui/dither";
-import { MonoLabel, monoLabelVariants } from "@/components/ui/mono-label";
-import { ProjectGraphic } from "@/components/work/project-graphics";
-import { getProjects } from "@/lib/projects";
+import { caseStudies } from "@/components/work/case-studies";
+import { getProjectsInIndexOrder } from "@/lib/projects";
 import type { Project } from "@/lib/projects";
-import { cn } from "@/lib/utils";
 
 const routeApi = getRouteApi("/work/");
-
-const INDEX_DIGITS = 2;
 
 const groups = [
   { label: "Professional", type: "work" },
@@ -18,171 +13,72 @@ const groups = [
   { label: "Open source", type: "oss" },
 ] as const satisfies readonly { label: string; type: Project["type"] }[];
 
-const formatIndex = (position: number): string =>
-  String(position).padStart(INDEX_DIGITS, "0");
+/** The first metric when there is one, otherwise the outcome in words. */
+const ProjectResult = ({ project }: { project: Project }) => {
+  const [metric] = project.metrics;
+  return metric ? (
+    <>
+      <span className="font-medium text-foreground">{metric.value}</span>{" "}
+      {metric.label}
+    </>
+  ) : (
+    (caseStudies[project.slug]?.outcome ?? project.summary)
+  );
+};
 
-const rowLink =
-  "group/row relative isolate block outline-none [--dither-gain:0] hover:[--dither-gain:1] focus-visible:[--dither-gain:1]";
-
-const rowTitle =
-  "font-heading font-semibold text-balance transition-colors duration-base group-hover/row:text-primary group-focus-visible/row:text-primary";
-
-const RowMeta = ({ index, project }: { index: number; project: Project }) => (
-  <MonoLabel
-    className="flex items-baseline gap-3"
-    render={<div />}
-    tracking="label"
-  >
-    <span className="text-primary">{formatIndex(index)}</span>
-    <span>{project.period}</span>
-  </MonoLabel>
-);
-
-/** The first project opens the index at full width, graphic first. */
-const LeadProject = ({ project }: { project: Project }) => (
+const ProjectRow = ({ project }: { project: Project }) => (
   <Link
-    className={cn(rowLink, "space-y-6 pb-12 sm:pb-16")}
+    className="group/row -mx-3 grid grid-cols-[minmax(0,1fr)_auto] gap-x-6 gap-y-1 rounded-lg px-3 py-4 transition-colors duration-fast hover:bg-fill-1 md:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)_9rem_1rem] md:items-center md:py-5"
     params={{ slug: project.slug }}
     to="/work/$slug"
   >
-    <div className="relative isolate">
-      <ProjectGraphic
-        className="aspect-[10/3] h-auto transition-colors duration-base group-hover/row:border-foreground/30"
-        project={project}
-      />
-    </div>
-    <div className="grid gap-4 lg:grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)] lg:items-end lg:gap-12">
-      <div className="space-y-3">
-        <RowMeta index={1} project={project} />
-        <h3 className={cn(rowTitle, "text-5xl sm:text-6xl md:text-7xl")}>
-          {project.title}
-        </h3>
-      </div>
-      <div className="space-y-3">
-        <p className="font-heading font-medium text-foreground">
-          {project.role}
-        </p>
-        <p className="text-muted-foreground leading-relaxed">
-          {project.summary}
-        </p>
-      </div>
-    </div>
-  </Link>
-);
-
-const ProjectRow = ({
-  index,
-  project,
-}: {
-  index: number;
-  project: Project;
-}) => (
-  <Link
-    className={cn(
-      rowLink,
-      "grid gap-5 border-t py-8 sm:py-10 md:grid-cols-[minmax(0,1fr)_minmax(0,0.9fr)] md:items-center md:gap-10"
-    )}
-    params={{ slug: project.slug }}
-    to="/work/$slug"
-  >
-    <Dither
-      density={0.42}
-      from="90deg"
-      reach={0.5}
-      shape="linear"
-      strength="soft"
+    <h3 className="font-medium text-base">{project.title}</h3>
+    <p className="self-center text-muted-foreground text-sm md:col-start-3 md:row-span-2 md:row-start-1 md:text-right">
+      {project.period}
+    </p>
+    <p className="col-span-2 text-muted-foreground text-sm md:col-span-1 md:col-start-1 md:row-start-2">
+      {project.role}
+    </p>
+    <p className="col-span-2 mt-1 text-muted-foreground text-sm md:col-span-1 md:col-start-2 md:row-span-2 md:row-start-1 md:mt-0">
+      <ProjectResult project={project} />
+    </p>
+    <ArrowRight
+      aria-hidden="true"
+      className="hidden size-4 text-muted-foreground transition-[color,transform] duration-fast group-hover/row:translate-x-0.5 group-hover/row:text-foreground md:col-start-4 md:row-span-2 md:row-start-1 md:block"
     />
-    <div className="space-y-3">
-      <RowMeta index={index} project={project} />
-      <h3 className={cn(rowTitle, "text-3xl sm:text-4xl lg:text-5xl")}>
-        {project.title}
-      </h3>
-      <p className="max-w-md text-muted-foreground text-sm leading-relaxed">
-        <span className="text-foreground">{project.role}.</span>{" "}
-        {project.summary}
-      </p>
-    </div>
-    <div className="relative">
-      <ProjectGraphic
-        className="aspect-[10/3] h-auto transition-colors duration-base group-hover/row:border-foreground/30"
-        project={project}
-      />
-      <ArrowUpRight className="absolute top-3 right-3 size-4 text-muted-foreground opacity-0 transition-[opacity,transform] duration-base group-hover/row:translate-x-0.5 group-hover/row:-translate-y-0.5 group-hover/row:text-primary group-hover/row:opacity-100" />
-    </div>
   </Link>
 );
 
 const WorkPage = () => {
   const { projects } = routeApi.useLoaderData();
-  const [lead, ...rest] = projects;
-  const grouped = groups.map((group) => ({
-    ...group,
-    projects: rest.filter((project) => project.type === group.type),
-  }));
-  // Numbered in the order the page reads, not the order the files load.
-  const positions = new Map(
-    [lead, ...grouped.flatMap((group) => group.projects)].map(
-      (project, position) => [project?.slug, position + 1]
-    )
-  );
 
   return (
     <div className="pb-8">
-      <header className="relative isolate pb-12 sm:pb-16">
-        <Dither
-          block={4}
-          density={0.6}
-          from="100% 0%"
-          reach={0.32}
-          strength="default"
-        />
-        <MonoLabel tone="primary" tracking="eyebrow">
-          Index · {formatIndex(projects.length)} projects
-        </MonoLabel>
-        <h1 className="mt-4 font-heading font-semibold text-6xl sm:text-7xl">
-          Work
-        </h1>
-        <p className="mt-5 max-w-xl text-lg text-muted-foreground leading-relaxed sm:text-xl">
-          Selected products, platforms, and open-source projects I&apos;ve
-          built, led, and shipped.
-        </p>
-      </header>
-
-      {lead ? <LeadProject project={lead} /> : null}
-
-      {grouped.map((group) => {
-        const groupProjects = group.projects;
-        if (groupProjects.length === 0) {
-          return null;
-        }
-        return (
-          <section
-            aria-label={group.label}
-            className="lg:grid lg:grid-cols-[8rem_minmax(0,1fr)] lg:gap-8"
-            key={group.type}
-          >
-            <div className="border-t py-4 lg:py-10">
+      <h1 className="font-heading font-semibold text-4xl sm:text-5xl">Work</h1>
+      <div className="mt-8 space-y-10 sm:mt-12 sm:space-y-14">
+        {groups.map((group) => {
+          const groupProjects = projects.filter(
+            (project) => project.type === group.type
+          );
+          return groupProjects.length > 0 ? (
+            <section aria-labelledby={`work-${group.type}`} key={group.type}>
               <h2
-                className={cn(
-                  monoLabelVariants({ tracking: "eyebrow" }),
-                  "lg:sticky lg:top-24"
-                )}
+                className="border-b pb-3 text-muted-foreground text-sm"
+                id={`work-${group.type}`}
               >
                 {group.label}
               </h2>
-            </div>
-            <div>
-              {groupProjects.map((project) => (
-                <ProjectRow
-                  index={positions.get(project.slug) ?? 0}
-                  key={project.slug}
-                  project={project}
-                />
-              ))}
-            </div>
-          </section>
-        );
-      })}
+              <ul className="divide-y">
+                {groupProjects.map((project) => (
+                  <li key={project.slug}>
+                    <ProjectRow project={project} />
+                  </li>
+                ))}
+              </ul>
+            </section>
+          ) : null;
+        })}
+      </div>
     </div>
   );
 };
@@ -198,5 +94,5 @@ export const Route = createFileRoute("/work/")({
       },
     ],
   }),
-  loader: () => ({ projects: getProjects() }),
+  loader: () => ({ projects: getProjectsInIndexOrder() }),
 });

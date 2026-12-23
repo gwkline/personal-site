@@ -2,7 +2,7 @@
 title: "Personal Site"
 role: "Creator & Developer"
 period: "2025 – Present"
-summary: "This site - a minimal, high-craft personal space built with modern tooling and attention to detail."
+summary: "Designed and built with modern tooling and attention to detail."
 tech:
   - TypeScript
   - TanStack Start
@@ -12,6 +12,10 @@ type: personal
 highlighted: false
 ---
 
-Designed and built as a showcase of modern web development practices. Focused on performance, accessibility, and a clean aesthetic inspired by Linear, Vercel, and Apple.
+## Focus: fast, accessible, quiet
 
-Built with TanStack Router for type-safe routing, Tailwind CSS for styling, and a component library based on Radix primitives. The site features markdown-powered writing, dark mode support, and smooth page transitions.
+I designed and built this site around performance, accessibility, and a clean aesthetic inspired by Linear, Vercel, and Apple.
+
+## Build: markdown and typed routes
+
+TanStack Router provides type-safe routing, Tailwind CSS the styling, and Base UI the component primitives. Writing and project pages are markdown files, and every page supports light and dark mode.

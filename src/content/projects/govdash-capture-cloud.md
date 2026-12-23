@@ -2,7 +2,7 @@
 title: "GovDash Engineering"
 role: "Head of Engineering @ GovDash"
 period: "May 2024 – Present"
-summary: "Leading engineering and company-wide AI strategy while building the agent execution platform behind GovDash's autonomous and scheduled workflows."
+summary: "Leading engineering and company-wide AI strategy at GovDash, across opportunity discovery, Capture, and the platform that runs its agents."
 tech:
   - TypeScript
   - PostgreSQL
@@ -10,17 +10,33 @@ tech:
   - TRPC
   - React
 metrics:
-  - "20 | engineers in the organization"
   - "< 5 min | from government source to customer"
-  - "~40% | lift in recommendation nDCG"
+  - "~40% | relative lift in recommendation nDCG"
+  - "20 | people in the organization I lead engineering for"
 type: work
 highlighted: true
 ---
 
-As Head of Engineering, I lead engineering for a 20-person organization while defining company-wide AI strategy. I architected GovDash's Temporal-based agent execution platform, evaluation framework, and Agents product for autonomous and scheduled workflow execution.
+## Discover: source to customer
 
-I served as lead engineer and product owner for Capture, transforming an underutilized feature set into GovDash's largest product line and primary driver of customer engagement and revenue.
+I owned product and technical strategy for Discover, GovDash's government opportunity intelligence platform. I engineered the ingestion and recommendation system that carries a new opportunity from its government source to the customers it fits in under five minutes.
 
-I owned product and technical strategy for Discover, GovDash's government opportunity intelligence platform. I engineered an ingestion and recommendation system that delivers new opportunities from government sources in under five minutes, then designed and iterated on the evaluation framework, ranking models, and relevance metrics that improved nDCG by approximately 40%.
+## Ranking: the right ones first
 
-I collaborate closely with marketing, sales, and customer success to align engineering priorities with business strategy, ensuring product roadmap execution directly supports growth and retention objectives. I also serve as the top code contributor and lead reviewer, leading architecture reviews, critical implementations, and technical direction across the platform.
+Getting an opportunity in quickly only helps if it lands near the top of the right list. I designed and iterated on the evaluation framework, the relevance metrics, and the ranking models together. Recommendation nDCG improved by approximately 40%.
+
+That number belongs to Discover's recommendations alone. It says nothing about the agents below, which have their own evaluation framework.
+
+## Agents: a separate platform
+
+I architected GovDash's agent execution platform on Temporal, its evaluation framework, and the Agents product built on it. It runs work two ways: on a schedule, or autonomously.
+
+Temporal keeps a durable history of every run, so a step that fails can be retried without repeating the ones that already finished.
+
+## Capture: the largest product line
+
+As lead engineer and product owner for Capture, I turned an underutilized feature set into GovDash's largest product line and the primary driver of customer engagement and revenue.
+
+## How I lead
+
+I lead engineering for a 20-person organization and define AI strategy across the company. I am also the top code contributor and lead reviewer, so architecture reviews and critical implementations stay close to the code. Marketing, sales, and customer success shape the roadmap with me.

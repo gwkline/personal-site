@@ -11,8 +11,14 @@ type: work
 highlighted: false
 ---
 
-Developed software to aid with mission recon using computer vision, using OpenCV and NumPy to intelligently and programmatically map ingested drone footage onto a 2D plane.
+## Mapping: from footage to plane
 
-Wrote tooling to display drone flight statistics, using linear regression to predict information about the remaining flight time and distance.
+I developed mission reconnaissance software that uses OpenCV and NumPy to map ingested drone footage onto a 2D plane.
 
-Collaborated with Microsoft to conduct load and performance testing of the equipment developed during the project.
+## Telemetry: time and distance left
+
+I wrote tooling to display drone flight statistics, with linear regression predicting the remaining flight time and distance.
+
+## Testing: with Microsoft
+
+I collaborated with Microsoft on load and performance testing of the equipment developed during the project.
