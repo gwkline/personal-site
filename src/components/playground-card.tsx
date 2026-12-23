@@ -116,6 +116,186 @@ const WallpaperFeature = ({
   );
 };
 
+const TrackPreview = () => (
+  <g transform="rotate(-18 200 100)">
+    <defs>
+      <linearGradient id="track" x2="1" y2=".6">
+        <stop className="[stop-color:var(--background)]" />
+        <stop offset=".5" className="[stop-color:var(--destructive)]" />
+        <stop offset=".9" className="[stop-color:var(--primary)]" />
+      </linearGradient>
+      <pattern id="finish" width="18" height="18" patternUnits="userSpaceOnUse">
+        <path d="M0 0H9V9H0ZM9 9H18V18H9Z" className="fill-foreground" />
+      </pattern>
+    </defs>
+    <rect x="-100" y="-125" width="600" height="450" fill="url(#track)" />
+    <path
+      d="M-100 -6H500M-100 47H500M-100 153H500M-100 206H500"
+      fill="none"
+      className="stroke-foreground/70"
+      strokeWidth="2"
+    />
+    <path
+      d="M-100 20H500M-100 180H500"
+      className="stroke-foreground/40"
+      strokeDasharray="24 16"
+      strokeWidth="2"
+    />
+    <rect x="270" y="-120" width="27" height="430" fill="url(#finish)" />
+    <path
+      d="M264 -120V320M303 -120V320"
+      className="stroke-foreground"
+      strokeWidth="2"
+    />
+    <g transform="translate(128 63) skewX(-13)" className="fill-foreground">
+      <path d="M0 0H58V15L32 74H10L38 17H0ZM68 0H123V16H85V28H106Q124 28 124 46V55Q124 74 105 74H83Q65 74 65 56V51H85V57H104V43H68Z" />
+      <path
+        d="M-90 0H-8V3H-90ZM-60 9H-8V13H-60ZM-36 19H-8V21H-36Z"
+        opacity=".6"
+      />
+    </g>
+  </g>
+);
+
+const DepthsPreview = () => (
+  <g transform="scale(4)" shapeRendering="crispEdges">
+    <defs>
+      <pattern id="bricks" width="12" height="8" patternUnits="userSpaceOnUse">
+        <path
+          d="M0 0H11V3H0ZM0 4H5V7H0ZM6 4H12V7H6Z"
+          className="fill-chart-5/10"
+        />
+      </pattern>
+      <radialGradient id="portal">
+        <stop className="[stop-color:var(--warning)]" />
+        <stop offset=".45" className="[stop-color:var(--primary)]" />
+        <stop offset="1" className="[stop-color:var(--destructive)]" />
+      </radialGradient>
+    </defs>
+    <rect width="100" height="50" fill="url(#bricks)" />
+    <circle cx="50" cy="25" r="38" fill="url(#portal)" opacity=".12" />
+    <path
+      d="M37 38V17H40V13H44V10H56V13H60V17H63V38Z"
+      className="fill-background stroke-chart-5/40"
+      strokeWidth="2"
+    />
+    <path d="M41 38V19H43V16H46V14H54V16H57V19H59V38Z" fill="url(#portal)" />
+    <path d="M46 37V25H48V22H52V25H54V37Z" className="fill-warning" />
+    <path d="M0 37H100V50H0Z" className="fill-background" />
+    {[0, 1, 2, 3].map((step) => (
+      <rect
+        key={step}
+        x={32 - 4 * step}
+        y={37 + 4 * step}
+        width={36 + 8 * step}
+        height="2"
+        className="fill-primary"
+        opacity={0.85 - step * 0.2}
+      />
+    ))}
+    {[24, 76].map((x) => (
+      <g key={x} transform={`translate(${x} 23)`}>
+        <circle r="10" fill="url(#portal)" opacity=".18" />
+        <path d="M-3 3H3V6H1V11H-1V6H-3Z" className="fill-background" />
+        <path d="M-2 3V-1H-1V-3H1V-6H2V-1H3V3Z" className="fill-primary" />
+        <path d="M-1 3V0H1V-1H2V3Z" className="fill-warning" />
+      </g>
+    ))}
+    <path
+      d="M47 27H53V32H54V37H51V35H49V37H46V32H47Z"
+      className="fill-background"
+    />
+    <path d="M48 29H52V31H48Z" className="fill-warning" />
+    <path d="M47 32H53V35H47Z" className="fill-destructive" />
+  </g>
+);
+
+const StorybookPreview = () => (
+  <g>
+    <defs>
+      <linearGradient id="studio" x1="0" y1="1" x2="1" y2="0">
+        <stop className="[stop-color:var(--background)]" />
+        <stop offset=".65" className="[stop-color:var(--info)]" />
+        <stop offset="1" className="[stop-color:var(--chart-5)]" />
+      </linearGradient>
+    </defs>
+    <rect width="400" height="200" fill="url(#studio)" />
+    <g transform="rotate(-12 200 100)">
+      <g className="stroke-foreground/30" strokeDasharray="3 4">
+        <path d="M-50 40H450M-50 160H450M109 -80V280M291 -80V280" />
+      </g>
+      <rect
+        x="109"
+        y="40"
+        width="182"
+        height="120"
+        rx="16"
+        className="fill-card stroke-foreground/50"
+      />
+      {[
+        "fill-chart-5",
+        "fill-info",
+        "fill-success",
+        "fill-warning",
+        "fill-primary",
+      ].map((color, i) => (
+        <circle
+          key={color}
+          cx={138 + i * 31}
+          cy="70"
+          r="12"
+          className={color}
+        />
+      ))}
+      <rect
+        x="126"
+        y="98"
+        width="58"
+        height="6"
+        rx="3"
+        className="fill-foreground/60"
+      />
+      <rect
+        x="126"
+        y="118"
+        width="77"
+        height="6"
+        rx="3"
+        className="fill-foreground/30"
+      />
+      <rect
+        x="126"
+        y="136"
+        width="63"
+        height="6"
+        rx="3"
+        className="fill-foreground/30"
+      />
+      <rect
+        x="222"
+        y="102"
+        width="54"
+        height="32"
+        rx="16"
+        className="fill-info"
+      />
+      <circle cx="260" cy="118" r="12" className="fill-foreground" />
+      <path
+        d="M268 126L306 159L285 160L277 178Z"
+        className="fill-foreground stroke-background"
+        strokeWidth="3"
+        strokeLinejoin="round"
+      />
+    </g>
+  </g>
+);
+
+const previews = {
+  depths: DepthsPreview,
+  endurance: TrackPreview,
+  storybook: StorybookPreview,
+};
+
 export const PlaygroundCard = ({
   className,
   compact = false,
@@ -129,14 +309,27 @@ export const PlaygroundCard = ({
     return <WallpaperFeature item={item} className={className} />;
   }
   const Heading = compact ? "h3" : "h2";
+  const Preview = item.graphic === "wallpaper" ? null : previews[item.graphic];
   return (
     <Link
       className={cn(
-        "group block border-t py-5 transition-colors duration-base hover:border-foreground/50 focus-visible:outline-ring md:py-6",
+        "group block min-w-0 focus-visible:outline-ring",
+        compact && "border-t py-5",
         className
       )}
       to={item.to}
     >
+      {!compact && Preview && (
+        <div className="dark mb-4 overflow-hidden rounded-xl bg-background">
+          <svg
+            aria-hidden="true"
+            className="w-full transition-transform duration-slow ease-out motion-safe:group-hover:scale-105 motion-safe:group-focus-visible:scale-105"
+            viewBox="0 0 400 200"
+          >
+            <Preview />
+          </svg>
+        </div>
+      )}
       <div className="flex items-center justify-between gap-4">
         <Heading className="font-medium text-xl sm:text-2xl">
           {item.title}

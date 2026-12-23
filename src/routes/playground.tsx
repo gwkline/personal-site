@@ -8,14 +8,10 @@ import { playgroundItems } from "@/lib/playground";
 const PlaygroundPage = () => (
   <div className="space-y-6 sm:space-y-9">
     <h1 className={pageTitleVariants()}>Playground</h1>
-    <Grid cols="3" gap="none" className="gap-x-8 md:gap-y-9">
+    <Grid cols="3" gap="none" className="gap-x-6 gap-y-9">
       {playgroundItems.map((item) => (
         <PlaygroundCard
-          className={
-            item.graphic === "wallpaper"
-              ? "mb-6 md:col-span-3 md:mb-0"
-              : undefined
-          }
+          className={item.graphic === "wallpaper" ? "md:col-span-3" : undefined}
           item={item}
           key={item.to}
         />
