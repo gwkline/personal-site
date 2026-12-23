@@ -3,6 +3,17 @@ import {
   TOWER_SEGMENTS as SEGMENTS,
 } from "@/lib/commit-tower";
 
+/** Shared with the label that tracks the lit day across the canvas. */
+export const TOWER_CAMERA = {
+  coreRadius: 2.3,
+  distance: 24,
+  elevation: 0.4,
+  levelHeight: 0.36,
+  taper: 0.02,
+  targetHeight: 4.7,
+  zoom: 3.75,
+} as const;
+
 export const VERTEX_SHADER = `#version 300 es
 in vec2 aPosition;
 
@@ -16,7 +27,9 @@ void main() {
  * Each day is one cell of a polar grid (${SEGMENTS} days per ring), so the whole
  * year is a single repeated shape whose size is read from a data texture
  * (r = block depth, g = how far a record day overshoots the scale).
- * Output: r = light, g = warmth, b = day-in-ring + 1, a = ring + 1. Where no
+ * Each face takes a tone of its own (bright tops, mid fronts, dark flanks and
+ * seams), so a ring reads as separate days stacked on the ring below.
+ * Output: r = light, g = lit day, b = day-in-ring + 1, a = ring + 1. Where no
  * day is hit b is 0 and r is the density of ground dots over the bare page.
  */
 export const FIELD_FRAGMENT_SHADER = `#version 300 es
@@ -29,7 +42,6 @@ uniform vec2 uSize;
 uniform vec2 uOrbit;
 uniform vec3 uSun;
 uniform float uDaylight;
-uniform float uWarm;
 uniform float uBuilt;
 uniform vec2 uSelected;
 uniform bool uDark;
@@ -38,19 +50,15 @@ const float PI = 3.14159265;
 const float TAU = 6.2831853;
 const float SEGMENTS = ${SEGMENTS}.0;
 const float LEVELS = ${LEVELS}.0;
-const float LEVEL_HEIGHT = 0.36;
-const float BASE_RADIUS = 1.75;
-const float TAPER = 0.02;
-const float MAX_RADIUS = 3.15;
-const float ZOOM = 3.9;
-const float GROUND_REACH = 4.1;
+const float LEVEL_HEIGHT = ${TOWER_CAMERA.levelHeight};
+const float BASE_RADIUS = ${TOWER_CAMERA.coreRadius};
+const float TAPER = ${TOWER_CAMERA.taper};
+const float MAX_RADIUS = 3.7;
+const float ZOOM = ${TOWER_CAMERA.zoom.toFixed(2)};
+const float GROUND_REACH = 4.7;
 const float HIT = 0.004;
 const int MARCH_STEPS = 120;
 const int SHADOW_STEPS = 48;
-
-float hash(vec2 point) {
-  return fract(sin(dot(point, vec2(12.9898, 78.233))) * 43758.5453);
-}
 
 float coreRadius(float level) {
   return BASE_RADIUS - level * TAPER;
@@ -93,8 +101,8 @@ float map(vec3 point, bool limit, out vec3 cell) {
       vec3 offset = abs(vec3(radius - core - depth * 0.5, height, local * arc));
       vec3 size = vec3(
         depth * 0.5 + 0.05,
-        LEVEL_HEIGHT * 0.5 - 0.035,
-        TAU / SEGMENTS * core * 0.42
+        LEVEL_HEIGHT * 0.5 - 0.055,
+        TAU / SEGMENTS * core * 0.41
       );
       vec3 outside = offset - size;
       float block = length(max(outside, 0.0)) +
@@ -139,8 +147,8 @@ float shadow(vec3 origin) {
 void main() {
   vec2 uv = (gl_FragCoord.xy - 0.5 * uSize) / uSize.y * 2.0;
 
-  vec3 target = vec3(0.0, 4.55, 0.0);
-  vec3 eye = target + 24.0 * vec3(
+  vec3 target = vec3(0.0, ${TOWER_CAMERA.targetHeight}, 0.0);
+  vec3 eye = target + ${TOWER_CAMERA.distance.toFixed(1)} * vec3(
     cos(uOrbit.y) * sin(uOrbit.x),
     sin(uOrbit.y),
     cos(uOrbit.y) * cos(uOrbit.x)
@@ -182,46 +190,33 @@ void main() {
     outColor = vec4(density * fade * 0.8, 0.0, 0.0, 0.0);
     return;
   }
-  float ambient = mix(0.1, 0.3, uDaylight) + 0.12 * (normal.y * 0.5 + 0.5);
-  float strength = mix(0.45, 0.95, uDaylight);
 
-  float albedo = 0.7;
-  float glow = 0.0;
-  vec2 picked = vec2(0.0);
-  if (cell.x >= 0.0) {
-    picked = (cell.xy + 1.0) / 255.0;
-    float radius = length(point.xz);
-    bool isBlock = cell.z > 0.0 && radius > coreRadius(cell.y) + 0.03;
-    if (isBlock) {
-      albedo = 0.9;
-      float turn = (atan(point.z, point.x) + PI) / TAU * SEGMENTS;
-      float height = fract(point.y / LEVEL_HEIGHT);
-      vec2 pane = vec2(fract(turn) * 4.0, height * 3.0);
-      vec2 paneLocal = abs(fract(pane) - 0.5);
-      float paneId = hash(floor(pane) + cell.xy * 7.0);
-      float outward = abs(dot(normal, normalize(vec3(point.x, 0.0, point.z))));
-      float window = step(paneLocal.x, 0.28) * step(paneLocal.y, 0.3) *
-        step(paneId, 0.1 + 0.4 * cell.z) * step(0.7, outward);
-      glow = window * (1.0 - uDaylight);
-    }
-    if (cell.xy == uSelected) {
-      outColor = vec4(isBlock ? 0.667 : 0.5, 1.0, picked);
-      return;
-    }
+  // Tones are thirds of the ramp: 0 seam, 1/3 flank, 2/3 front, 1 top.
+  float radius = length(point.xz);
+  bool isBlock = cell.x >= 0.0 && cell.z > 0.0 &&
+    radius > coreRadius(cell.y) + 0.03;
+  float daylight = mix(0.82, 1.0, uDaylight);
+  float outward = abs(dot(normal, normalize(vec3(point.x, 0.0, point.z))));
+  float light = 0.03 + 0.12 * lit;
+  if (normal.y > 0.6) {
+    light = isBlock ? 0.84 + 0.16 * lit : 0.18 + 0.15 * lit;
+  } else if (isBlock && normal.y > -0.6) {
+    float key = smoothstep(0.0, 0.35, lit);
+    light = outward > 0.7 ? 0.42 + 0.25 * key : 0.16 + 0.18 * key;
   }
-
-  float light = albedo * (ambient + lit * strength);
-  float warmth = uWarm * lit * 0.4;
-  light = mix(light, 1.0, glow);
-  warmth = mix(warmth, 1.0, glow);
-
-  outColor = vec4(clamp(light, 0.0, 1.0), clamp(warmth, 0.0, 1.0), picked);
+  vec2 picked = cell.x < 0.0 ? vec2(0.0) : (cell.xy + 1.0) / 255.0;
+  bool isSelected = isBlock && cell.xy == uSelected;
+  outColor = vec4(
+    clamp(isSelected ? light * 0.6 + 0.4 : light * daylight, 0.0, 1.0),
+    isSelected ? 1.0 : 0.0,
+    picked
+  );
 }
 `;
 
 /**
  * Pass two turns the solved light into the picture: an ordered dither between
- * four tones of a cool ramp and a warm ramp, one decision per block. Pixels
+ * four tones of a cool ramp, or a warm one for the lit day. Pixels
  * with neither tower nor ground dot stay transparent, so the page shows through.
  */
 export const DITHER_FRAGMENT_SHADER = `#version 300 es
@@ -256,11 +251,12 @@ void main() {
     outColor = field.r > threshold ? uGround : vec4(0.0);
     return;
   }
-  float warmThreshold = bayer8(block + vec2(3.0, 5.0));
 
   float scaled = clamp(field.r, 0.0, 0.999) * 3.0;
-  int tone = int(floor(scaled)) + (fract(scaled) > threshold ? 1 : 0);
-  bool warm = field.g > 0.04 + warmThreshold * 0.92;
+  // A little slack keeps faces that sit on a tone flat instead of speckled.
+  float between = fract(scaled) * 1.1 - 0.05;
+  int tone = int(floor(scaled)) + (between > threshold ? 1 : 0);
+  bool warm = field.g > 0.5;
   outColor = vec4(warm ? uWarmRamp[tone] : uCool[tone], 1.0);
 }
 `;

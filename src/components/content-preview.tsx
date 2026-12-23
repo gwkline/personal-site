@@ -3,109 +3,86 @@ import { ArrowRight } from "lucide-react";
 
 import type { Post } from "@/lib/posts";
 import type { Project } from "@/lib/projects";
-import { cn } from "@/lib/utils";
 
 const PROJECT_SURFACE =
-  "group/project rounded-2xl border bg-card transition-colors duration-base hover:border-foreground/25";
+  "group/project block overflow-hidden rounded-2xl border bg-card transition-colors duration-base hover:border-foreground/25";
 
-const Metric = ({
-  className,
-  metric,
-}: {
-  className?: string;
-  metric: Project["metrics"][number];
-}) => (
-  <div className={cn("flex flex-col-reverse justify-end gap-1", className)}>
-    <dt className="text-muted-foreground text-sm">{metric.label}</dt>
-    <dd className="font-heading font-semibold text-3xl tabular-nums">
+const Metric = ({ metric }: { metric: Project["metrics"][number] }) => (
+  <div className="flex flex-col-reverse justify-end gap-1">
+    <dt className="text-muted-foreground text-xs sm:text-sm">{metric.label}</dt>
+    <dd className="font-heading font-semibold text-3xl sm:text-4xl">
       {metric.value}
     </dd>
   </div>
 );
 
 const ProjectByline = ({ project }: { project: Project }) => (
-  <p className="flex items-center justify-between gap-4 text-sm">
+  <p className="flex items-center gap-3 text-sm">
     <span className="font-medium">{project.title}</span>
-    <span className="shrink-0 text-muted-foreground">{project.period}</span>
+    <span className="text-muted-foreground">{project.period}</span>
+    <ArrowRight className="ml-auto size-4 text-muted-foreground transition-[color,translate] duration-base group-hover/project:translate-x-0.5 group-hover/project:text-foreground" />
   </p>
 );
 
-const ReadMore = () => (
-  <span className="inline-flex items-center gap-1.5 text-muted-foreground text-sm transition-colors group-hover/project:text-foreground">
-    Read more
-    <ArrowRight className="size-3.5 transition-transform duration-base group-hover/project:translate-x-0.5" />
-  </span>
-);
+interface ProjectPreviewProps {
+  outcome: string;
+  project: Project;
+  /** The drawing that proves the outcome. */
+  scene: React.ReactNode;
+}
 
-/** The full-width row: the outcome on one side, its evidence on the other. */
+/** The full-width chapter: claim and numbers above, the system below. */
 export const FeaturedProject = ({
   outcome,
   project,
-}: {
-  outcome: string;
-  project: Project;
-}) => (
+  scene,
+}: ProjectPreviewProps) => (
   <Link
-    className={cn(
-      PROJECT_SURFACE,
-      "grid md:grid-cols-[minmax(0,1fr)_18rem] lg:grid-cols-[minmax(0,1fr)_22rem]"
-    )}
+    className={PROJECT_SURFACE}
     params={{ slug: project.slug }}
     to="/work/$slug"
   >
-    <div className="flex flex-col gap-6 p-6 sm:p-8 lg:p-10">
+    <div className="grid gap-5 p-5 sm:p-8 lg:gap-9 lg:px-7 lg:py-8">
       <ProjectByline project={project} />
-      <h3 className="max-w-lg font-heading font-semibold text-2xl text-balance sm:text-3xl lg:text-4xl">
-        {outcome}
-      </h3>
-      <p className="max-w-lg text-muted-foreground leading-relaxed">
-        {project.summary}
-      </p>
-      <div className="mt-auto pt-2">
-        <ReadMore />
+      <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_24rem] lg:items-end lg:gap-16">
+        <h3 className="max-w-2xl font-heading font-semibold text-2xl text-balance sm:text-4xl lg:text-5xl">
+          {outcome}
+        </h3>
+        <dl className="grid grid-cols-2 gap-6">
+          {project.metrics.slice(0, 2).map((metric) => (
+            <Metric key={metric.label} metric={metric} />
+          ))}
+        </dl>
       </div>
     </div>
-    <dl className="grid divide-y border-t md:border-t-0 md:border-l">
-      {project.metrics.slice(0, 3).map((metric) => (
-        <Metric
-          className="px-6 py-5 sm:px-8 md:justify-center md:py-7"
-          key={metric.label}
-          metric={metric}
-        />
-      ))}
-    </dl>
+    {scene}
   </Link>
 );
 
-/** Half-width sibling of `FeaturedProject`. */
+/** Half-width sibling of `FeaturedProject`; its scene carries the numbers. */
 export const ProjectCard = ({
   outcome,
   project,
-}: {
-  outcome: string;
-  project: Project;
-}) => (
+  scene,
+}: ProjectPreviewProps) => (
   <Link
-    className={cn(PROJECT_SURFACE, "flex flex-col gap-6 p-6 sm:p-8")}
+    className={PROJECT_SURFACE}
     params={{ slug: project.slug }}
     to="/work/$slug"
   >
-    <ProjectByline project={project} />
-    <h3 className="font-heading font-semibold text-xl text-balance sm:text-2xl">
-      {outcome}
-    </h3>
-    <dl className="mt-auto grid grid-cols-2 gap-6 border-t pt-6">
-      {project.metrics.slice(0, 2).map((metric) => (
-        <Metric key={metric.label} metric={metric} />
-      ))}
-    </dl>
-    <ReadMore />
+    {scene}
+    <div className="grid gap-3 border-t p-5 lg:p-7">
+      <ProjectByline project={project} />
+      <h3 className="font-heading font-semibold text-xl text-balance lg:text-2xl">
+        {outcome}
+      </h3>
+    </div>
   </Link>
 );
 
 export const PostRow = ({ post }: { post: Post }) => (
   <Link
-    className="group/post block space-y-1 py-5"
+    className="group/post block space-y-1 py-1"
     params={{ slug: post.slug }}
     to="/posts/$slug"
   >

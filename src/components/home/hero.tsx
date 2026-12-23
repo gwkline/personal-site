@@ -34,7 +34,7 @@ export const Hero = ({
 
   return (
     <section
-      className="grid gap-8 md:grid-cols-[minmax(0,1fr)_20rem] md:items-center md:gap-12 lg:grid-cols-[minmax(0,1fr)_26rem] lg:gap-16"
+      className="grid gap-4 md:grid-cols-[minmax(0,1fr)_22rem] md:items-center lg:grid-cols-[minmax(0,1fr)_30rem] xl:grid-cols-[minmax(0,1fr)_40rem]"
       data-tower-surface
     >
       <div>
@@ -72,7 +72,7 @@ export const Hero = ({
 
       <figure className="min-w-0">
         <CommitTower
-          className="h-96 w-full md:h-120 lg:h-140"
+          className="h-96 w-full md:h-120 lg:h-150"
           days={days}
           onPick={setSelected}
           selected={selected}

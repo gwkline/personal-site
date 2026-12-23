@@ -1,16 +1,44 @@
 import { ArrowUpRight } from "lucide-react";
 
 import {
+  blockDepth,
   dayUrl,
   describeDay,
   formatCount,
+  referenceCount,
   towerStats,
 } from "@/lib/commit-tower";
 import type { TowerDay } from "@/lib/commit-tower";
+import { cn } from "@/lib/utils";
+
+const DAYS_PER_BAR = 7;
+/** Half the browser's own slider thumb, so ours sits exactly over it. */
+const THUMB_INSET = "0.5rem";
+const MIN_BAR = 0.06;
+
+/** One bar per week, on the tower's own logarithmic scale. */
+const weeklyBars = (days: readonly TowerDay[]) => {
+  const weeks: TowerDay[] = [];
+  for (const [index, day] of days.entries()) {
+    if (index % DAYS_PER_BAR === 0) {
+      weeks.push({ ...day });
+      continue;
+    }
+    const week = weeks.at(-1);
+    if (week) {
+      week.count += day.count;
+    }
+  }
+  const reference = referenceCount(weeks);
+  return weeks.map(({ count, date }) => ({
+    date,
+    height: Math.max(MIN_BAR, blockDepth(count, reference) ** 2),
+  }));
+};
 
 const Caption = ({ children }: { children: React.ReactNode }) => (
   <figcaption
-    className="mt-2 min-h-20 text-muted-foreground text-xs"
+    className="mt-3 min-h-28 text-muted-foreground text-xs"
     data-testid="tower-ledger"
   >
     {children}
@@ -49,7 +77,9 @@ export const TowerLedger = ({
   }
 
   const { total } = towerStats(days);
-  const position = `${(index / Math.max(last, 1)) * 100}%`;
+  const bars = weeklyBars(days);
+  const progress = index / Math.max(last, 1);
+  const position = `calc(${THUMB_INSET} + ${progress} * (100% - 2 * ${THUMB_INSET}))`;
 
   return (
     <Caption>
@@ -59,20 +89,36 @@ export const TowerLedger = ({
         </span>{" "}
         in the past year, one block per day
       </p>
-      <div className="group/scrub relative my-1 h-8 rounded-sm outline-ring outline-offset-2 has-focus-visible:outline-2">
-        <span className="absolute inset-x-0 top-1/2 h-px bg-fill-4" />
+      <div className="group/scrub relative mt-3 mb-2 h-12 rounded-sm outline-ring outline-offset-2 has-focus-visible:outline-2">
         <span
-          className="absolute top-1/2 left-0 h-px bg-primary"
-          style={{ width: position }}
-        />
+          aria-hidden="true"
+          className="absolute inset-x-2 top-1 bottom-1 flex items-end gap-0.5"
+        >
+          {bars.map((bar, week) => (
+            <span
+              className={cn(
+                "flex-1 transition-colors duration-fast",
+                week * DAYS_PER_BAR <= index
+                  ? "bg-muted-foreground/70"
+                  : "bg-fill-3"
+              )}
+              key={bar.date}
+              style={{ height: `${(bar.height * 100).toFixed(1)}%` }}
+            />
+          ))}
+        </span>
         <span
-          className="absolute top-1/2 h-3 w-0.5 -translate-x-1/2 -translate-y-1/2 rounded-xs bg-primary transition-[height] duration-fast group-hover/scrub:h-5"
+          aria-hidden="true"
+          className="absolute inset-y-0 flex w-5 -translate-x-1/2 items-center justify-center gap-0.5 rounded-md border border-foreground/25 bg-control shadow-raised transition-[scale,border-color] duration-fast group-hover/scrub:border-foreground/50 group-active/scrub:scale-105 group-active/scrub:border-primary"
           style={{ left: position }}
-        />
+        >
+          <span className="h-4 w-0.5 rounded-full bg-primary" />
+          <span className="h-4 w-0.5 rounded-full bg-primary" />
+        </span>
         <input
           aria-label="Day of the year"
           aria-valuetext={describeDay(day)}
-          className="absolute inset-0 size-full cursor-ew-resize touch-pan-y opacity-0"
+          className="absolute inset-0 size-full cursor-grab active:cursor-grabbing touch-pan-y opacity-0"
           max={last}
           min={0}
           onChange={(event) => onSelect(Number(event.target.value))}
@@ -81,7 +127,10 @@ export const TowerLedger = ({
         />
       </div>
       <p className="flex items-center justify-between gap-3 tabular-nums">
-        <span data-testid="tower-day">{describeDay(day)}</span>
+        <span className="flex items-center gap-2">
+          <span aria-hidden="true" className="size-2 rounded-xs bg-primary" />
+          <span data-testid="tower-day">{describeDay(day)}</span>
+        </span>
         <a
           aria-label={`Open ${describeDay(day)} on GitHub`}
           className="flex shrink-0 items-center gap-1 transition-colors hover:text-foreground"

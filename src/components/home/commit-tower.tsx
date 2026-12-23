@@ -3,10 +3,13 @@ import { useEffect, useRef } from "react";
 import {
   DITHER_FRAGMENT_SHADER,
   FIELD_FRAGMENT_SHADER,
+  TOWER_CAMERA,
   VERTEX_SHADER,
 } from "@/components/home/commit-tower-shader";
 import {
   blockDepth,
+  formatCount,
+  formatDay,
   referenceCount,
   TOWER_LEVELS as LEVELS,
   TOWER_SEGMENTS as SEGMENTS,
@@ -17,12 +20,15 @@ import { cn } from "@/lib/utils";
 const BLOCK_CSS_PIXELS = 2;
 const BUILD_SECONDS = 3.4;
 const TAU = Math.PI * 2;
-const START_ANGLE = 0.5;
+/** How far off centre the lit day rests, toward its label. */
+const REST_OFFSET = 0.5;
 const TURN_EASING = 0.1;
 const ORBIT_EASING = 0.06;
 const ORBIT_RANGE = 0.5;
-const IDLE_SPIN = 0.035;
-const MAX_FRAME_SECONDS = 0.1;
+const SWAY_RANGE = 0.12;
+const SWAY_SPEED = 0.35;
+/** Where on the lit block, out from the tower's axis, its label attaches. */
+const LABEL_REACH = 0.35;
 const BYTE = 255;
 
 interface TowerPalette {
@@ -31,7 +37,7 @@ interface TowerPalette {
   /** Premultiplied RGBA of one ground dot. */
   ground: number[];
   isDark: boolean;
-  /** The same four tones for lamplight, dusk and the selected day. */
+  /** The same four tones for the lit day. */
   warm: number[];
 }
 
@@ -50,7 +56,10 @@ const LIGHT_PALETTE: TowerPalette = {
 
 /** The camera angle that looks straight at a day's column of the tower. */
 const angleFacing = (index: number) =>
-  Math.PI / 2 - (((index % SEGMENTS) + 0.5) / SEGMENTS) * TAU + Math.PI;
+  Math.PI / 2 -
+  (((index % SEGMENTS) + 0.5) / SEGMENTS) * TAU +
+  Math.PI +
+  REST_OFFSET;
 
 /** The signed shortest way round from one angle to another. */
 const shortestTurn = (from: number, to: number) => {
@@ -61,13 +70,40 @@ const shortestTurn = (from: number, to: number) => {
   return turn < -Math.PI ? turn + TAU : turn;
 };
 
+/** Where a day's block lands on the canvas, in CSS pixels. */
+const projectDay = (
+  index: number,
+  orbit: { elevation: number; spin: number },
+  size: { height: number; width: number }
+) => {
+  const around = (((index % SEGMENTS) + 0.5) / SEGMENTS) * TAU - Math.PI;
+  const level = Math.floor(index / SEGMENTS);
+  const radius =
+    TOWER_CAMERA.coreRadius - level * TOWER_CAMERA.taper + LABEL_REACH;
+  const x = Math.cos(around) * radius;
+  const z = Math.sin(around) * radius;
+  const y =
+    (level + 0.5) * TOWER_CAMERA.levelHeight - TOWER_CAMERA.targetHeight;
+  const across = x * Math.cos(orbit.spin) - z * Math.sin(orbit.spin);
+  const toward = x * Math.sin(orbit.spin) + z * Math.cos(orbit.spin);
+  const sin = Math.sin(orbit.elevation);
+  const cos = Math.cos(orbit.elevation);
+  const scale =
+    ((size.height / 2) * TOWER_CAMERA.zoom) /
+    (TOWER_CAMERA.distance - y * sin - toward * cos);
+  return {
+    x: size.width / 2 + across * scale,
+    y: size.height / 2 - (y * cos - toward * sin) * scale,
+  };
+};
+
 /** How far past the scale a record day reaches, 0..1 on a log scale. */
 const overshoot = (count: number, reference: number, busiest: number) =>
   count > reference && busiest > reference
     ? Math.min(1, Math.log(count / reference) / Math.log(busiest / reference))
     : 0;
 
-/** Sun (or moon) position, daylight and dusk warmth for a local time. */
+/** Sun (or moon) position and daylight for a local time. */
 const skyFor = (date: Date) => {
   const hour = date.getHours() + date.getMinutes() / 60;
   const sunPhase = (hour - 6) / 12;
@@ -83,7 +119,6 @@ const skyFor = (date: Date) => {
       Math.sin(elevation),
       Math.cos(azimuth) * Math.cos(elevation),
     ] as const,
-    warmth: isDay ? 1 - Math.min(Math.abs(sunHeight) / 0.5, 1) : 0,
   };
 };
 
@@ -162,6 +197,7 @@ const startTower = (
   canvas: HTMLCanvasElement,
   gl: WebGL2RenderingContext,
   days: readonly TowerDay[],
+  label: HTMLElement,
   onPick: (index: number) => void
 ) => {
   const field = link(gl, FIELD_FRAGMENT_SHADER);
@@ -186,10 +222,9 @@ const startTower = (
   const motionQuery = window.matchMedia("(prefers-reduced-motion: reduce)");
   const orbit = { x: 0, y: 0 };
   const pointer = { active: false, x: 0, y: 0 };
-  let angle = START_ANGLE;
-  let facing: number | null = null;
+  let facing = angleFacing(days.length - 1);
+  let angle = facing - Math.PI * 0.75;
   let hovered = -1;
-  let lastFrame = performance.now();
   let palette = LIGHT_PALETTE;
   let selected = -1;
   const picked = new Uint8Array(4);
@@ -233,16 +268,12 @@ const startTower = (
 
   const draw = (timestamp: number) => {
     const seconds = reducedMotion ? 0 : (timestamp - startedAt) / 1000;
-    const elapsed = Math.min((timestamp - lastFrame) / 1000, MAX_FRAME_SECONDS);
-    lastFrame = timestamp;
     const progress = reducedMotion ? 1 : Math.min(seconds / BUILD_SECONDS, 1);
     const built = (1 - (1 - progress) ** 3) * days.length;
-    const { daylight, sun, warmth } = skyFor(new Date());
-    if (facing !== null) {
-      angle += shortestTurn(angle, facing) * (reducedMotion ? 1 : TURN_EASING);
-    } else if (!reducedMotion) {
-      angle += elapsed * IDLE_SPIN;
-    }
+    const { daylight, sun } = skyFor(new Date());
+    const sway = Math.sin(seconds * SWAY_SPEED) * SWAY_RANGE;
+    angle +=
+      shortestTurn(angle, facing + sway) * (reducedMotion ? 1 : TURN_EASING);
 
     const targetX =
       pointer.active && !reducedMotion ? (pointer.x / width - 0.5) * 2 : 0;
@@ -251,6 +282,14 @@ const startTower = (
     orbit.x += (targetX - orbit.x) * ORBIT_EASING;
     orbit.y += (targetY - orbit.y) * ORBIT_EASING;
 
+    const spin = angle - orbit.x * ORBIT_RANGE;
+    const elevation = TOWER_CAMERA.elevation + orbit.y * 0.12;
+    const lit = selected < 0 ? days.length - 1 : selected;
+    const spot = projectDay(lit, { elevation, spin }, { height, width });
+    label.style.transform = `translateY(${Math.round(spot.y)}px)`;
+    label.style.width = `${Math.max(0, spot.x).toFixed(1)}px`;
+    label.style.opacity = built > lit ? "1" : "0";
+
     gl.bindFramebuffer(gl.FRAMEBUFFER, fieldBuffer);
     gl.viewport(0, 0, fieldWidth, fieldHeight);
     gl.useProgram(field);
@@ -258,16 +297,10 @@ const startTower = (
     gl.bindTexture(gl.TEXTURE_2D, daysTexture);
     gl.uniform1i(uniform(field, "uDays"), 0);
     gl.uniform2f(uniform(field, "uSize"), fieldWidth, fieldHeight);
-    gl.uniform2f(
-      uniform(field, "uOrbit"),
-      angle - orbit.x * ORBIT_RANGE,
-      0.2 + orbit.y * 0.12
-    );
+    gl.uniform2f(uniform(field, "uOrbit"), spin, elevation);
     gl.uniform3fv(uniform(field, "uSun"), sun);
     gl.uniform1f(uniform(field, "uDaylight"), palette.isDark ? daylight : 1);
-    gl.uniform1f(uniform(field, "uWarm"), warmth);
     gl.uniform1f(uniform(field, "uBuilt"), built);
-    const lit = selected < 0 ? days.length - 1 : selected;
     gl.uniform2f(
       uniform(field, "uSelected"),
       lit % SEGMENTS,
@@ -362,6 +395,10 @@ const startTower = (
 
   const handlePointerLeave = () => {
     pointer.active = false;
+    hovered = -1;
+    if (selected >= 0) {
+      facing = angleFacing(selected);
+    }
     if (reducedMotion) {
       drawOnce();
     }
@@ -432,7 +469,7 @@ const startTower = (
 
 /**
  * The year as a building: one block per day, deeper for busier days, lit for
- * the visitor's local time. Decorative; `TowerLedger` is its accessible twin.
+ * the visitor's local time, with one lit day tied to its label. Decorative; `TowerLedger` is its accessible twin.
  */
 export const CommitTower = ({
   className,
@@ -447,11 +484,13 @@ export const CommitTower = ({
   selected: number | null;
 }) => {
   const canvasRef = useRef<HTMLCanvasElement>(null);
+  const labelRef = useRef<HTMLDivElement>(null);
   const towerRef = useRef<ReturnType<typeof startTower>>(null);
 
   useEffect(() => {
     const canvas = canvasRef.current;
-    if (!(canvas && days)) {
+    const label = labelRef.current;
+    if (!(canvas && label && days)) {
       return;
     }
     const gl = canvas.getContext("webgl2", {
@@ -463,7 +502,7 @@ export const CommitTower = ({
       return;
     }
     try {
-      const tower = startTower(canvas, gl, days, onPick);
+      const tower = startTower(canvas, gl, days, label, onPick);
       towerRef.current = tower;
       return () => {
         towerRef.current = null;
@@ -478,15 +517,31 @@ export const CommitTower = ({
     towerRef.current?.select(selected ?? -1);
   }, [days, selected]);
 
+  const day = days?.[selected ?? days.length - 1];
+
   return (
-    <canvas
-      aria-hidden="true"
-      className={cn(
-        "block opacity-0 transition-opacity duration-reveal [image-rendering:pixelated]",
-        className
-      )}
-      data-testid="commit-tower"
-      ref={canvasRef}
-    />
+    <div aria-hidden="true" className={cn("relative", className)}>
+      <canvas
+        className="block size-full opacity-0 transition-opacity duration-reveal [image-rendering:pixelated]"
+        data-testid="commit-tower"
+        ref={canvasRef}
+      />
+      <div
+        className="pointer-events-none absolute top-0 left-0 border-primary border-t opacity-0"
+        ref={labelRef}
+      >
+        <span className="absolute top-0 right-0 size-1.5 translate-x-1/2 -translate-y-1/2 rounded-full bg-primary ring-2 ring-background" />
+        {day ? (
+          <span className="absolute top-2 left-0 grid whitespace-nowrap">
+            <span className="font-heading font-semibold text-2xl sm:text-3xl">
+              {formatCount(day.count)}
+            </span>
+            <span className="text-micro text-muted-foreground sm:text-xs">
+              {formatDay(day.date)}
+            </span>
+          </span>
+        ) : null}
+      </div>
+    </div>
   );
 };

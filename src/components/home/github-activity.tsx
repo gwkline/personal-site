@@ -101,6 +101,7 @@ export const GitHubActivity = ({
             <ArrowUpRight />
           </Button>
         }
+        size="compact"
         title="Recently shipped"
       />
       {snapshot ? (
