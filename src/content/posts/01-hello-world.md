@@ -1,12 +1,10 @@
 ---
 title: "Hello, World!"
 date: "2025-12-01"
-description: ""
+description: "Why I rebuilt this site, and what I plan to write here."
 status: published
 ---
 
-Hi there!
+This site sat half-finished for a long time. It finally feels like a place worth shipping from.
 
-This site has been under construction for quite some time, and I've finally gotten around to sprucing it up.
-
-I intend to update this with posts that relate to me, my work, and things that interest me, so stay tuned for more!
+I'll use this space to write about the systems I build, what it takes to lead an engineering team while staying in the code, and the side projects that keep me curious outside of work. More soon.

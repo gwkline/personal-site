@@ -17,8 +17,8 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { authClient } from "@/lib/auth-client";
 
 export const AuthDialog = ({
-  description = "Sign in or create an account to join the conversation.",
-  title = "Welcome",
+  description = "Sign in or create an account to leave a note.",
+  title = "Sign in",
   triggerLabel = "Sign in to comment",
 }: {
   description?: string;

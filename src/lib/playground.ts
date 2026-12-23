@@ -26,42 +26,43 @@ export const playgroundItems: readonly PlaygroundItem[] = [
   {
     accent: "info",
     description:
-      "Turn flowing light, type, and glass into a wallpaper you can take with you.",
+      "Shape flowing light, ASCII waves, and virtual glass into a live wallpaper you can export.",
     eyebrow: "Interactive · WebGL",
     graphic: "wallpaper",
     navDescription:
-      "Compose living backdrops with type, glass, and interference.",
+      "WebGL shader studio for flowing light, glass, and interference.",
     title: "Wallpaper Lab",
     to: "/wallpaper-lab",
   },
   {
     accent: "primary",
-    description: "My 75-day training log, mapped onto the NYC Marathon course.",
+    description:
+      "75 days of discipline and marathon prep, plotted mile by mile across New York.",
     eyebrow: "July–September 2026",
     graphic: "endurance",
-    navDescription: "My 75-day training log for the NYC Marathon.",
+    navDescription: "75-day training log along the NYC Marathon course.",
     title: "75 Hard",
     to: "/75-hard",
   },
   {
     accent: "amber",
     description:
-      "Choose a door, collect relics, and see how far you can get in an endless dungeon.",
+      "Pick a door, stack relics, and push an endless procedural dungeon as far as you can.",
     eyebrow: "Playable · Endless",
     graphic: "depths",
     navDescription:
-      "An endless procedural dungeon with relic builds and arcade scores.",
+      "Endless pixel-art roguelike with relic builds and a live leaderboard.",
     title: "Depths",
     to: "/depths",
   },
   {
     accent: "info",
     description:
-      "Try the components, colors, and interaction states behind this site.",
+      "Every component, token, and interaction state powering this site, live in one place.",
     eyebrow: "Reference · Living docs",
     graphic: "storybook",
     navDescription:
-      "A living gallery for dialing in components, variants, and tokens.",
+      "Live gallery of the components and tokens behind this site.",
     title: "Storybook",
     to: "/storybook",
   },

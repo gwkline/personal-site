@@ -303,14 +303,14 @@ const AboutPage = () => (
       id="background"
     >
       <div>
-        <h1 className={pageTitleVariants({ size: "lg" })}>I’m Gavin Kline.</h1>
+        <h1 className={pageTitleVariants({ size: "lg" })}>Gavin Kline.</h1>
         <p className="mt-6 max-w-xl text-xl text-pretty leading-relaxed sm:text-2xl">
-          I spent three years at Syracuse playing Division I lacrosse and
-          earning a computer science degree.
+          Three years at Syracuse playing Division I lacrosse and studying
+          computer science.
         </p>
         <p className="mt-4 max-w-lg text-pretty text-muted-foreground leading-relaxed sm:text-lg">
-          Now I lead engineering at GovDash. I still like being on the field, so
-          I write code alongside the team.
+          Now I lead engineering at GovDash. I still prefer being on the field,
+          so I write code alongside the team.
         </p>
         <div className="mt-7 flex flex-wrap gap-2">
           <Button
@@ -340,18 +340,18 @@ const AboutPage = () => (
       <section id="working-style" className="scroll-mt-24">
         <h2 className="text-2xl font-medium sm:text-3xl">How I work</h2>
         <p className="mt-3 text-pretty text-muted-foreground leading-relaxed sm:text-lg">
-          I want to hear the customer’s problem and read the pull request that
-          solves it. At GovDash, I work with sales and customer success on the
-          roadmap, then review the code that ships.
+          I want to hear the customer’s problem firsthand and read the pull
+          request that fixes it. At GovDash, I shape the roadmap with sales and
+          customer success, then review the code that ships.
         </p>
         <EditorialLink to="/work">Selected work</EditorialLink>
       </section>
       <section id="toolkit" className="scroll-mt-24">
         <h2 className="text-2xl font-medium sm:text-3xl">What I build with</h2>
         <p className="mt-3 text-pretty text-muted-foreground leading-relaxed sm:text-lg">
-          Most days it’s TypeScript, React and PostgreSQL. On my own time I like
-          to see how far I can get with a little math and a browser. The pocket
-          in this stick is just a set of points connected in pairs.
+          Most days it’s TypeScript, React, and PostgreSQL. Off the clock, I
+          push how far a browser and a little math can go—the pocket in this
+          stick is just a mesh of points tied together in pairs.
         </p>
         <EditorialLink to="/playground">Playground</EditorialLink>
       </section>
@@ -366,7 +366,7 @@ export const Route = createFileRoute("/about")({
       { title: "About — Gavin Kline" },
       {
         content:
-          "Engineering leader and hands-on software engineer building dependable products, platforms, and teams.",
+          "Syracuse lacrosse and computer science to Head of Engineering at GovDash. How Gavin Kline leads teams and writes code.",
         name: "description",
       },
     ],

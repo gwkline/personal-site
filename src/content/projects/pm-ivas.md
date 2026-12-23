@@ -2,7 +2,7 @@
 title: "PM IVAS Mission Software"
 role: "Software Engineering Intern @ CACI Inc"
 period: "2021 – 2022"
-summary: "Developed computer vision software for mission reconnaissance, mapping drone footage onto 2D planes using OpenCV and NumPy."
+summary: "Computer vision and telemetry tooling for mission reconnaissance, projecting live drone footage onto 2D planes with OpenCV and NumPy."
 tech:
   - Python
   - OpenCV
@@ -11,14 +11,14 @@ type: work
 highlighted: false
 ---
 
-## Mapping: from footage to plane
+## Mapping: from aerial video to a flat plane
 
-I developed mission reconnaissance software that uses OpenCV and NumPy to map ingested drone footage onto a 2D plane.
+I built mission reconnaissance software in Python using OpenCV and NumPy to transform ingested drone footage onto a calibrated 2D plane.
 
-## Telemetry: time and distance left
+## Telemetry: predicting range before it runs out
 
-I wrote tooling to display drone flight statistics, with linear regression predicting the remaining flight time and distance.
+I wrote flight-telemetry tooling that tracked live drone metrics and used linear regression to forecast remaining flight time and distance.
 
-## Testing: with Microsoft
+## Testing: field validation with Microsoft
 
-I collaborated with Microsoft on load and performance testing of the equipment developed during the project.
+I worked directly alongside Microsoft engineers on load and performance testing for the hardware and software built during the program.

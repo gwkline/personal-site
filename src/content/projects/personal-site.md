@@ -2,7 +2,7 @@
 title: "Personal Site"
 role: "Creator & Developer"
 period: "2025 – Present"
-summary: "Designed and built with modern tooling and attention to detail."
+summary: "My home on the web—interactive case studies, WebGL shaders, a 75 Hard log, and an endless browser roguelike."
 tech:
   - TypeScript
   - TanStack Start
@@ -12,10 +12,10 @@ type: personal
 highlighted: false
 ---
 
-## Focus: fast, accessible, quiet
+## Focus: restrained chrome, live craft
 
-I designed and built this site around performance, accessibility, and a clean aesthetic inspired by Linear, Vercel, and Apple.
+Built for speed, accessibility, and quiet typography—with interactive scenes, procedural shaders, and live GitHub data doing the talking instead of stock hero banners.
 
-## Build: markdown and typed routes
+## Build: typed routes, markdown, and live state
 
-TanStack Router provides type-safe routing, Tailwind CSS the styling, and Base UI the component primitives. Writing and project pages are markdown files, and every page supports light and dark mode.
+TanStack Start and TanStack Router drive type-safe routing, Tailwind CSS and Base UI handle the interface, and Convex powers live stats, comments, and leaderboards. Writing and case studies live in plain markdown, with full light and dark mode support.

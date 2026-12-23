@@ -1,27 +1,27 @@
 # Gavin Kline
 
-> Personal site of Gavin Kline, a software builder and Head of Engineering at GovDash. The site hosts essays on software and design, an archive of shipped work, a 75 Hard training log, and interactive playgrounds.
+> Personal site of Gavin Kline, Head of Engineering at GovDash. Hosts shipped systems and case studies, field notes on engineering and AI, a 75 Hard marathon log, and interactive WebGL and game experiments.
 
 ## Blog
 
-- [Hello, World!](https://gavinkline.com/posts/01-hello-world)
+- [Hello, World!](https://gavinkline.com/posts/01-hello-world): Why I rebuilt this site, and what I plan to write here.
 
 ## Work
 
-- [GovDash Engineering](https://gavinkline.com/work/govdash-capture-cloud): Leading engineering and company-wide AI strategy while building the agent execution platform behind GovDash's autonomous and scheduled workflows.
-- [Whop Marketplace](https://gavinkline.com/work/whop-backend): Developed and scaled backend services handling 7k requests/min for a marketplace supporting over 1M monthly active users.
-- [Gorjian Software Platform](https://gavinkline.com/work/gorjian-platform): Designed and implemented a sophisticated internal tools platform, including automated email infrastructure and AI-driven services.
-- [PM IVAS Mission Software](https://gavinkline.com/work/pm-ivas): Developed computer vision software for mission reconnaissance, mapping drone footage onto 2D planes using OpenCV and NumPy.
-- [Plantry](https://gavinkline.com/work/plantry): A meal prep, pantry planning, and grocery planning tool designed to simplify weekly food management.
-- [Full-Stack Skeleton](https://gavinkline.com/work/full-stack-skeleton): A production-ready, dockerized full-stack application template with Go backend, Next.js frontend, and GraphQL API.
-- [Artestian](https://gavinkline.com/work/artestian): An AI-powered CLI tool that reduces boilerplate and setup frustrations when writing tests.
-- [Personal Site](https://gavinkline.com/work/personal-site): This site - a minimal, high-craft personal space built with modern tooling and attention to detail.
+- [GovDash Engineering](https://gavinkline.com/work/govdash-capture-cloud): Leading engineering and AI strategy at GovDash—from opportunity discovery and Capture to the Temporal platform running its agents.
+- [Whop Marketplace](https://gavinkline.com/work/whop-backend): Built and scaled the backend behind a marketplace of 1M+ monthly active users, handling 7k requests/min and cutting core query latency by 70%.
+- [Gorjian Software Platform](https://gavinkline.com/work/gorjian-platform): Built an internal software platform unifying automated email outreach, distributed data enrichment, and fine-tuned AI replies.
+- [PM IVAS Mission Software](https://gavinkline.com/work/pm-ivas): Computer vision and telemetry tooling for mission reconnaissance, projecting live drone footage onto 2D planes with OpenCV and NumPy.
+- [Plantry](https://gavinkline.com/work/plantry): Meal prep, pantry tracking, and grocery lists generated automatically from the gap between what you plan to cook and what you already own.
+- [Full-Stack Skeleton](https://gavinkline.com/work/full-stack-skeleton): A dockerized full-stack starter pairing a Go and GraphQL backend with a Next.js frontend, PostgreSQL, and Redis.
+- [Artestian](https://gavinkline.com/work/artestian): A Go CLI that writes test boilerplate from your own examples and types, so you spend time on assertions instead of scaffolding.
+- [Personal Site](https://gavinkline.com/work/personal-site): My home on the web—interactive case studies, WebGL shaders, a 75 Hard log, and an endless browser roguelike.
 
 ## Pages
 
-- [About](https://gavinkline.com/about): career story, principles, and how I work.
-- [Playground](https://gavinkline.com/playground): interactive toys and experiments.
-- [75 Hard](https://gavinkline.com/75-hard): daily training log for the 75 Hard challenge.
-- [Depths](https://gavinkline.com/depths): a browser roguelike built with Effect.
-- [Wallpaper Lab](https://gavinkline.com/wallpaper-lab): generative wallpaper studio.
-- [RSS](https://gavinkline.com/rss.xml): full-text feed of new posts.
+- [About](https://gavinkline.com/about): background, how I work, and what I build with.
+- [Playground](https://gavinkline.com/playground): WebGL shaders, an endless roguelike, and live experiments.
+- [75 Hard](https://gavinkline.com/75-hard): 75-day training log along the NYC Marathon course.
+- [Depths](https://gavinkline.com/depths): endless pixel-art roguelike with relic builds and a leaderboard.
+- [Wallpaper Lab](https://gavinkline.com/wallpaper-lab): real-time WebGL wallpaper studio.
+- [RSS](https://gavinkline.com/rss.xml): full-text feed of new field notes.

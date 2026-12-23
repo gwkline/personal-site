@@ -2,7 +2,7 @@
 title: "Gorjian Software Platform"
 role: "VP of Software Engineering @ Gorjian Acquisitions"
 period: "2023"
-summary: "Designed and led an internal tools platform: automated email outreach, a data enrichment pipeline, and AI-assisted replies."
+summary: "Built an internal software platform unifying automated email outreach, distributed data enrichment, and fine-tuned AI replies."
 tech:
   - Go
   - TypeScript
@@ -17,18 +17,18 @@ type: work
 highlighted: true
 ---
 
-## Outreach: more email, less compute
+## Outreach: higher volume, 85% less compute
 
-I built the automated outreach infrastructure that replaced a high-volume manual system. It raised sending volume, observability, and reliability while using about 85% less compute, with an average response rate above 30%.
+I replaced a fragile, manual outreach workflow with automated sending infrastructure. Throughput, observability, and reliability all went up while compute dropped roughly 85%—holding an average response rate above 30%.
 
-## Data: minutes instead of days
+## Data: fresh records in minutes, not days
 
-I led a team of engineers building a distributed collection and enrichment pipeline. Associates could aggregate up-to-date data in minutes instead of days, and bounce-backs fell by 20%.
+I led a team building a distributed collection and enrichment pipeline. Associates pulled clean, current records in minutes instead of days, cutting email bounce-backs by 20%.
 
 ## Replies: fine-tuned follow-ups
 
-I engineered custom services that use fine-tuned models to write email responses and follow-ups, so engagement stays personal and timely.
+I built custom services powered by fine-tuned models to draft responses and follow-ups, keeping outreach fast without losing the personal touch.
 
-## Platform: one API, one dashboard
+## Platform: one API, one workspace
 
-I designed and led the platform end to end: server-side tools behind a GraphQL API, with a TypeScript and React dashboard on top.
+I designed and led the whole stack end to end: Go services behind a single GraphQL API, paired with a TypeScript and React dashboard for the team.

@@ -29,15 +29,15 @@ const GITHUB_USERNAME = "gwkline";
 /** What each highlighted project changed, and the drawing that shows it. */
 const CHAPTERS: Record<string, { outcome: string; scene: React.ReactNode }> = {
   "gorjian-platform": {
-    outcome: "Automated email outreach that gets answered.",
+    outcome: "Outreach that gets replies, on 85% less compute.",
     scene: <GorjianScene />,
   },
   "govdash-capture-cloud": {
-    outcome: "New government contracts reach the right customer in minutes.",
+    outcome: "Federal contracts matched to customers in under five minutes.",
     scene: <GovDashScene />,
   },
   "whop-backend": {
-    outcome: "A marketplace backend for over 1M monthly users.",
+    outcome: "Backend scale for over 1M monthly users, 70% faster at the core.",
     scene: <WhopScene />,
   },
 };
@@ -168,19 +168,19 @@ export const Route = createFileRoute("/")({
   component: HomePage,
   head: () => ({
     meta: [
-      { title: "Gavin Kline — Software Builder" },
+      { title: "Gavin Kline" },
       {
         content:
-          "Engineering leader and hands-on builder working across AI, backend systems, product architecture, and high-performing teams.",
+          "Head of Engineering at GovDash. I architect AI agent systems, lead the team shipping them, and still write code every day.",
         name: "description",
       },
       {
-        content: "Gavin Kline — Software Builder",
+        content: "Gavin Kline",
         property: "og:title",
       },
       {
         content:
-          "Engineering leadership, software systems, selected work, and field notes from Gavin Kline.",
+          "Head of Engineering at GovDash. Selected systems, interactive experiments, and field notes.",
         property: "og:description",
       },
       { content: "website", property: "og:type" },

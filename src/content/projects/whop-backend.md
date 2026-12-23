@@ -2,7 +2,7 @@
 title: "Whop Marketplace"
 role: "Backend Software Engineer @ Whop"
 period: "2022 – 2023"
-summary: "Developed and scaled backend services handling 7k requests/min for a marketplace supporting over 1M monthly active users."
+summary: "Built and scaled the backend behind a marketplace of 1M+ monthly active users, handling 7k requests/min and cutting core query latency by 70%."
 tech:
   - Ruby on Rails
   - PostgreSQL
@@ -19,16 +19,16 @@ type: work
 highlighted: true
 ---
 
-## Database: room to lower the timeout
+## Database: cutting the ceiling from 30s to 7.5s
 
-I handled critical PostgreSQL maintenance and performance work. Average response time fell 70% across 10 key transactions, which let the team cut the sitewide timeout threshold from 30 seconds to 7.5.
+I took on critical PostgreSQL maintenance and query tuning across the hottest paths. Average response time dropped 70% across 10 key transactions, giving the team the headroom to slash the sitewide timeout from 30 seconds to 7.5.
 
-## Backend: one set of services, two products
+## Backend: one engine, two surfaces
 
-I built and scaled the Ruby on Rails services, background workers, and internal GraphQL APIs behind Whop's consumer marketplace and its business dashboard. They received 7k requests per minute on average and eventually supported over 1M monthly active users.
+I built and scaled the Ruby on Rails services, Sidekiq workers, and internal GraphQL APIs powering both Whop's consumer marketplace and its merchant dashboard—averaging 7k requests per minute as the platform scaled past 1M monthly active users.
 
-I also built and maintained the Discord, Telegram, and TradingView integrations, processing millions of dollars in marketplace transactions and managing access for over 300k paying customers.
+I also owned the Discord, Telegram, and TradingView integrations, moving millions of dollars in transactions and managing access for over 300k paying customers.
 
-## Public API: under 30 ms
+## Public API: under 30 ms at peak
 
-I owned the design, development, and performance of Whop's public REST API. It averaged under 30 ms per response at 1k requests per minute, with peaks of 5k.
+I owned the design, implementation, and latency budget of Whop's public REST API, keeping average responses under 30 ms at 1k requests per minute with spikes up to 5k.

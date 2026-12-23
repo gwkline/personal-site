@@ -22,7 +22,7 @@ export const Guestbook = () => {
       data-testid="comments-thread"
     >
       <p className="text-muted-foreground text-sm">
-        Join the conversation. Sign in to leave a comment.
+        Leave a note—sign in to add your name to the book.
       </p>
       <AuthDialog triggerLabel="Sign in" />
     </div>

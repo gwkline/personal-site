@@ -26,13 +26,13 @@ export const Route = createFileRoute("/playground")({
       { title: "Playground — Gavin Kline" },
       {
         content:
-          "Interactive experiments, living data, and ongoing builds by Gavin Kline.",
+          "WebGL shaders, an endless dungeon crawler, a 75 Hard marathon log, and a live component lab.",
         name: "description",
       },
       { content: "Playground — Gavin Kline", property: "og:title" },
       {
         content:
-          "Interactive experiments, living data, and ongoing builds by Gavin Kline.",
+          "WebGL shaders, an endless dungeon crawler, a 75 Hard marathon log, and a live component lab.",
         property: "og:description",
       },
       { content: "website", property: "og:type" },

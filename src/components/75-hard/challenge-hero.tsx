@@ -123,8 +123,8 @@ export const ChallengeHero = ({
           )}
         </div>
         <p className="mt-3 text-pretty text-muted-foreground leading-relaxed sm:text-lg">
-          My training journal for the NYC Marathon, one day at a time along the
-          course.
+          Seventy-five days of NYC Marathon training and wedding prep, plotted
+          one day at a time along the five-borough course.
         </p>
       </header>
       <div className="grid overflow-hidden rounded-xl border bg-card lg:grid-cols-[1.55fr_1fr]">

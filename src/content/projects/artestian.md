@@ -2,7 +2,7 @@
 title: "Artestian"
 role: "Creator & Developer"
 period: "2025"
-summary: "An AI-powered CLI tool that reduces boilerplate and setup frustrations when writing tests."
+summary: "A Go CLI that writes test boilerplate from your own examples and types, so you spend time on assertions instead of scaffolding."
 tech:
   - Go
 type: oss
@@ -11,10 +11,10 @@ links:
   github: "https://github.com/gwkline/artestian"
 ---
 
-## Why: the setup is the tedious part
+## Why: skip the scaffolding, keep the thinking
 
-Writing a test often starts with boilerplate. Artestian generates the test file and its setup so you can spend the time on what the test should prove. It does not replace careful thought about test design.
+The worst part of writing a test is the first thirty lines of setup. Artestian generates the file structure and fixtures so you can focus on what the test actually needs to prove—it clears the boilerplate, not the judgment.
 
-## How: your examples, your context
+## How: your examples, your types
 
-JSON configuration points the tool at example tests and at context files such as types, utilities, and constants, and can be customized per project. It sends them to OpenAI or Anthropic and writes test files for TypeScript and Go suites.
+A per-project JSON config points Artestian at reference tests and local context—types, utilities, constants. It sends that slice to OpenAI or Anthropic and emits idiomatic test files for TypeScript and Go suites.

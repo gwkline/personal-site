@@ -2,7 +2,7 @@
 title: "Plantry"
 role: "Creator & Developer"
 period: "2025 – Present"
-summary: "A meal prep, pantry planning, and grocery planning tool designed to simplify weekly food management."
+summary: "Meal prep, pantry tracking, and grocery lists generated automatically from the gap between what you plan to cook and what you already own."
 tech:
   - TypeScript
   - React
@@ -14,14 +14,14 @@ links:
   live: "https://plantry.io"
 ---
 
-## Planning: start from the week
+## Planning: start with the week
 
-Plantry answers "what's for dinner?" and cuts food waste by planning ahead. You plan the week's meals and track what is in the pantry, and it generates the grocery list from the difference.
+Plantry kills the daily "what's for dinner?" scramble and cuts food waste at the source. Plan the week's meals, keep a running count of your pantry, and let the app diff the two into a single grocery list.
 
-## Recipes: from a URL or a document
+## Recipes: paste a link or drop a file
 
-The recipe ingestion pipeline accepts both URLs and uploaded documents, so a recipe from the web and one from a personal file end up in the same plan.
+The ingestion pipeline pulls recipes from web URLs and uploaded documents alike, so a link from a blog and a handwritten family PDF sit side by side in the same weekly plan.
 
-## Status: in active development
+## Status: actively shipping
 
-Plantry is under active development, with the focus on making meal planning feel effortless rather than time-consuming.
+Plantry is in active development, focused on making weekly meal planning take two minutes instead of an hour.

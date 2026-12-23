@@ -81,22 +81,21 @@ const postSubitems: NavSubitem[] = getPosts()
 const aboutSubitems = (
   [
     {
-      description: "The path from computer science to engineering leadership.",
+      description: "Syracuse lacrosse, computer science, and GovDash.",
       hash: "background",
       title: "Background",
       to: "/about",
     },
     {
-      description:
-        "How I balance architecture, product, and hands-on execution.",
+      description: "From customer calls straight to the pull request.",
       hash: "working-style",
       title: "How I work",
       to: "/about",
     },
     {
-      description: "The technologies I reach for to build dependable systems.",
+      description: "TypeScript, React, PostgreSQL, and browser math.",
       hash: "toolkit",
-      title: "Core technologies",
+      title: "What I build with",
       to: "/about",
     },
   ] satisfies NavSubitem[]
