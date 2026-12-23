@@ -1,172 +1,129 @@
 import { Link } from "@tanstack/react-router";
-import { ArrowUpRight, MessageCircle } from "lucide-react";
+import { ArrowRight } from "lucide-react";
 
-import { Badge } from "@/components/ui/badge";
-import { Card, cardVariants } from "@/components/ui/card";
-import { MonoLabel } from "@/components/ui/mono-label";
-import {
-  projectTypeLabels,
-  ProjectGraphic,
-} from "@/components/work/project-graphics";
 import type { Post } from "@/lib/posts";
 import type { Project } from "@/lib/projects";
 import { cn } from "@/lib/utils";
 
-const PostGraphic = () => (
-  <span
-    aria-hidden="true"
-    className="size-12 shrink-0 overflow-hidden rounded-lg border bg-sunken"
-  >
-    <svg className="size-full" viewBox="0 0 48 48">
-      <path
-        d="M13 7.5H28L36 15.5V40.5H13V7.5Z"
-        fill="var(--card)"
-        stroke="var(--border)"
-      />
-      <path
-        d="M28 7.5V15.5H36"
-        fill="none"
-        stroke="var(--border)"
-        strokeLinejoin="round"
-      />
-      <path
-        d="M18 21H31M18 26H31M18 31H27"
-        stroke="var(--muted-foreground)"
-        strokeLinecap="round"
-        strokeOpacity="0.5"
-        strokeWidth="1.5"
-      />
-      <rect
-        fill="var(--info)"
-        fillOpacity="0.7"
-        height="2"
-        rx="1"
-        width="8"
-        x="18"
-        y="16"
-      />
-    </svg>
-  </span>
-);
-export const ProjectCard = ({
+const PROJECT_SURFACE =
+  "group/project rounded-2xl border bg-card transition-colors duration-base hover:border-foreground/25";
+
+const Metric = ({
   className,
-  compact = false,
-  project,
-  showGraphic = false,
+  metric,
 }: {
   className?: string;
-  compact?: boolean;
+  metric: Project["metrics"][number];
+}) => (
+  <div className={cn("flex flex-col-reverse justify-end gap-1", className)}>
+    <dt className="text-muted-foreground text-sm">{metric.label}</dt>
+    <dd className="font-heading font-semibold text-3xl tabular-nums">
+      {metric.value}
+    </dd>
+  </div>
+);
+
+const ProjectByline = ({ project }: { project: Project }) => (
+  <p className="flex items-center justify-between gap-4 text-sm">
+    <span className="font-medium">{project.title}</span>
+    <span className="shrink-0 text-muted-foreground">{project.period}</span>
+  </p>
+);
+
+const ReadMore = () => (
+  <span className="inline-flex items-center gap-1.5 text-muted-foreground text-sm transition-colors group-hover/project:text-foreground">
+    Read more
+    <ArrowRight className="size-3.5 transition-transform duration-base group-hover/project:translate-x-0.5" />
+  </span>
+);
+
+/** The full-width row: the outcome on one side, its evidence on the other. */
+export const FeaturedProject = ({
+  outcome,
+  project,
+}: {
+  outcome: string;
   project: Project;
-  showGraphic?: boolean;
 }) => (
   <Link
     className={cn(
-      cardVariants({ variant: "interactive" }),
-      "relative min-h-56 justify-between p-5 sm:p-6",
-      compact && "min-h-48",
-      className
+      PROJECT_SURFACE,
+      "grid md:grid-cols-[minmax(0,1fr)_18rem] lg:grid-cols-[minmax(0,1fr)_22rem]"
     )}
     params={{ slug: project.slug }}
     to="/work/$slug"
   >
-    {showGraphic ? <ProjectGraphic project={project} /> : null}
-    <div className="space-y-3">
-      <div className="flex flex-wrap items-center gap-2 pr-8">
-        <Badge size="sm" variant="outline">
-          {projectTypeLabels[project.type]}
-        </Badge>
-        <MonoLabel render={<span />} tracking="label">
-          {project.period}
-        </MonoLabel>
-      </div>
-      <div className="space-y-1.5 pr-8">
-        <h3 className="font-heading text-xl font-semibold text-balance">
-          {project.title}
-        </h3>
-        <p className="text-muted-foreground text-sm">{project.role}</p>
-      </div>
-    </div>
-    <div className="space-y-4">
-      <p
-        className={cn(
-          "text-muted-foreground text-sm leading-relaxed",
-          compact ? "line-clamp-2" : "line-clamp-3"
-        )}
-      >
+    <div className="flex flex-col gap-6 p-6 sm:p-8 lg:p-10">
+      <ProjectByline project={project} />
+      <h3 className="max-w-lg font-heading font-semibold text-2xl text-balance sm:text-3xl lg:text-4xl">
+        {outcome}
+      </h3>
+      <p className="max-w-lg text-muted-foreground leading-relaxed">
         {project.summary}
       </p>
-      <div className="flex flex-wrap items-center gap-1.5">
-        {project.tech.slice(0, compact ? 3 : 4).map((technology) => (
-          <Badge key={technology} size="sm" variant="secondary">
-            {technology}
-          </Badge>
-        ))}
+      <div className="mt-auto pt-2">
+        <ReadMore />
       </div>
     </div>
-    <ArrowUpRight className="absolute top-5 right-5 size-4 text-muted-foreground transition-transform duration-base group-hover/card:translate-x-0.5 group-hover/card:-translate-y-0.5 group-hover/card:text-primary sm:top-6 sm:right-6" />
+    <dl className="grid divide-y border-t md:border-t-0 md:border-l">
+      {project.metrics.slice(0, 3).map((metric) => (
+        <Metric
+          className="px-6 py-5 sm:px-8 md:justify-center md:py-7"
+          key={metric.label}
+          metric={metric}
+        />
+      ))}
+    </dl>
   </Link>
 );
 
-export const PostRow = ({
-  className,
-  commentCount = 0,
-  compact = false,
-  post,
-  showGraphic = false,
+/** Half-width sibling of `FeaturedProject`. */
+export const ProjectCard = ({
+  outcome,
+  project,
 }: {
-  className?: string;
-  commentCount?: number;
-  compact?: boolean;
-  post: Post;
-  showGraphic?: boolean;
+  outcome: string;
+  project: Project;
 }) => (
-  <Card
-    className={cn("px-4 py-4 hover:-translate-y-0.5", className)}
-    variant="interactive"
+  <Link
+    className={cn(PROJECT_SURFACE, "flex flex-col gap-6 p-6 sm:p-8")}
+    params={{ slug: project.slug }}
+    to="/work/$slug"
   >
-    <Link
-      className="group flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between"
-      params={{ slug: post.slug }}
-      to="/posts/$slug"
-    >
-      <div className="flex min-w-0 items-center gap-3">
-        {showGraphic ? <PostGraphic /> : null}
-        <div className="min-w-0 space-y-1.5">
-          <div className="flex flex-wrap items-center gap-2">
-            <h3 className="font-heading font-semibold transition-colors group-hover:text-info">
-              {post.title}
-            </h3>
-            {compact
-              ? null
-              : post.tags?.map((tag) => (
-                  <Badge key={tag} size="sm" variant="outline">
-                    {tag}
-                  </Badge>
-                ))}
-          </div>
-          {post.description ? (
-            <p className="line-clamp-1 text-muted-foreground text-sm">
-              {post.description}
-            </p>
-          ) : null}
-        </div>
-      </div>
-      <MonoLabel
-        className="flex shrink-0 items-center gap-3"
-        render={<div />}
-        tracking="label"
+    <ProjectByline project={project} />
+    <h3 className="font-heading font-semibold text-xl text-balance sm:text-2xl">
+      {outcome}
+    </h3>
+    <dl className="mt-auto grid grid-cols-2 gap-6 border-t pt-6">
+      {project.metrics.slice(0, 2).map((metric) => (
+        <Metric key={metric.label} metric={metric} />
+      ))}
+    </dl>
+    <ReadMore />
+  </Link>
+);
+
+export const PostRow = ({ post }: { post: Post }) => (
+  <Link
+    className="group/post block space-y-1 py-5"
+    params={{ slug: post.slug }}
+    to="/posts/$slug"
+  >
+    <span className="flex items-baseline justify-between gap-6">
+      <span className="font-medium transition-colors group-hover/post:text-primary">
+        {post.title}
+      </span>
+      <time
+        className="shrink-0 text-muted-foreground text-sm"
+        dateTime={post.rawDate}
       >
-        {commentCount > 0 ? (
-          <span
-            className="flex items-center gap-1"
-            data-testid="post-comment-count"
-          >
-            <MessageCircle className="size-3.5" />
-            {commentCount}
-          </span>
-        ) : null}
-        <span>{post.date}</span>
-      </MonoLabel>
-    </Link>
-  </Card>
+        {post.date}
+      </time>
+    </span>
+    {post.description ? (
+      <span className="block text-muted-foreground text-sm leading-relaxed">
+        {post.description}
+      </span>
+    ) : null}
+  </Link>
 );
