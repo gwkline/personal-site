@@ -154,11 +154,29 @@ const TrackPreview = () => (
         opacity=".6"
       />
     </g>
+    <g className="transition-transform duration-reveal ease-in-out motion-safe:group-hover:translate-x-[238px] motion-safe:group-focus-visible:translate-x-[238px]">
+      <path d="M6 153L90 150V156Z" className="fill-foreground/70" />
+      <circle cx="90" cy="153" r="14" className="fill-foreground/25" />
+      <circle
+        cx="90"
+        cy="153"
+        r="7"
+        className="fill-foreground stroke-destructive"
+        strokeWidth="2"
+      />
+    </g>
   </g>
 );
 
 const DepthsPreview = () => (
   <g transform="scale(4)" shapeRendering="crispEdges">
+    <style>{`
+      @keyframes torch-flicker {
+        25% { transform: skewX(-8deg) scaleY(1.2); }
+        50% { transform: skewX(6deg) scaleY(.85); }
+        75% { transform: skewX(10deg) scaleY(1.1); }
+      }
+    `}</style>
     <defs>
       <pattern id="bricks" width="12" height="8" patternUnits="userSpaceOnUse">
         <path
@@ -195,17 +213,38 @@ const DepthsPreview = () => (
     ))}
     {[24, 76].map((x) => (
       <g key={x} transform={`translate(${x} 23)`}>
-        <circle r="10" fill="url(#portal)" opacity=".18" />
+        <circle
+          r="10"
+          fill="url(#portal)"
+          className="origin-center opacity-20 [transform-box:fill-box] transition-[opacity,scale] duration-slow motion-safe:group-hover:scale-125 motion-safe:group-hover:opacity-35 motion-safe:group-focus-visible:scale-125 motion-safe:group-focus-visible:opacity-35"
+        />
         <path d="M-3 3H3V6H1V11H-1V6H-3Z" className="fill-background" />
-        <path d="M-2 3V-1H-1V-3H1V-6H2V-1H3V3Z" className="fill-primary" />
-        <path d="M-1 3V0H1V-1H2V3Z" className="fill-warning" />
+        <g
+          className={cn(
+            "origin-bottom [transform-box:fill-box] motion-safe:group-hover:animate-[torch-flicker_var(--transition-duration-reveal)_steps(2)_6] motion-safe:group-focus-visible:animate-[torch-flicker_var(--transition-duration-reveal)_steps(2)_6]",
+            x === 76 && "[animation-direction:reverse]"
+          )}
+        >
+          <path d="M-2 3V-1H-1V-3H1V-6H2V-1H3V3Z" className="fill-primary" />
+          <path d="M-1 3V0H1V-1H2V3Z" className="fill-warning" />
+        </g>
       </g>
     ))}
+    <circle
+      cx="50"
+      cy="31"
+      r="11"
+      fill="url(#portal)"
+      className="opacity-0 transition-opacity duration-slow motion-safe:group-hover:opacity-60 motion-safe:group-focus-visible:opacity-60"
+    />
     <path
       d="M47 27H53V32H54V37H51V35H49V37H46V32H47Z"
       className="fill-background"
     />
-    <path d="M48 29H52V31H48Z" className="fill-warning" />
+    <path
+      d="M48 29H52V31H48Z"
+      className="fill-warning transition-colors duration-base group-hover:fill-foreground group-focus-visible:fill-foreground"
+    />
     <path d="M47 32H53V35H47Z" className="fill-destructive" />
   </g>
 );
@@ -247,6 +286,14 @@ const StorybookPreview = () => (
           className={color}
         />
       ))}
+      <circle
+        cx="169"
+        cy="70"
+        r="15"
+        fill="none"
+        className="stroke-foreground transition-transform duration-base ease-glide motion-safe:group-hover:-translate-x-[31px] motion-safe:group-focus-visible:-translate-x-[31px]"
+        strokeWidth="2"
+      />
       <rect
         x="126"
         y="98"
@@ -277,12 +324,17 @@ const StorybookPreview = () => (
         width="54"
         height="32"
         rx="16"
-        className="fill-info"
+        className="fill-info transition-colors duration-base motion-safe:group-hover:fill-chart-5 motion-safe:group-focus-visible:fill-chart-5"
       />
-      <circle cx="260" cy="118" r="12" className="fill-foreground" />
+      <circle
+        cx="260"
+        cy="118"
+        r="12"
+        className="fill-foreground transition-transform duration-base ease-snap motion-safe:group-hover:-translate-x-[22px] motion-safe:group-focus-visible:-translate-x-[22px]"
+      />
       <path
         d="M268 126L306 159L285 160L277 178Z"
-        className="fill-foreground stroke-background"
+        className="origin-center fill-foreground stroke-background [transform-box:fill-box] transition-transform duration-base ease-out motion-safe:group-hover:scale-90 motion-safe:group-focus-visible:scale-90"
         strokeWidth="3"
         strokeLinejoin="round"
       />
