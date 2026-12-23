@@ -1,47 +1,6 @@
-import {
-  CalendarCheck,
-  CalendarDays,
-  Flag,
-  Flame,
-  Footprints,
-  Heart,
-  MousePointer2,
-} from "lucide-react";
-
 import { MarathonCourseGraphic } from "@/components/75-hard/marathon-course";
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
-import { Dither } from "@/components/ui/dither";
-import { Stat } from "@/components/ui/stat";
+import { pageTitleVariants } from "@/components/page-header";
 import type { ChallengeDay } from "@/lib/hard75";
-
-const JourneySummary = () => (
-  <div className="relative z-10 mb-3 md:absolute md:top-3 md:left-3 md:mb-0">
-    <div className="grid gap-2 rounded-lg bg-card/90 p-3 shadow-card ring-1 ring-foreground/10 backdrop-blur-xl md:gap-3">
-      <span className="flex items-center gap-2 text-muted-foreground text-xs">
-        <CalendarDays className="size-4 text-primary" />
-        Challenge start · Jul 13
-      </span>
-      <span className="flex items-center gap-2 text-muted-foreground text-xs">
-        <Heart className="size-4 text-chart-4" />
-        Wedding · October
-      </span>
-      <span className="flex items-center gap-2 text-muted-foreground text-xs">
-        <Flag className="size-4 text-info" />
-        NYC Marathon · November
-      </span>
-    </div>
-    <span className="mt-2 hidden items-center gap-2 rounded-full bg-card/90 px-3 py-1.5 text-muted-foreground text-xs shadow-card ring-1 ring-foreground/10 backdrop-blur-xl sm:inline-flex">
-      <MousePointer2 className="size-4" />
-      Select a day on the route
-    </span>
-  </div>
-);
 
 export const ChallengeHero = ({
   days,
@@ -68,61 +27,46 @@ export const ChallengeHero = ({
   ).length;
 
   return (
-    <Card className="relative isolate overflow-hidden" elevated>
-      <Dither from="100% 0%" reach={0.26} />
-      <div className="absolute inset-x-8 top-0 h-px bg-linear-to-r from-transparent via-primary/70 to-transparent" />
-      <CardHeader>
-        <div className="space-y-3">
-          <CardTitle variant="display">
-            <span className="text-primary">75 Hard</span>
-          </CardTitle>
-          <CardDescription size="lg">
-            I&apos;m doing 75 Hard while training for the NYC Marathon and
-            getting ready for my wedding. This is the daily log.
-          </CardDescription>
-        </div>
-      </CardHeader>
-
-      <CardContent className="grid items-stretch gap-5 md:grid-cols-[minmax(0,1fr)_14rem]">
-        <div className="relative overflow-hidden rounded-xl border bg-sunken p-3 sm:min-h-80 sm:p-0">
-          <JourneySummary />
-          <MarathonCourseGraphic
-            className="h-auto min-h-56 sm:h-full"
-            days={days}
-            equivalentDays={equivalentDays}
-            onSelectDay={onSelectDay}
-          />
-        </div>
+    <header>
+      <div className="flex flex-wrap items-baseline justify-between gap-4">
+        <h1 className={pageTitleVariants()}>75 Hard</h1>
         <div
-          className="grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-1 md:grid-rows-3"
+          className="flex flex-wrap gap-x-3 gap-y-1 text-sm text-muted-foreground tabular-nums sm:gap-x-6 sm:text-base"
           data-testid="tracker-stats"
         >
-          <Stat
-            className="h-full"
-            detail="entries"
-            icon={<CalendarCheck className="size-3.5 text-primary" />}
-            label="Days logged"
-            value={daysLogged}
-            variant="surface"
-          />
-          <Stat
-            className="h-full"
-            detail="perfect days in a row"
-            icon={<Flame className="size-3.5 text-chart-4" />}
-            label="Streak"
-            value={streak}
-            variant="surface"
-          />
-          <Stat
-            className="h-full"
-            detail="running"
-            icon={<Footprints className="size-3.5 text-info" />}
-            label="Miles"
-            value={totalMiles.toFixed(1)}
-            variant="surface"
-          />
+          <span>
+            <strong className="font-medium text-foreground">
+              {daysLogged}/{days.length}
+            </strong>{" "}
+            days logged
+          </span>
+          <span>
+            <strong className="font-medium text-foreground">{streak}</strong>
+            -day streak
+          </span>
+          <span>
+            <strong className="font-medium text-foreground">
+              {totalMiles.toFixed(1)}
+            </strong>{" "}
+            miles
+          </span>
         </div>
-      </CardContent>
-    </Card>
+      </div>
+      <p className="mt-4 text-muted-foreground leading-relaxed sm:text-lg">
+        I took on 75 Hard while training for the NYC Marathon. Pick a day on the
+        course to open the log.
+      </p>
+      <figure className="mt-6 sm:mt-8">
+        <MarathonCourseGraphic
+          days={days}
+          equivalentDays={equivalentDays}
+          onSelectDay={onSelectDay}
+        />
+        <figcaption className="mt-3 flex flex-wrap justify-between gap-x-4 gap-y-1 text-xs text-muted-foreground sm:text-sm">
+          <span>July 13 – September 25, 2026</span>
+          <span>Wedding in October · NYC Marathon in November</span>
+        </figcaption>
+      </figure>
+    </header>
   );
 };

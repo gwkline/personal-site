@@ -31,7 +31,7 @@ export const LongRunPage = () => {
     days.find((day) => day.dayIndex === selectedDayIndex) ?? null;
 
   return (
-    <div className="space-y-16 pb-6 sm:space-y-20">
+    <div className="space-y-10 pb-6 sm:space-y-14">
       <ChallengeHero
         days={days}
         equivalentDays={equivalentDays}

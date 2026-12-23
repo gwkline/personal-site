@@ -1,22 +1,21 @@
 import { cva } from "class-variance-authority";
 import { Camera, Check } from "lucide-react";
 
-import { Badge } from "@/components/ui/badge";
 import { SectionHeader } from "@/components/ui/section-header";
 import type { ChallengeDay } from "@/lib/hard75";
 import { formatChallengeDate, REQUIREMENT_COUNT } from "@/lib/hard75";
 import { cn } from "@/lib/utils";
 
 const trackerDayVariants = cva(
-  "group relative aspect-square min-h-11 overflow-hidden rounded-lg border font-mono text-xs tabular-nums transition-[transform,box-shadow,border-color] duration-fast ease-out focus-visible:z-10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background enabled:hover:-translate-y-0.5 enabled:hover:shadow-popover enabled:active:scale-95 motion-reduce:transition-none motion-reduce:enabled:hover:translate-y-0",
+  "relative min-h-11 overflow-hidden rounded-md border font-mono text-xs tabular-nums transition-colors duration-fast focus-visible:z-10 focus-visible:ring-2 focus-visible:ring-ring enabled:hover:border-foreground motion-reduce:transition-none",
   {
     variants: {
       status: {
-        complete: "border-info/50 bg-info text-info-foreground",
+        complete: "border-primary/50 bg-primary text-primary-foreground",
         future: "border-border/60 bg-muted/25 text-muted-foreground/50",
-        high: "border-chart-4/50 bg-chart-4/80 text-foreground",
+        high: "border-chart-4/50 bg-chart-4/40 text-foreground",
         partial: "border-chart-4/30 bg-chart-4/25 text-foreground",
-        unlogged: "border-border bg-card/80 text-muted-foreground",
+        unlogged: "border-transparent bg-muted text-muted-foreground",
       },
     },
   }
@@ -63,27 +62,26 @@ export const TrackerGrid = ({
   <section aria-labelledby="grid-title" className="space-y-5">
     <SectionHeader
       action={
-        <div className="flex flex-wrap gap-2">
-          <Badge variant="info">
-            <span className="size-2 rounded-sm bg-current" />
+        <div className="flex flex-wrap gap-4 text-xs text-muted-foreground">
+          <span className="flex items-center gap-1.5">
+            <span className="size-2 rounded-sm bg-primary" />
             Complete
-          </Badge>
-          <Badge variant="outline">
-            <span className="size-2 rounded-sm bg-chart-4" />
-            In progress
-          </Badge>
-          <Badge variant="outline">
+          </span>
+          <span className="flex items-center gap-1.5">
+            <span className="size-2 rounded-sm bg-chart-4/50" />
+            Partial
+          </span>
+          <span className="flex items-center gap-1.5">
             <span className="size-2 rounded-sm border bg-muted" />
             Unlogged
-          </Badge>
+          </span>
         </div>
       }
-      description="Select a day to view its details."
       id="grid-title"
       title="Daily log"
     />
 
-    <div className="grid grid-cols-5 gap-2 sm:grid-cols-10 md:grid-cols-[repeat(15,minmax(0,1fr))]">
+    <div className="grid grid-cols-5 gap-1.5 sm:grid-cols-10 lg:grid-cols-[repeat(15,minmax(0,1fr))]">
       {days.map((day) => (
         <button
           aria-label={`Day ${day.dayIndex}, ${formatChallengeDate(day.date, {
@@ -103,16 +101,10 @@ export const TrackerGrid = ({
           title={`Day ${day.dayIndex} · ${getStatusLabel(day)}`}
           type="button"
         >
-          <span className="absolute top-1.5 left-1.5">{day.dayIndex}</span>
+          {day.dayIndex}
           {day.isComplete ? (
-            <Check className="absolute right-1.5 bottom-1.5 size-3.5 opacity-80" />
-          ) : (
-            <span className="absolute right-1.5 bottom-1.5 text-nano opacity-70">
-              {day.isFuture
-                ? "—"
-                : `${day.completedCount}/${REQUIREMENT_COUNT}`}
-            </span>
-          )}
+            <Check className="absolute right-1 bottom-1 size-2.5" />
+          ) : null}
           {day.publicPhotoUrl || day.progressPhotoUrl ? (
             <Camera className="absolute top-1.5 right-1.5 size-2.5 opacity-70" />
           ) : null}
