@@ -19,11 +19,14 @@ describe("requestPair", () => {
     }
   });
 
-  it("finds the same pair from either of its bars", () => {
-    expect(requestPair(BEFORE_COUNT + 7)).toEqual(requestPair(7));
+  it("includes the picked bar in its pair, up to the last one", () => {
+    for (let index = 0; index < REQUESTS_PER_SECOND; index += 1) {
+      const { after, before } = requestPair(index);
+      expect([before, after]).toContain(index);
+    }
   });
 
-  it("keeps the unpaired last bar inside the chart", () => {
-    expect(requestPair(REQUESTS_PER_SECOND - 1).before).toBe(BEFORE_COUNT - 1);
+  it("finds the same pair from either of its bars", () => {
+    expect(requestPair(BEFORE_COUNT + 7)).toEqual(requestPair(7));
   });
 });

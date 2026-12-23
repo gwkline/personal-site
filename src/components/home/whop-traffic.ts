@@ -1,6 +1,6 @@
-/** 7k requests a minute is about 117 every second: one bar each. */
-export const REQUESTS_PER_SECOND = 117;
-export const BEFORE_COUNT = Math.floor(REQUESTS_PER_SECOND / 2);
+/** 7k requests a minute, rounded to an even count so every bar has a pair. */
+export const REQUESTS_PER_SECOND = 116;
+export const BEFORE_COUNT = REQUESTS_PER_SECOND / 2;
 const REMAINING_SHARE = 0.3;
 const OLD_AVERAGE = 100;
 /** Repeating offsets that sum to zero, so each side keeps its average. */
@@ -26,10 +26,7 @@ export const TRAFFIC: readonly TrafficBar[] = Array.from(
 
 /** The same request before and after the work, from either of its bars. */
 export const requestPair = (index: number) => {
-  const position = Math.min(
-    index >= BEFORE_COUNT ? index - BEFORE_COUNT : index,
-    BEFORE_COUNT - 1
-  );
+  const position = index % BEFORE_COUNT;
   const after = position + BEFORE_COUNT;
   return {
     after,
