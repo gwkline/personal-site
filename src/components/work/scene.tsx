@@ -6,14 +6,17 @@ import { cn } from "@/lib/utils";
 export const Scene = ({
   caption,
   children,
+  isFlush = false,
   title,
 }: {
   caption: ReactNode;
   children: ReactNode;
+  /** Lets the drawing run to the edge of the figure. */
+  isFlush?: boolean;
   title: string;
 }) => (
   <figure className="overflow-hidden rounded-xl border bg-card">
-    <div className="p-5 sm:p-8 lg:p-10">{children}</div>
+    <div className={cn(!isFlush && "p-5 sm:p-8 lg:p-10")}>{children}</div>
     <figcaption className="border-t px-5 py-4 text-muted-foreground text-sm leading-relaxed sm:px-8 lg:px-10">
       <span className="font-medium text-foreground">{title}.</span> {caption}
     </figcaption>
