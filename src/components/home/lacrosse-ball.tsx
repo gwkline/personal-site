@@ -25,7 +25,7 @@ const TOWER_FACE = { bottom: 0.88, halfWidth: 0.12, top: 0.1 };
 const prefersStill = () =>
   window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-const AT_REST: Ball = { isInTower: false, turn: 0, vx: 0, vy: 0, x: 0, y: 0 };
+const AT_REST: Ball = { hasHit: false, turn: 0, vx: 0, vy: 0, x: 0, y: 0 };
 
 interface Sample {
   time: number;
@@ -186,7 +186,7 @@ export const LacrosseBall = ({
     }
     place({
       ...ball.current,
-      isInTower: false,
+      hasHit: false,
       ...aimAt(ball.current, target),
     });
     roll();
@@ -207,7 +207,7 @@ export const LacrosseBall = ({
     samples.current.push({ time: event.timeStamp, x, y });
     place({
       ...ball.current,
-      isInTower: false,
+      hasHit: false,
       vx: 0,
       vy: 0,
       x: Math.min(layout.bench.width - RADIUS, Math.max(RADIUS, x)),

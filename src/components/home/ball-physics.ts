@@ -1,7 +1,7 @@
 /** Distances are CSS pixels inside the workbench; time is seconds. */
 export interface Ball {
-  /** Already touching the tower, so one throw counts as one hit. */
-  isInTower: boolean;
+  /** Already bounced off the tower: one throw is one hit. */
+  hasHit: boolean;
   /** Degrees. */
   turn: number;
   vx: number;
@@ -74,13 +74,12 @@ export const stepBall = (
   }
 
   const isRolling = next.y === rest && next.vy === 0;
-  const isTouching = isInside(next, bench.tower) && !isRolling;
-  const hit = isTouching && !ball.isInTower;
+  const hit = !(ball.hasHit || isRolling) && isInside(next, bench.tower);
   if (hit) {
     next.vx *= -TOWER_BOUNCE;
     next.vy = -TOWER_POP;
+    next.hasHit = true;
   }
-  next.isInTower = isTouching;
   next.turn += ((next.x - ball.x) / bench.radius) * (180 / Math.PI);
   return { ball: next, hit };
 };

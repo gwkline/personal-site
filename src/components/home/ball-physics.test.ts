@@ -16,7 +16,7 @@ const bench: Bench = {
   width: 1200,
 };
 const resting: Ball = {
-  isInTower: false,
+  hasHit: false,
   turn: 0,
   vx: 0,
   vy: 0,
@@ -44,6 +44,12 @@ describe("lacrosse ball", () => {
     expect(hits).toHaveLength(1);
     expect(hits[0]?.y).toBeGreaterThan(200);
     expect(hits[0]?.y).toBeLessThan(400);
+    expect(isResting(ball, bench)).toBe(true);
+  });
+
+  it("falls to the bench after landing on the roof", () => {
+    const { ball, hits } = play({ ...resting, x: 910, y: 20 }, 12);
+    expect(hits).toHaveLength(1);
     expect(isResting(ball, bench)).toBe(true);
   });
 
