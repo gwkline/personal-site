@@ -92,8 +92,7 @@ export const ProgressOverview = ({ days }: { days: ChallengeDay[] }) => {
                   label: "Miles",
                 },
               }}
-              initialDimension={{ height: 256, width: 360 }}
-              className="absolute inset-0 size-full min-h-0"
+              className="absolute inset-0 size-full min-h-0 overflow-hidden"
               size="fill"
             >
               <AreaChart
