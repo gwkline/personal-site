@@ -22,7 +22,8 @@ const SYSTEMS = [
     Panel: SoftwareFactory,
     name: "Software factory",
     note: "CI/CD and performance",
-    topics: "Oxlint migration, DataTable 2.0, upstream performance patches",
+    topics:
+      "Oxlint migration, DataTable 2.0, faster type checking in ts-pattern",
   },
 ] as const;
 

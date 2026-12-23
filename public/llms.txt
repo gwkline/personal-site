@@ -8,7 +8,7 @@
 
 ## Work
 
-- [GovDash Engineering](https://gavinkline.com/work/govdash-capture-cloud): Leading engineering and AI strategy at GovDash—from opportunity discovery and Capture to the Temporal platform running its agents.
+- [GovDash Engineering](https://gavinkline.com/work/govdash-capture-cloud): I lead engineering at GovDash and build its core systems: the agent runtime, the public API and MCP server, the software factory behind every change, and the frontend.
 - [Whop Marketplace](https://gavinkline.com/work/whop-backend): Built and scaled the backend behind a marketplace of 1M+ monthly active users, handling 7k requests/min and cutting core query latency by 70%.
 - [Gorjian Software Platform](https://gavinkline.com/work/gorjian-platform): Built an internal software platform unifying automated email outreach, distributed data enrichment, and fine-tuned AI replies.
 - [PM IVAS Mission Software](https://gavinkline.com/work/pm-ivas): Computer vision and telemetry tooling for mission reconnaissance, projecting live drone footage onto 2D planes with OpenCV and NumPy.

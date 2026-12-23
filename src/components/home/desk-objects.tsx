@@ -112,7 +112,7 @@ const Note = () => (
       make it faster:
     </span>
     <span className="mt-1.5 grid gap-1 whitespace-nowrap font-mono text-nano lg:text-micro">
-      <span>□ ts-pattern</span>
+      <span>☑ ts-pattern</span>
       <span>□ TypeScript</span>
       <span>□ Prisma</span>
     </span>
@@ -155,10 +155,11 @@ const OBJECTS = [
   {
     Art: Note,
     className: "z-10 h-21 w-22 lg:h-27 lg:w-27 -ml-3 mb-6 lg:mb-9 rotate-6",
-    href: "https://github.com/microsoft/TypeScript/pull/64722",
+    href: "https://github.com/gvergnaud/ts-pattern/releases/tag/v5.9.1",
     isPaper: true,
-    label: "Performance patches for TypeScript, on GitHub",
-    story: "Performance patches I’ve sent to the tools I use every day.",
+    label: "ts-pattern 5.9.1 release notes, on GitHub",
+    story:
+      "My faster type checking shipped in ts-pattern 5.9.1. TypeScript and Prisma are still proposals.",
   },
 ] as const;
 
