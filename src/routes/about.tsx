@@ -1,145 +1,96 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { ArrowUpRight, Download, Mail } from "lucide-react";
 
+import { pageTitleVariants } from "@/components/page-header";
 import { Button } from "@/components/ui/button";
-import { Dither } from "@/components/ui/dither";
-import { MonoLabel } from "@/components/ui/mono-label";
 import { getProjects } from "@/lib/projects";
 
-const skills = [
-  "Go",
-  "TypeScript",
-  "PostgreSQL",
-  "React",
-  "Python",
-  "Ruby on Rails",
-  "GraphQL",
-  "Redis",
-  "Docker",
-  "Node.js",
-];
-
-const ROLE_SEPARATOR = " @ ";
-
-/** A margin label on wide screens, a small heading above the copy below. */
-const Chapter = ({
-  children,
-  id,
-  label,
-  title,
-}: {
-  children: React.ReactNode;
-  id: string;
-  label: string;
-  title: string;
-}) => (
-  <section
-    aria-labelledby={`${id}-title`}
-    className="grid scroll-mt-24 gap-5 border-t py-10 sm:py-14 lg:grid-cols-[12rem_minmax(0,1fr)] lg:gap-12"
-    id={id}
-  >
-    <MonoLabel
-      className="lg:sticky lg:top-24 lg:self-start"
-      tone="primary"
-      tracking="eyebrow"
-    >
-      {label}
-    </MonoLabel>
-    <div className="max-w-article space-y-6">
-      <h2
-        className="font-heading font-semibold text-3xl sm:text-4xl"
-        id={`${id}-title`}
-      >
-        {title}
-      </h2>
-      {children}
-    </div>
-  </section>
-);
+const highlights: Record<string, string> = {
+  "gorjian-platform":
+    "I built internal tools in Go and React and automated the acquisitions team’s email outreach.",
+  "govdash-capture-cloud":
+    "I built a system that finds and recommends new contract opportunities in under five minutes.",
+  "pm-ivas": "I used Python and OpenCV to turn drone footage into flat maps.",
+  "whop-backend":
+    "I tuned PostgreSQL queries to cut response times by 70% across ten key marketplace transactions.",
+};
 
 const Career = () => {
   const roles = getProjects().filter((project) => project.type === "work");
   return (
-    <ol>
-      {roles.map((project) => {
-        const [role, company] = project.role.split(ROLE_SEPARATOR);
-        return (
-          <li key={project.slug}>
-            <Link
-              className="group/role relative isolate grid gap-1 border-t py-4 [--dither-gain:0] hover:[--dither-gain:1] focus-visible:[--dither-gain:1] sm:grid-cols-[9rem_minmax(0,1fr)_auto] sm:items-baseline sm:gap-6"
-              params={{ slug: project.slug }}
-              to="/work/$slug"
-            >
-              <Dither
-                density={0.42}
-                from="90deg"
-                reach={0.45}
-                shape="linear"
-                strength="soft"
-              />
-              <MonoLabel render={<span />} tracking="label">
-                {project.period}
-              </MonoLabel>
-              <span>
-                <span className="block font-heading font-semibold text-xl transition-colors duration-base group-hover/role:text-primary">
-                  {company ?? project.title}
+    <section
+      id="career"
+      className="scroll-mt-24"
+      aria-labelledby="career-title"
+    >
+      <h2 id="career-title" className="mb-5 font-medium text-2xl sm:text-3xl">
+        Career
+      </h2>
+      <ol className="divide-y border-y">
+        {roles.map((project) => {
+          const [role, company] = project.role.split(" @ ");
+          return (
+            <li key={project.slug}>
+              <Link
+                className="group grid grid-cols-[1fr_auto] items-baseline gap-x-4 gap-y-2 py-5 sm:py-6 md:grid-cols-[11rem_1fr_auto] lg:grid-cols-[11rem_1fr_1.4fr_auto] lg:gap-x-8"
+                params={{ slug: project.slug }}
+                to="/work/$slug"
+              >
+                <span className="font-mono text-xs text-muted-foreground">
+                  {project.period}
                 </span>
-                <span className="block text-muted-foreground text-sm">
-                  {role}
+                <span className="col-start-1 md:col-start-2">
+                  <span className="block text-xl font-medium transition-colors group-hover:text-info">
+                    {company ?? project.title}
+                  </span>
+                  <span className="text-sm text-muted-foreground">{role}</span>
                 </span>
-              </span>
-              <ArrowUpRight className="hidden size-4 text-muted-foreground transition-[color,transform] duration-base group-hover/role:translate-x-0.5 group-hover/role:-translate-y-0.5 group-hover/role:text-primary sm:block" />
-            </Link>
-          </li>
-        );
-      })}
-      <li className="grid gap-1 border-y py-4 sm:grid-cols-[9rem_minmax(0,1fr)] sm:items-baseline sm:gap-6">
-        <MonoLabel render={<span />} tracking="label">
-          Before that
-        </MonoLabel>
-        <span>
-          <span className="block font-heading font-semibold text-xl">
-            Syracuse University
-          </span>
-          <span className="block text-muted-foreground text-sm">
-            B.S. Computer Science · Division I Men&apos;s Lacrosse
-          </span>
-        </span>
-      </li>
-    </ol>
+                <span className="col-span-2 max-w-lg text-sm leading-relaxed text-muted-foreground md:col-span-1 md:col-start-2 lg:col-start-3">
+                  {highlights[project.slug] ?? project.summary}
+                </span>
+                <ArrowUpRight className="col-start-2 md:col-start-3 lg:col-start-4 row-start-1 size-4 self-center text-muted-foreground transition-[color,transform] duration-base group-hover:text-info motion-safe:group-hover:translate-x-0.5 motion-safe:group-hover:-translate-y-0.5" />
+              </Link>
+            </li>
+          );
+        })}
+      </ol>
+    </section>
   );
 };
 
 const AboutPage = () => (
-  <div className="pb-8">
-    <header className="relative isolate pb-12 sm:pb-20">
-      <Dither
-        block={4}
-        density={0.6}
-        from="100% 0%"
-        reach={0.32}
-        strength="default"
-      />
-      <MonoLabel tone="primary" tracking="eyebrow">
-        About Gavin
-      </MonoLabel>
-      <h1 className="mt-6 max-w-4xl font-heading font-semibold text-4xl text-balance sm:text-5xl md:text-6xl">
-        I lead engineering teams, and I still write{" "}
-        <span className="text-primary">most of the code.</span>
-      </h1>
-      <p className="mt-8 max-w-2xl text-lg text-muted-foreground leading-relaxed sm:text-xl">
-        I&apos;m a software engineer and engineering leader who cares deeply
-        about the craft of building products that matter.
-      </p>
-      <div className="mt-8 flex flex-wrap gap-3">
+  <div className="mx-auto max-w-5xl space-y-12 sm:space-y-16">
+    <header
+      className="grid gap-6 lg:grid-cols-[2fr_3fr] lg:gap-x-16 lg:gap-y-5"
+      id="background"
+    >
+      <h1 className={pageTitleVariants({ size: "lg" })}>I’m Gavin Kline.</h1>
+      <div className="space-y-4 lg:col-start-2 lg:row-span-2 lg:pt-2">
+        <p className="text-xl leading-relaxed text-pretty sm:text-2xl">
+          I earned my computer science degree at Syracuse in three years while
+          playing Division I lacrosse.
+        </p>
+        <p
+          className="scroll-mt-24 text-base leading-relaxed text-muted-foreground sm:text-lg"
+          id="working-style"
+        >
+          I still like being on the field. At GovDash, I lead a team of 20
+          engineers and write code alongside them.{" "}
+          <span className="scroll-mt-24" id="toolkit">
+            I designed our agent platform in TypeScript and Temporal so
+            customers can put recurring work on a schedule.
+          </span>
+        </p>
+      </div>
+      <div className="flex flex-wrap gap-2 lg:self-start">
         <Button
           nativeButton={false}
           render={
             <a aria-label="Email me" href="mailto:hello@gavinkline.com" />
           }
+          size="lg"
         >
-          <Mail className="size-4" />
-          Email me
+          <Mail /> Email me
         </Button>
         <Button
           nativeButton={false}
@@ -147,78 +98,16 @@ const AboutPage = () => (
             <a aria-label="Download resume" download href="/resume.pdf" />
           }
           variant="outline"
+          size="lg"
         >
-          <Download className="size-4" />
-          Download resume
+          <Download /> Download resume
         </Button>
       </div>
     </header>
-
-    <Chapter
-      id="background"
-      label="01 · Background"
-      title="Across the stack and close to the work"
-    >
-      <p className="text-foreground text-xl leading-relaxed">
-        I graduated from Syracuse University with a B.S. in Computer Science in
-        three academic years while playing on the Division I Men&apos;s Lacrosse
-        team—the second-winningest program in NCAA history.
-      </p>
-      <p className="text-muted-foreground leading-relaxed">
-        Since then, I&apos;ve worked across the stack, from high-performance
-        backend systems to polished user interfaces. I&apos;m currently Head of
-        Engineering at GovDash, leading engineering for a 20-person organization
-        and defining our company-wide AI strategy. I architected our agent
-        execution platform and own product and technical strategy across
-        products including Capture and Discover.
-      </p>
-      <p className="text-muted-foreground leading-relaxed">
-        Previously, I built marketplace infrastructure at Whop supporting more
-        than 1M monthly active users, served as VP of Software Engineering at
-        Gorjian Acquisitions, and developed mission-critical software at CACI
-        Inc. for the PM IVAS program.
-      </p>
-    </Chapter>
-
-    <Chapter id="career" label="02 · Career" title="Where I've worked">
-      <Career />
-    </Chapter>
-
-    <Chapter
-      id="working-style"
-      label="03 · How I work"
-      title="Hands-on by default"
-    >
-      <blockquote className="border-primary border-l-2 pl-5 font-heading font-medium text-2xl text-balance sm:text-3xl">
-        I lead teams, but I remain an individual contributor at heart.
-      </blockquote>
-      <p className="text-muted-foreground leading-relaxed">
-        I specialize in backend development, database design, and application
-        performance optimization. The features and optimizations I&apos;ve
-        shipped have driven millions of dollars in revenue. Even in management
-        and leadership roles, I thrive on hands-on engineering and consistently
-        serve as the top code contributor and lead reviewer on my teams.
-      </p>
-    </Chapter>
-
-    <Chapter id="toolkit" label="04 · Toolkit" title="Core technologies">
-      <p className="text-muted-foreground leading-relaxed">
-        The tools I reach for most often when turning product ideas into
-        dependable systems.
-      </p>
-      <ul className="flex flex-wrap gap-x-5 gap-y-2 font-heading font-semibold text-2xl sm:text-3xl">
-        {skills.map((skill) => (
-          <li
-            className="after:ml-5 after:text-primary after:content-['/'] last:after:hidden"
-            key={skill}
-          >
-            {skill}
-          </li>
-        ))}
-      </ul>
-    </Chapter>
+    <Career />
   </div>
 );
+
 export const Route = createFileRoute("/about")({
   component: AboutPage,
   head: () => ({

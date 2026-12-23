@@ -18,7 +18,7 @@ export const Route = createFileRoute("/75-hard")({
       },
       {
         content:
-          "Follow my 75 Hard daily log while I train for the NYC Marathon and get ready for my wedding.",
+          "My 75 Hard log from July to September 2026, when I trained for the NYC Marathon and prepared for my wedding.",
         property: "og:description",
       },
       { content: "website", property: "og:type" },
