@@ -33,6 +33,10 @@ const COURSE: Point[] = [
   [657, 94],
 ];
 
+// Math.hypot differs in its last digits between Node and browsers, which
+// breaks hydration unless the results are rounded.
+const round = (value: number) => Math.round(value * 100) / 100;
+
 const buildRoute = (width: number) => {
   const points = COURSE.map(([x, y]) => [(x * width) / WIDTH, y] as const);
   let length = 0;
@@ -51,7 +55,10 @@ const buildRoute = (width: number) => {
       return points.at(-1) ?? points[0];
     }
     const t = 1 - (segment.end - position) / segment.distance;
-    return [segment.left + segment.dx * t, segment.top + segment.dy * t];
+    return [
+      round(segment.left + segment.dx * t),
+      round(segment.top + segment.dy * t),
+    ];
   };
   return { at, path: points.map((p) => p.join(",")).join(" "), width };
 };
@@ -203,7 +210,7 @@ export const MarathonCourseGraphic = ({
             ...markers
               .slice(Math.max(i - 1, 0), i + 2)
               .filter((point) => point !== markers[i])
-              .map(([px, py]) => Math.hypot(px - cx, py - cy) / 2)
+              .map(([px, py]) => round(Math.hypot(px - cx, py - cy) / 2))
           );
           return (
             <g
