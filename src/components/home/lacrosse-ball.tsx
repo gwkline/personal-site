@@ -254,13 +254,11 @@ export const LacrosseBall = ({
         }
         window.cancelAnimationFrame(frame.current);
         event.currentTarget.setPointerCapture(event.pointerId);
-        samples.current = [];
+        const x = event.clientX - layout.stage.left;
+        const y = event.clientY - layout.stage.top;
+        samples.current = [{ time: event.timeStamp, x, y }];
         wasDragged.current = false;
-        grab.current = {
-          moved: false,
-          x: event.clientX - layout.stage.left,
-          y: event.clientY - layout.stage.top,
-        };
+        grab.current = { moved: false, x, y };
       }}
       onPointerMove={drag}
       onPointerUp={release}
