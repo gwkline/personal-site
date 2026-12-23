@@ -15,6 +15,7 @@ import {
   CommentsSidebar,
   useCommentSidebar,
 } from "@/components/comments-sidebar";
+import { LiveStats, PresenceHeartbeat } from "@/components/live-stats";
 import { Navbar } from "@/components/nav";
 import { ThemeProvider } from "@/components/theme-provider";
 import { Container, containerVariants } from "@/components/ui/container";
@@ -68,13 +69,13 @@ const SiteContent = ({ children }: { children: React.ReactNode }) => {
         {children}
       </main>
       {isImmersiveRoute ? null : (
-        <footer className="mt-8 border-t bg-card/35 py-8">
+        <footer className="mt-16 border-t py-6">
           <Container
-            className="flex flex-col gap-2 text-muted-foreground text-xs sm:flex-row sm:items-center sm:justify-between"
+            className="flex flex-col gap-3 text-muted-foreground text-xs sm:flex-row sm:items-center sm:justify-between"
             padding="gutter"
           >
-            <p className="font-mono uppercase tracking-tag">Built with care</p>
             <p>© 2001–{new Date().getFullYear()} Gavin Kline</p>
+            <LiveStats />
           </Container>
         </footer>
       )}
@@ -100,6 +101,7 @@ const RootDocument = ({ children }: { children: React.ReactNode }) => {
         >
           <TooltipProvider>
             <WebMcpProvider />
+            <PresenceHeartbeat />
             <CommentSidebarProvider>
               <div className="flex h-(--app-height,100dvh) bg-background">
                 <div

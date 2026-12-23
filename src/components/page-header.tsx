@@ -5,15 +5,15 @@ import { MonoLabel } from "@/components/ui/mono-label";
 import { Separator } from "@/components/ui/separator";
 import { cn } from "@/lib/utils";
 
-const pageTitleVariants = cva("font-heading font-semibold text-balance", {
+const pageTitleVariants = cva("font-heading font-medium text-balance", {
   defaultVariants: {
     size: "default",
   },
   variants: {
     size: {
       default: "text-4xl sm:text-5xl",
-      detail: "text-4xl sm:text-5xl md:text-6xl",
-      lg: "text-5xl sm:text-6xl md:text-7xl",
+      detail: "text-4xl sm:text-5xl",
+      lg: "text-5xl sm:text-6xl lg:text-7xl",
     },
   },
 });
@@ -25,7 +25,7 @@ export const Eyebrow = ({
   children: React.ReactNode;
   className?: string;
 }) => (
-  <MonoLabel className={className} tone="primary" tracking="eyebrow">
+  <MonoLabel className={className} tracking="eyebrow">
     {children}
   </MonoLabel>
 );
@@ -46,10 +46,10 @@ export const PageHeader = ({
 } & VariantProps<typeof pageTitleVariants>) => (
   <>
     <header className="flex flex-col justify-between gap-8 sm:flex-row sm:items-start">
-      <div className="max-w-2xl space-y-5">
+      <div className="max-w-3xl space-y-4">
         {eyebrow ? <Eyebrow>{eyebrow}</Eyebrow> : null}
         <h1 className={cn(pageTitleVariants({ size }))}>{title}</h1>
-        <p className="max-w-xl text-lg leading-relaxed text-muted-foreground sm:text-xl">
+        <p className="max-w-xl text-base leading-relaxed text-muted-foreground sm:text-lg">
           {description}
         </p>
         {children}

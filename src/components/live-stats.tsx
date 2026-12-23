@@ -1,16 +1,13 @@
 import { useMutation, useQuery } from "convex/react";
-import { Activity, MessageCircle } from "lucide-react";
 import { useRef, useEffect } from "react";
 
 import { useCommentSidebar } from "@/components/comments-sidebar";
 import { Button } from "@/components/ui/button";
-import { MonoLabel } from "@/components/ui/mono-label";
 import {
   Tooltip,
   TooltipContent,
   TooltipTrigger,
 } from "@/components/ui/tooltip";
-import { cn } from "@/lib/utils";
 
 import { api } from "../../convex/_generated/api";
 
@@ -23,7 +20,8 @@ const generateSessionId = () => {
   localStorage.setItem("session-id", id);
   return id;
 };
-const usePresence = () => {
+/** Heartbeat for the whole app; mounted once so routes without a footer count. */
+export const PresenceHeartbeat = () => {
   const heartbeat = useMutation(api.presence.heartbeat);
   const sessionIdRef = useRef<string | null>(null);
   useEffect(() => {
@@ -38,72 +36,55 @@ const usePresence = () => {
     }, 15_000);
     return () => clearInterval(interval);
   }, [heartbeat]);
+  return null;
 };
-export const LiveStatsNav = () => {
+const Count = ({ children }: { children: number }) => (
+  <span className="font-mono text-foreground tabular-nums">{children}</span>
+);
+export const LiveStats = () => {
   const stats = useQuery(api.presence.getStats);
   const recentComments = useQuery(api.comments.listRecent, { limit: 5 });
   const { toggle, isOpen } = useCommentSidebar();
-  usePresence();
+  const commentCount = recentComments?.length ?? 0;
   return (
-    <div className="flex items-center gap-1" data-testid="live-stats-nav">
+    <div
+      className="flex flex-wrap items-center gap-x-5 gap-y-2 text-muted-foreground text-xs"
+      data-testid="live-stats-nav"
+    >
       <Tooltip>
         <TooltipTrigger
-          render={
-            <div className="flex cursor-help items-center gap-1.5 rounded-md px-2 py-1 text-xs" />
-          }
+          render={<div className="flex cursor-help items-center gap-1.5" />}
         >
-          <span className="relative flex size-2">
-            <span className="absolute inline-flex size-full animate-ping rounded-full bg-chart-2 opacity-75" />
-            <span className="relative inline-flex size-2 rounded-full bg-chart-2" />
-          </span>
-          <MonoLabel className="tabular-nums" render={<span />} tone="inherit">
-            {stats?.activeUsers ?? 0}
-          </MonoLabel>
-          <span className="hidden text-muted-foreground lg:inline">online</span>
+          <span
+            aria-hidden="true"
+            className="mr-0.5 size-1.5 rounded-full bg-primary"
+          />
+          <Count>{stats?.activeUsers ?? 0}</Count>
+          online
         </TooltipTrigger>
         <TooltipContent>Users active in the last 30 seconds</TooltipContent>
       </Tooltip>
 
-      <div className="hidden lg:block">
-        <Tooltip>
-          <TooltipTrigger
-            render={
-              <div className="flex cursor-help items-center gap-1.5 rounded-md px-2 py-1 text-muted-foreground text-xs" />
-            }
-          >
-            <Activity className="size-3" />
-            <MonoLabel
-              className="tabular-nums"
-              render={<span />}
-              tone="inherit"
-            >
-              {stats?.totalSessions ?? 0}
-            </MonoLabel>
-            <span className="hidden sm:inline">visitors</span>
-          </TooltipTrigger>
-          <TooltipContent>Total unique sessions all-time</TooltipContent>
-        </Tooltip>
-      </div>
+      <Tooltip>
+        <TooltipTrigger
+          render={<div className="flex cursor-help items-center gap-1.5" />}
+        >
+          <Count>{stats?.totalSessions ?? 0}</Count>
+          visitors
+        </TooltipTrigger>
+        <TooltipContent>Total unique sessions all-time</TooltipContent>
+      </Tooltip>
 
       <Button
-        className={cn(
-          "gap-1.5 text-xs",
-          isOpen ? "bg-accent text-accent-foreground" : null
-        )}
+        aria-expanded={isOpen}
+        className="-mx-2.5 font-normal"
         onClick={toggle}
         size="sm"
         variant="ghost"
       >
-        <MessageCircle className="size-3.5" />
-        <MonoLabel
-          className="hidden tabular-nums sm:inline"
-          render={<span />}
-          tone="inherit"
-        >
-          {recentComments?.length ?? 0}
-        </MonoLabel>
-        <span className="hidden lg:inline">
-          {recentComments?.length === 1 ? "comment" : "comments"}
+        <span className="flex items-center gap-1.5 text-xs">
+          <Count>{commentCount}</Count>
+          {commentCount === 1 ? "comment" : "comments"}
         </span>
       </Button>
     </div>

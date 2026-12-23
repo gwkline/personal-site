@@ -232,7 +232,7 @@ const SidebarReplyItem = ({ reply }: { reply: Doc<"comments"> }) => {
     }
   };
   return (
-    <div className="group flex items-start gap-2 rounded border-l-2 border-l-primary/20 bg-muted/30 p-2">
+    <div className="group flex items-start gap-2 rounded border-l-2 bg-muted/30 p-2">
       <Avatar className="size-5 shrink-0">
         <AvatarImage alt={reply.userName} src={reply.userImage} />
         <AvatarFallback className="text-nano">
@@ -329,7 +329,7 @@ const SidebarCommentItem = ({
     ? `on "${formatPostSlug(comment.postSlug)}"`
     : "in Guestbook";
   return (
-    <Card className="group w-full gap-0 py-0 text-left" variant="interactive">
+    <Card className="group w-full gap-0 py-0 text-left">
       <div className="flex items-start">
         <button
           className="flex min-w-0 flex-1 cursor-pointer items-start gap-2 p-3 pr-1 text-left"
@@ -358,7 +358,7 @@ const SidebarCommentItem = ({
             <span className="mt-1 block text-left text-sm leading-relaxed">
               {comment.content}
             </span>
-            <span className="mt-1.5 block text-left text-primary/80 text-xs">
+            <span className="mt-1.5 block text-left text-muted-foreground text-xs">
               {locationLabel}
             </span>
           </span>
@@ -437,7 +437,7 @@ const GlobalCommentForm = () => {
         type="submit"
       >
         {isSubmitting ? <Loader2 className="size-3 animate-spin" /> : null}
-        Post Comment
+        Post comment
       </Button>
     </form>
   );
@@ -477,7 +477,7 @@ export const CommentsSidebar = () => {
   return (
     <aside
       className={cn(
-        "fixed top-16 right-0 z-40 h-[calc(var(--app-height,100dvh)-4rem)] border-l bg-card/96 shadow-dialog backdrop-blur-xl transition-transform duration-base ease-in-out",
+        "fixed top-16 right-0 z-40 h-[calc(var(--app-height,100dvh)-4rem)] border-l bg-background transition-transform duration-base ease-in-out",
         isOpen ? "translate-x-0" : "translate-x-full",
         isMobile && "w-full"
       )}
@@ -491,7 +491,7 @@ export const CommentsSidebar = () => {
           onMouseDown={handleMouseDown}
           type="button"
         >
-          <span className="flex h-10 w-3 items-center justify-center rounded-full border bg-muted shadow-card">
+          <span className="flex h-10 w-3 items-center justify-center rounded-full border bg-background">
             <GripVertical className="size-3 text-muted-foreground" />
           </span>
         </button>
@@ -502,7 +502,7 @@ export const CommentsSidebar = () => {
         <div className="flex items-center justify-between border-b px-4 py-3">
           <div className="flex items-center gap-2">
             <MessageCircle className="size-4" />
-            <h2 className="font-medium text-sm">Activity Feed</h2>
+            <h2 className="font-medium text-sm">Comments</h2>
           </div>
           <Button onClick={close} size="icon-sm" variant="ghost">
             <X className="size-4" />

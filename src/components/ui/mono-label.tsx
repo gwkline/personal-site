@@ -5,7 +5,7 @@ import type { VariantProps } from "class-variance-authority";
 
 import { cn } from "@/lib/utils";
 
-const monoLabelVariants = cva("font-mono font-medium uppercase", {
+const monoLabelVariants = cva("font-normal", {
   defaultVariants: {
     size: "default",
     tone: "muted",
@@ -13,18 +13,19 @@ const monoLabelVariants = cva("font-mono font-medium uppercase", {
   },
   variants: {
     size: {
-      default: "text-micro",
+      default: "text-xs",
       xs: "text-nano",
     },
     tone: {
       inherit: "",
       muted: "text-muted-foreground",
-      primary: "text-primary",
+      /** Kept for callers; labels no longer carry the accent. */
+      primary: "text-muted-foreground",
     },
     tracking: {
-      eyebrow: "tracking-eyebrow",
-      label: "tracking-label",
-      tag: "tracking-tag",
+      eyebrow: "font-sans tracking-eyebrow",
+      label: "font-mono tracking-label",
+      tag: "font-mono tracking-tag",
     },
   },
 });
