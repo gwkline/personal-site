@@ -27,14 +27,19 @@ const routeApi = getRouteApi("/");
 const GITHUB_USERNAME = "gwkline";
 
 /** What each highlighted project changed, and the drawing that shows it. */
-const CHAPTERS: Record<string, { outcome: string; scene: React.ReactNode }> = {
+const CHAPTERS: Record<
+  string,
+  { outcome: string; scene: React.ReactNode; summary?: string }
+> = {
   "gorjian-platform": {
     outcome: "Outreach that gets replies, on 85% less compute.",
     scene: <GorjianScene />,
   },
   "govdash-capture-cloud": {
-    outcome: "Federal contracts matched to customers in under five minutes.",
+    outcome: "Agents you can interrupt, and the platform that ships them.",
     scene: <GovDashScene />,
+    summary:
+      "My 2026: the agent runtime, a public API and MCP server, and the CI/CD that keeps all of it fast.",
   },
   "whop-backend": {
     outcome: "Backend scale for over 1M monthly users, 70% faster at the core.",
@@ -171,7 +176,7 @@ export const Route = createFileRoute("/")({
       { title: "Gavin Kline" },
       {
         content:
-          "Head of Engineering at GovDash. I architect AI agent systems, lead the team shipping them, and still write code every day.",
+          "I’m Gavin. I run engineering at GovDash, live in New York, and build games, shaders and a commit tower on the side.",
         name: "description",
       },
       {
@@ -180,7 +185,7 @@ export const Route = createFileRoute("/")({
       },
       {
         content:
-          "Head of Engineering at GovDash. Selected systems, interactive experiments, and field notes.",
+          "My workbench: a year of commits to throw a ball at, side projects, and the systems I build at GovDash.",
         property: "og:description",
       },
       { content: "website", property: "og:type" },

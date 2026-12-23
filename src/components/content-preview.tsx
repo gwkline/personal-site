@@ -49,7 +49,11 @@ export const FeaturedProject = ({
   outcome,
   project,
   scene,
-}: ProjectPreviewProps) => (
+  summary,
+}: ProjectPreviewProps & {
+  /** Said beside the claim, in place of the project's numbers. */
+  summary?: string;
+}) => (
   <article className={PROJECT_SURFACE}>
     <div className="grid gap-5 p-5 sm:p-8 lg:gap-9 lg:px-7 lg:py-8">
       <ProjectByline project={project} />
@@ -57,11 +61,17 @@ export const FeaturedProject = ({
         <h3 className="max-w-2xl font-heading font-semibold text-2xl text-balance sm:text-4xl lg:text-5xl">
           {outcome}
         </h3>
-        <dl className="grid grid-cols-2 gap-6">
-          {project.metrics.slice(0, 2).map((metric) => (
-            <Metric key={metric.label} metric={metric} />
-          ))}
-        </dl>
+        {summary ? (
+          <p className="text-pretty text-muted-foreground leading-relaxed sm:text-lg">
+            {summary}
+          </p>
+        ) : (
+          <dl className="grid grid-cols-2 gap-6">
+            {project.metrics.slice(0, 2).map((metric) => (
+              <Metric key={metric.label} metric={metric} />
+            ))}
+          </dl>
+        )}
       </div>
     </div>
     <SceneSlot>{scene}</SceneSlot>

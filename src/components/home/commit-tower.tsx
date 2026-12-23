@@ -1,4 +1,5 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useImperativeHandle, useRef } from "react";
+import type { Ref } from "react";
 
 import {
   DITHER_FRAGMENT_SHADER,
@@ -31,6 +32,17 @@ const SWAY_SPEED = 0.35;
 /** Where on the lit block, out from the tower's axis, its label attaches. */
 const LABEL_REACH = 0.35;
 const BYTE = 255;
+/** How hard a thrown ball turns the tower, and how fast that dies away. */
+const STRIKE_SPIN = 0.3;
+const STRIKE_DECAY = 0.9;
+
+export interface TowerHandle {
+  /**
+   * Knocks the tower round at a point on its canvas, in CSS pixels, and says
+   * which day was hit. `null` when no tower is drawn.
+   */
+  strike: (x: number, y: number, direction: number) => number | null;
+}
 
 interface TowerPalette {
   /** Four tones, shadow to lit, as flat sRGB triples. */
@@ -93,6 +105,7 @@ const projectDay = (
     ((size.height / 2) * TOWER_CAMERA.zoom) /
     (TOWER_CAMERA.distance - y * sin - toward * cos);
   return {
+    toward,
     x: size.width / 2 + across * scale,
     y: size.height / 2 - (y * cos - toward * sin) * scale,
   };
@@ -229,6 +242,8 @@ const startTower = (
   let palette = LIGHT_PALETTE;
   let pop = 0;
   let selected = -1;
+  let strikeSpin = 0;
+  let view = { elevation: TOWER_CAMERA.elevation as number, spin: angle };
   const picked = new Uint8Array(4);
   const startedAt = performance.now();
 
@@ -276,6 +291,8 @@ const startTower = (
     const sway = Math.sin(seconds * SWAY_SPEED) * SWAY_RANGE;
     angle +=
       shortestTurn(angle, facing + sway) * (reducedMotion ? 1 : TURN_EASING);
+    angle += strikeSpin;
+    strikeSpin *= STRIKE_DECAY;
 
     const targetX =
       pointer.active && !reducedMotion ? (pointer.x / width - 0.5) * 2 : 0;
@@ -286,6 +303,7 @@ const startTower = (
 
     const spin = angle - orbit.x * ORBIT_RANGE;
     const elevation = TOWER_CAMERA.elevation + orbit.y * 0.12;
+    view = { elevation, spin };
     const lit = selected < 0 ? days.length - 1 : selected;
     pop += (1 - pop) * (reducedMotion ? 1 : POP_EASING);
     const spot = projectDay(lit, { elevation, spin }, { height, width });
@@ -471,6 +489,25 @@ const startTower = (
         drawOnce();
       }
     },
+    strike: (x: number, y: number, direction: number) => {
+      let nearest = 0;
+      let distance = Number.POSITIVE_INFINITY;
+      for (const index of days.keys()) {
+        const spot = projectDay(index, view, { height, width });
+        const reach = Math.hypot(spot.x - x, spot.y - y);
+        if (spot.toward > 0 && reach < distance) {
+          distance = reach;
+          nearest = index;
+        }
+      }
+      // A mouse left resting on the tower must not take the hit day back.
+      pointer.active = false;
+      hovered = -1;
+      if (!reducedMotion) {
+        strikeSpin = direction * STRIKE_SPIN;
+      }
+      return nearest;
+    },
   };
 };
 
@@ -482,17 +519,28 @@ export const CommitTower = ({
   className,
   days,
   onPick,
+  ref,
   selected,
 }: {
   className?: string;
   days: readonly TowerDay[] | null;
   /** Must be stable: a new function restarts the tower. */
   onPick: (index: number) => void;
+  ref?: Ref<TowerHandle>;
   selected: number | null;
 }) => {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const labelRef = useRef<HTMLDivElement>(null);
   const towerRef = useRef<ReturnType<typeof startTower>>(null);
+
+  useImperativeHandle(
+    ref,
+    () => ({
+      strike: (x, y, direction) =>
+        towerRef.current?.strike(x, y, direction) ?? null,
+    }),
+    []
+  );
 
   useEffect(() => {
     const canvas = canvasRef.current;
