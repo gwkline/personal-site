@@ -83,7 +83,12 @@ export const getRequest = (
 ): string => {
   if (surface === "mcp") {
     return JSON.stringify(
-      { method: "tools/call", params: { arguments: args, name: tool } },
+      {
+        id: 1,
+        jsonrpc: "2.0",
+        method: "tools/call",
+        params: { arguments: args, name: tool },
+      },
       null,
       INDENT
     );
