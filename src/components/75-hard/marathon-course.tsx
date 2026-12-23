@@ -225,11 +225,14 @@ export const MarathonCourseGraphic = ({
                   onSelectDay(day.dayIndex);
                 }
                 const step = ARROW_STEPS[event.key];
-                const target = step && days[i + step];
-                if (!target || target.isFuture) {
+                if (!step || event.altKey || event.ctrlKey || event.metaKey) {
                   return;
                 }
                 event.preventDefault();
+                const target = days[i + step];
+                if (!target || target.isFuture) {
+                  return;
+                }
                 onSelectDay(target.dayIndex);
                 const { nextElementSibling, previousElementSibling } =
                   event.currentTarget;
