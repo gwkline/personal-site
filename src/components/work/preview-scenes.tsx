@@ -1,124 +1,16 @@
 import { Check, CornerDownRight, Mail, MailOpen, Reply } from "lucide-react";
 import { useId } from "react";
-import type { ComponentType, CSSProperties, ReactNode } from "react";
+import type { ComponentType, CSSProperties } from "react";
 
 import { cn } from "@/lib/utils";
 
-import { exampleOpportunity, rankedExamples } from "./example-opportunity";
-import type { RankedExample } from "./example-opportunity";
+import { GovDashPreview } from "./govdash-preview";
+import { delay, HOVER, Plate } from "./preview-parts";
+import type { MotionStyle } from "./preview-parts";
 
 /* Every scene fills its frame and assembles when the frame becomes active:
  * the frame carries `data-active`, which starts the `scene-*` animations in
  * work-motion.css. Hovering the surrounding `group/stage` adds a second beat. */
-
-/** Eases a piece to its hovered state, and back. */
-const HOVER = "transition duration-slow ease-out";
-const PERCENT = 100;
-
-type MotionStyle = CSSProperties &
-  Partial<Record<"--delay" | "--from" | "--was", string>>;
-
-const delay = (ms: number): MotionStyle => ({ "--delay": `${ms}ms` });
-
-const Plate = ({
-  children,
-  className,
-  style,
-}: {
-  children: ReactNode;
-  className?: string;
-  style?: MotionStyle;
-}) => (
-  <div
-    className={cn(
-      "overflow-hidden rounded-xl border bg-raised shadow-raised inset-shadow-highlight",
-      className
-    )}
-    style={style}
-  >
-    {children}
-  </div>
-);
-
-const shownExamples = rankedExamples.slice(0, 4);
-
-/** How many rows down a result sat while the list was in posting order. */
-const getRowsMoved = (row: RankedExample, position: number): number =>
-  shownExamples.filter(({ posted }) => posted < row.posted).length - position;
-
-/** Lets the list be read in posting order before it sorts. */
-const SORT_DELAY = 500;
-
-/** The notice was posted last. The list sorts, and it slides to the top. */
-const GovDashPreview = () => (
-  <div className="absolute inset-0">
-    <Plate
-      className={cn(
-        "absolute top-[8%] left-[6%] w-[80%] p-4 scene-rise sm:w-[56%] sm:p-5 motion-safe:group-hover/stage:-translate-y-1",
-        HOVER
-      )}
-    >
-      <p className="font-mono text-micro text-muted-foreground">
-        Notice {exampleOpportunity.notice}
-      </p>
-      <p className="mt-2 font-medium text-sm">{exampleOpportunity.title}</p>
-      <p className="mt-2 hidden text-muted-foreground text-xs leading-relaxed sm:block">
-        The agency seeks a contractor to migrate and support its health records
-        system across regional facilities.
-      </p>
-    </Plate>
-    <Plate
-      className={cn(
-        "scene-rise absolute right-[6%] bottom-[8%] w-[80%] sm:w-[72%] motion-safe:group-hover/stage:translate-y-1",
-        HOVER
-      )}
-      style={delay(120)}
-    >
-      <p className="relative z-20 border-b bg-raised px-4 py-3 font-medium text-xs sm:px-5">
-        Recommended
-      </p>
-      <ol>
-        {shownExamples.map((row, position) => (
-          <li
-            className={cn(
-              "scene-from grid grid-cols-[1rem_minmax(0,1fr)_22%] items-center gap-3 border-b px-4 py-2.5 text-xs last:border-b-0 max-sm:last:hidden sm:px-5 sm:py-3.5",
-              row.tracked
-                ? "relative z-10 bg-[color-mix(in_oklab,var(--tone)_14%,var(--raised))] font-medium text-foreground"
-                : "bg-raised text-muted-foreground"
-            )}
-            key={row.title}
-            style={
-              {
-                ...delay(SORT_DELAY),
-                "--from": `0, ${getRowsMoved(row, position) * PERCENT}%`,
-              } as MotionStyle
-            }
-          >
-            <span
-              className={cn("scene-fade", row.tracked && "text-(--tone-ink)")}
-              style={delay(SORT_DELAY + 700)}
-            >
-              {position + 1}
-            </span>
-            <span className="truncate">{row.title}</span>
-            <span className="h-1 rounded-full bg-fill-2">
-              <span
-                className={cn(
-                  "scene-grow block h-full origin-left rounded-full",
-                  row.tracked ? "bg-(--tone)" : "bg-fill-4"
-                )}
-                style={{
-                  ...delay(SORT_DELAY + 700 + position * 80),
-                  width: `${row.fit * PERCENT}%`,
-                }}
-              />
-            </span>
-          </li>
-        ))}
-      </ol>
-    </Plate>
-  </div>
-);
 
 const SAMPLES = 56;
 const CHANGE_AT = 28;
