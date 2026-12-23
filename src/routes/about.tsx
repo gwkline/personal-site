@@ -1,5 +1,12 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { ArrowUpRight, Box, Download, Mail } from "lucide-react";
+import {
+  ArrowUpRight,
+  Box,
+  Download,
+  Mail,
+  MoveHorizontal,
+} from "lucide-react";
+import type { PointerEvent } from "react";
 import { useState } from "react";
 
 import { pageTitleVariants } from "@/components/page-header";
@@ -30,13 +37,23 @@ const webbing = pocket
   })
   .join(" ");
 
+const vertices = pocket.flat();
+const nodes = vertices.map((point) => `M${point}h0`).join("");
+// Each narrow row connects twice per vertex to each adjacent wide row.
+const edges = pocket.filter((_, i) => i % 2).flat().length * 4;
+
 const rim =
   "M-35 328 C-32 200 -120 145 -127 10 Q-130 -19 -102 -21 Q0 -35 102 -21 Q130 -19 127 10 C120 145 32 200 35 328 Q0 354 -35 328Z";
 const rail =
   "M-19 340 L-19 312 C-30 219 -116 135 -114 6 Q-114 -8 -99 -7 Q0 -21 99 -7 Q114 -8 114 6 C116 135 30 219 19 312 L19 340Z";
 
 const LacrosseHead = ({ wire }: { wire: boolean }) => (
-  <svg aria-hidden="true" className="w-full" viewBox="0 0 580 440" fill="none">
+  <svg
+    aria-hidden="true"
+    className="w-full motion-reduce:[--tilt-x:0] motion-reduce:[--tilt-y:0]"
+    viewBox="0 0 580 440"
+    fill="none"
+  >
     <defs>
       <pattern
         id="draft-grid"
@@ -76,130 +93,208 @@ const LacrosseHead = ({ wire }: { wire: boolean }) => (
       opacity={wire ? 1 : 0.35}
     />
     <rect width="580" height="440" fill="url(#backlight)" />
-    <g transform="translate(376 104) rotate(37)" strokeLinejoin="round">
-      <path
-        d="M-16 332V560H16V332Z"
-        fill={wire ? "none" : "url(#shaft)"}
-        className="stroke-foreground/60"
-      />
-      <path d="M-6 347V560M8 347V560" className="stroke-foreground/30" />
-      <path
-        d={`${rim} ${rail}`}
-        fillRule="evenodd"
-        transform="translate(-4 6)"
-        className={wire ? "stroke-info" : "fill-destructive stroke-destructive"}
-      />
-      <path
-        d={`${rim} ${rail}`}
-        fill={wire ? "none" : "url(#frame)"}
-        fillRule="evenodd"
-        className="stroke-foreground/80"
-      />
-      <path
-        d="M-35 318L-20 349V377H20V349L35 318Q0 336 -35 318Z"
-        fill={wire ? "none" : "url(#frame)"}
-        className="stroke-foreground/70"
-      />
-      <path
-        d="M-18 366H18M-18 371H18M-29 331L0 343L29 331"
-        className="stroke-background/70"
-        strokeWidth="3"
-      />
-      <circle cy="354" r="4" className="fill-background stroke-foreground" />
-      <path
-        d={webbing}
-        className={wire ? "stroke-info" : "stroke-foreground/90"}
-        strokeWidth={wire ? 1 : 2.25}
-      />
-      {[1, -1].map((side) => (
-        <g key={side} transform={`scale(${side} 1)`}>
-          {pocket
-            .filter((_, i) => i % 2 === 0)
-            .map(([point]) => (
-              <g key={point} transform={`translate(${point})`}>
-                <circle
-                  cx="-7"
-                  r="4"
-                  className={wire ? "stroke-info" : "fill-background"}
-                />
-                <path
-                  d="M-8 0L0 -3L3 2L-8 1"
-                  className="stroke-foreground"
-                  strokeWidth={wire ? 1 : 2}
-                />
-              </g>
-            ))}
-        </g>
-      ))}
-      {pocket[0].map((p) => (
+    <g
+      className="origin-center transition-transform duration-base ease-out"
+      style={{
+        transform:
+          "perspective(1050px) rotateX(calc(var(--tilt-y,0) * -10deg)) rotateY(calc(var(--tilt-x,0) * 16deg)) rotateZ(calc(var(--tilt-x,0) * 3deg))",
+      }}
+    >
+      <g transform="translate(376 104) rotate(37)" strokeLinejoin="round">
         <path
-          key={p}
-          transform={`translate(${p})`}
-          d="M-4 0L-5 -20H4L3 0"
-          className="stroke-foreground"
-          strokeWidth={wire ? 1 : 3}
+          d="M-16 332V560H16V332Z"
+          fill={wire ? "none" : "url(#shaft)"}
+          className="stroke-foreground/60"
         />
-      ))}
-      {wire ? (
-        <g className="stroke-foreground/70">
-          <path
-            strokeDasharray="5 5"
-            d="M0 -100V540 M-300 0H300M-300 308H300M-127 -100V440M127 -100V440"
-          />
-          <path d="M-127 10L-120 145M-35 328L-32 200M127 10L120 145M35 328L32 200" />
-          {["-120 145", "-32 200", "120 145", "32 200"].map((point) => (
-            <circle
-              key={point}
-              transform={`translate(${point})`}
-              r="4"
-              className="fill-primary"
-            />
-          ))}
-        </g>
-      ) : (
-        [4, 6, 8].map((row) => (
-          <g key={row}>
-            <polyline
-              points={pocket[row].join(" ")}
-              className="stroke-background"
-              strokeWidth="9"
-            />
-            <polyline
-              points={pocket[row].join(" ")}
-              className="stroke-foreground"
-              strokeWidth="7"
-            />
-            <polyline
-              points={pocket[row].join(" ")}
-              className="stroke-muted-foreground/70"
-              strokeWidth="7"
-              strokeDasharray="1.5 4"
-            />
+        <path d="M-6 347V560M8 347V560" className="stroke-foreground/30" />
+        <path
+          d={`${rim} ${rail}`}
+          fillRule="evenodd"
+          style={{
+            transform:
+              "translate(calc(-4px - var(--tilt-x,0) * 4px), calc(6px - var(--tilt-y,0) * 4px))",
+          }}
+          className={`transition-transform duration-base ease-out ${wire ? "stroke-info" : "fill-destructive stroke-destructive"}`}
+        />
+        <path
+          d={`${rim} ${rail}`}
+          fill={wire ? "none" : "url(#frame)"}
+          fillRule="evenodd"
+          className="stroke-foreground/80"
+        />
+        <path
+          d="M-35 318L-20 349V377H20V349L35 318Q0 336 -35 318Z"
+          fill={wire ? "none" : "url(#frame)"}
+          className="stroke-foreground/70"
+        />
+        <path
+          d="M-18 366H18M-18 371H18M-29 331L0 343L29 331"
+          className="stroke-background/70"
+          strokeWidth="3"
+        />
+        <circle cy="354" r="4" className="fill-background stroke-foreground" />
+        <path
+          d={webbing}
+          className={wire ? "stroke-info" : "stroke-foreground/90"}
+          strokeWidth={wire ? 1 : 2.25}
+        />
+        {[1, -1].map((side) => (
+          <g key={side} transform={`scale(${side} 1)`}>
+            {pocket
+              .filter((_, i) => i % 2 === 0)
+              .map(([point]) => (
+                <g key={point} transform={`translate(${point})`}>
+                  <circle
+                    cx="-7"
+                    r="4"
+                    className={wire ? "stroke-info" : "fill-background"}
+                  />
+                  <path
+                    d="M-8 0L0 -3L3 2L-8 1"
+                    className="stroke-foreground"
+                    strokeWidth={wire ? 1 : 2}
+                  />
+                </g>
+              ))}
           </g>
-        ))
-      )}
+        ))}
+        {pocket[0].map((p) => (
+          <path
+            key={p}
+            transform={`translate(${p})`}
+            d="M-4 0L-5 -20H4L3 0"
+            className="stroke-foreground"
+            strokeWidth={wire ? 1 : 3}
+          />
+        ))}
+        {wire ? (
+          <g className="stroke-foreground/70">
+            <path d={nodes} strokeLinecap="round" strokeWidth="3" />
+            <path
+              strokeDasharray="5 5"
+              d="M0 -100V540 M-300 0H300M-300 308H300M-127 -100V440M127 -100V440"
+            />
+            <path d="M-127 10L-120 145M-35 328L-32 200M127 10L120 145M35 328L32 200" />
+            {["-120 145", "-32 200", "120 145", "32 200"].map((point) => (
+              <circle
+                key={point}
+                transform={`translate(${point})`}
+                r="4"
+                className="fill-primary"
+              />
+            ))}
+          </g>
+        ) : (
+          [4, 6, 8].map((row) => (
+            <g key={row}>
+              <polyline
+                points={pocket[row].join(" ")}
+                className="stroke-background"
+                strokeWidth="9"
+              />
+              <polyline
+                points={pocket[row].join(" ")}
+                className="stroke-foreground"
+                strokeWidth="7"
+              />
+              <polyline
+                points={pocket[row].join(" ")}
+                className="stroke-muted-foreground/70"
+                strokeWidth="7"
+                strokeDasharray="1.5 4"
+              />
+            </g>
+          ))
+        )}
+      </g>
     </g>
   </svg>
 );
+
+const tiltStick = ({
+  currentTarget,
+  clientX,
+  clientY,
+  pointerId,
+}: PointerEvent<HTMLDivElement>) => {
+  const { left, top, width, height } = currentTarget.getBoundingClientRect();
+  const strength = currentTarget.hasPointerCapture(pointerId) ? 1.25 : 0.7;
+  const tilt = (fraction: number) =>
+    strength * Math.max(-1, Math.min(1, fraction * 2 - 1));
+  currentTarget.style.setProperty(
+    "--tilt-x",
+    String(tilt((clientX - left) / width))
+  );
+  currentTarget.style.setProperty(
+    "--tilt-y",
+    String(tilt((clientY - top) / height))
+  );
+};
+
+const resetStick = ({ currentTarget }: PointerEvent<HTMLDivElement>) => {
+  currentTarget.style.removeProperty("--tilt-x");
+  currentTarget.style.removeProperty("--tilt-y");
+};
 
 const StickStudy = () => {
   const [wire, setWire] = useState(false);
   return (
     <figure className="dark relative isolate overflow-hidden rounded-xl border bg-background text-foreground">
-      <LacrosseHead wire={wire} />
-      <figcaption className="absolute inset-x-4 bottom-4 flex items-end justify-end sm:inset-x-6 sm:bottom-6">
+      <div
+        className="select-none motion-safe:cursor-grab motion-safe:touch-pan-y motion-safe:touch-pinch-zoom motion-safe:active:cursor-grabbing"
+        onPointerDown={(event) => {
+          event.currentTarget.setPointerCapture(event.pointerId);
+          tiltStick(event);
+        }}
+        onPointerMove={tiltStick}
+        onLostPointerCapture={resetStick}
+        onPointerLeave={resetStick}
+      >
+        <LacrosseHead wire={wire} />
+      </div>
+      <figcaption className="pointer-events-none absolute inset-4 flex items-end justify-between sm:inset-6">
+        <span className="self-start font-mono text-micro text-foreground/80 sm:text-xs">
+          {wire ? (
+            <span className="grid gap-0.5">
+              <span className="text-info">Pocket mesh</span>
+              <span>{vertices.length} vertices</span>
+              <span>{edges} edges</span>
+            </span>
+          ) : (
+            <span className="flex items-center gap-1.5 motion-reduce:hidden">
+              <MoveHorizontal className="size-3.5" /> Drag to tilt
+            </span>
+          )}
+        </span>
         <Button
           variant="outline"
-          className="border-foreground/20 bg-card/80 aria-pressed:border-info aria-pressed:text-info"
+          className="pointer-events-auto border-foreground/20 bg-card/80 aria-pressed:border-info aria-pressed:text-info"
           aria-pressed={wire}
           onClick={() => setWire(!wire)}
         >
-          <Box /> Wireframe
+          <Box className="transition-transform duration-slow ease-glide motion-safe:group-aria-pressed/button:rotate-90" />{" "}
+          Wireframe
         </Button>
       </figcaption>
     </figure>
   );
 };
+
+const EditorialLink = ({
+  to,
+  children,
+}: {
+  to: "/work" | "/playground";
+  children: string;
+}) => (
+  <Link
+    to={to}
+    className="group relative mt-4 inline-flex items-center gap-1 font-medium transition-colors after:absolute after:inset-x-0 after:-bottom-0.5 after:h-px after:origin-left after:scale-x-0 after:bg-current after:transition-transform after:duration-base after:ease-out hover:text-info hover:after:scale-x-100 focus-visible:text-info focus-visible:after:scale-x-100"
+  >
+    {children}
+    <ArrowUpRight className="size-4 transition-transform duration-base ease-glide motion-safe:group-hover:translate-x-0.5 motion-safe:group-hover:-translate-y-0.5" />
+  </Link>
+);
 
 const AboutPage = () => (
   <div className="mx-auto max-w-6xl">
@@ -249,12 +344,7 @@ const AboutPage = () => (
           solves it. At GovDash, I work with sales and customer success on the
           roadmap, then review the code that ships.
         </p>
-        <Link
-          to="/work"
-          className="mt-4 inline-flex items-center gap-1 font-medium hover:text-info"
-        >
-          Selected work <ArrowUpRight className="size-4" />
-        </Link>
+        <EditorialLink to="/work">Selected work</EditorialLink>
       </section>
       <section id="toolkit" className="scroll-mt-24">
         <h2 className="text-2xl font-medium sm:text-3xl">What I build with</h2>
@@ -263,12 +353,7 @@ const AboutPage = () => (
           to see how far I can get with a little math and a browser. The pocket
           in this stick is just a set of points connected in pairs.
         </p>
-        <Link
-          to="/playground"
-          className="mt-4 inline-flex items-center gap-1 font-medium hover:text-info"
-        >
-          Playground <ArrowUpRight className="size-4" />
-        </Link>
+        <EditorialLink to="/playground">Playground</EditorialLink>
       </section>
     </div>
   </div>

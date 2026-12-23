@@ -7,7 +7,10 @@ import {
   MapPin,
 } from "lucide-react";
 
-import { MarathonCourseGraphic } from "@/components/75-hard/marathon-course";
+import {
+  getCourseNote,
+  MarathonCourseGraphic,
+} from "@/components/75-hard/marathon-course";
 import { pageTitleVariants } from "@/components/page-header";
 import { Button } from "@/components/ui/button";
 import type { ChallengeDay } from "@/lib/hard75";
@@ -17,68 +20,12 @@ import {
   REQUIREMENTS,
 } from "@/lib/hard75";
 
-const courseNotes = [
-  [
-    1,
-    "Staten Island",
-    "The first climb starts at the gun. The Verrazzano-Narrows Bridge is the highest point on the course.",
-  ],
-  [
-    7,
-    "Brooklyn",
-    "The course settles into a long straight run up Fourth Avenue, from Bay Ridge to the turn at Atlantic Avenue.",
-  ],
-  [
-    19,
-    "Fort Greene",
-    "After the turn at Barclays Center, the course bends east through Fort Greene and out toward Bedford Avenue.",
-  ],
-  [
-    24,
-    "Greenpoint",
-    "North of Williamsburg, Manhattan Avenue leads to the Pulaski Bridge and the halfway mark.",
-  ],
-  [
-    29,
-    "Queens",
-    "A short stretch through Long Island City separates two climbs: the Pulaski and Queensboro bridges.",
-  ],
-  [
-    33,
-    "Queensboro Bridge",
-    "There are no spectators on the bridge. The crowd on First Avenue is waiting just around the bend.",
-  ],
-  [
-    37,
-    "First Avenue",
-    "From the foot of the bridge, runners can see straight up First Avenue toward the Bronx.",
-  ],
-  [
-    50,
-    "The Bronx",
-    "Two bridges bookend the shortest borough visit: in over Willis Avenue and out over Madison Avenue.",
-  ],
-  [
-    62,
-    "Fifth Avenue",
-    "Back in Manhattan, the course loops around Marcus Garvey Park before the long climb alongside Central Park.",
-  ],
-  [
-    69,
-    "Central Park",
-    "The route winds through the park, slips out onto Central Park South and turns back in at Columbus Circle.",
-  ],
-  [
-    75,
-    "The finish",
-    "One last uphill in Central Park, just past Tavern on the Green. Five boroughs and 26.2 miles from the start.",
-  ],
-] as const;
+const stepButton =
+  "transition-[scale,color,background-color,border-color,box-shadow] hover:border-primary/50 hover:text-primary active:inset-shadow-pressed motion-safe:active:scale-90";
 
 const JournalEntry = ({ day }: { day: ChallengeDay }) => {
   const emptyStatus = day.isFuture ? "Upcoming" : "No entry";
-  const [, place, description] =
-    courseNotes.findLast(([start]) => start <= day.dayIndex) ?? courseNotes[0];
+  const [, place, description] = getCourseNote(day.dayIndex);
   return (
     <div className="space-y-5">
       <p className="flex flex-wrap items-center gap-x-2 text-sm text-muted-foreground">
@@ -158,6 +105,7 @@ export const ChallengeHero = ({
   selectedDay,
 }: JournalProps) => {
   const { dayIndex } = selectedDay;
+  const position = `${(100 * (dayIndex - 1)) / Math.max(1, lastDay.dayIndex - 1)}%`;
   const finished = !lastDay.isToday && lastDay.dayIndex === days.length;
   const actionLabel = selectedDay.updatedAt ? "Full entry" : "See daily rules";
   const { perfectDays, totalMiles } = getChallengeStats(days);
@@ -190,17 +138,32 @@ export const ChallengeHero = ({
             <span className="shrink-0">
               {formatChallengeDate(days[0].date)}
             </span>
-            <input
-              type="range"
-              aria-label="Journal day"
-              aria-valuetext={`Day ${dayIndex}`}
-              className="h-8 min-w-0 flex-1 cursor-pointer accent-primary"
-              min={1}
-              max={lastDay.dayIndex}
-              disabled={lastDay.dayIndex === 1}
-              value={dayIndex}
-              onChange={(event) => onSelectDay(event.target.valueAsNumber)}
-            />
+            <div className="group/scrub relative flex h-9 min-w-0 flex-1 items-center px-2">
+              <div
+                aria-hidden="true"
+                className="relative h-1 w-full rounded-full bg-foreground/15 forced-colors:hidden"
+              >
+                <div
+                  className="h-full rounded-full bg-primary"
+                  style={{ width: position }}
+                />
+                <span
+                  className="absolute top-1/2 size-4 -translate-1/2 rounded-full border-2 border-card bg-primary shadow-card ring-primary/20 transition-[scale,box-shadow] duration-fast ease-out group-hover/scrub:ring-4 group-active/scrub:ring-6 group-has-focus-visible/scrub:ring-4 group-has-focus-visible/scrub:ring-ring motion-safe:group-hover/scrub:scale-110 motion-safe:group-active/scrub:scale-90"
+                  style={{ left: position }}
+                />
+              </div>
+              <input
+                type="range"
+                aria-label="Journal day"
+                aria-valuetext={`Day ${dayIndex}, ${getCourseNote(dayIndex)[1]}`}
+                className="absolute inset-0 size-full cursor-grab touch-pan-y opacity-0 active:cursor-grabbing disabled:cursor-default forced-colors:opacity-100"
+                min={1}
+                max={lastDay.dayIndex}
+                disabled={lastDay.dayIndex === 1}
+                value={dayIndex}
+                onChange={(event) => onSelectDay(event.target.valueAsNumber)}
+              />
+            </div>
             <span className="shrink-0">
               {formatChallengeDate(lastDay.date)}
             </span>
@@ -224,21 +187,23 @@ export const ChallengeHero = ({
             <div className="flex gap-1.5">
               <Button
                 aria-label="Previous day"
+                className={stepButton}
                 variant="outline"
                 size="icon-lg"
                 disabled={dayIndex === 1}
                 onClick={() => onSelectDay(dayIndex - 1)}
               >
-                <ArrowLeft />
+                <ArrowLeft className="transition-transform duration-fast motion-safe:group-hover/button:-translate-x-0.5" />
               </Button>
               <Button
                 aria-label="Next day"
+                className={stepButton}
                 variant="outline"
                 size="icon-lg"
                 disabled={dayIndex >= lastDay.dayIndex}
                 onClick={() => onSelectDay(dayIndex + 1)}
               >
-                <ArrowRight />
+                <ArrowRight className="transition-transform duration-fast motion-safe:group-hover/button:translate-x-0.5" />
               </Button>
             </div>
           </div>

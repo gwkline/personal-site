@@ -10,6 +10,67 @@ const HEIGHT = 360;
 const WIDTH = 1080;
 const MAP_WIDTH = 600;
 
+const courseNotes = [
+  [
+    1,
+    "Staten Island",
+    "The first climb starts at the gun. The Verrazzano-Narrows Bridge is the highest point on the course.",
+  ],
+  [
+    7,
+    "Brooklyn",
+    "The course settles into a long straight run up Fourth Avenue, from Bay Ridge to the turn at Atlantic Avenue.",
+  ],
+  [
+    19,
+    "Fort Greene",
+    "After the turn at Barclays Center, the course bends east through Fort Greene and out toward Bedford Avenue.",
+  ],
+  [
+    24,
+    "Greenpoint",
+    "North of Williamsburg, Manhattan Avenue leads to the Pulaski Bridge and the halfway mark.",
+  ],
+  [
+    29,
+    "Queens",
+    "A short stretch through Long Island City separates two climbs: the Pulaski and Queensboro bridges.",
+  ],
+  [
+    33,
+    "Queensboro Bridge",
+    "There are no spectators on the bridge. The crowd on First Avenue is waiting just around the bend.",
+  ],
+  [
+    37,
+    "First Avenue",
+    "From the foot of the bridge, runners can see straight up First Avenue toward the Bronx.",
+  ],
+  [
+    50,
+    "The Bronx",
+    "Two bridges bookend the shortest borough visit: in over Willis Avenue and out over Madison Avenue.",
+  ],
+  [
+    62,
+    "Fifth Avenue",
+    "Back in Manhattan, the course loops around Marcus Garvey Park before the long climb alongside Central Park.",
+  ],
+  [
+    69,
+    "Central Park",
+    "The route winds through the park, slips out onto Central Park South and turns back in at Columbus Circle.",
+  ],
+  [
+    75,
+    "The finish",
+    "One last uphill in Central Park, just past Tavern on the Green. Five boroughs and 26.2 miles from the start.",
+  ],
+] as const;
+
+export const getCourseNote = (day: number) =>
+  courseNotes.findLast(([start]) => start <= day) ?? courseNotes[0];
+
 // The course runs left to right, with north toward the right edge.
 const COURSE: Point[] = [
   [90, 295],
@@ -164,7 +225,6 @@ export const MarathonCourseGraphic = ({
 }) => {
   const [hovered, setHovered] = useState<number | null>(null);
   const progress = (selectedDay - 1) / (days.length - 1);
-  const [runnerX, runnerY] = at(progress);
   const markers = days.map((_, i) => at(i / (days.length - 1)));
   const active = hovered === null ? null : days[hovered];
   const [x, y] = hovered === null ? [0, 0] : markers[hovered];
@@ -191,7 +251,7 @@ export const MarathonCourseGraphic = ({
           <polyline className="stroke-card" points={path} strokeWidth="9" />
           <polyline className="stroke-foreground/25" points={path} />
           <polyline
-            className="stroke-primary"
+            className="stroke-primary motion-safe:transition-[stroke-dashoffset] duration-base ease-out"
             points={path}
             pathLength="1"
             strokeDasharray="1"
@@ -201,13 +261,15 @@ export const MarathonCourseGraphic = ({
         {days.map((day, i) => {
           const [cx, cy] = markers[i];
           const selected = day.dayIndex === selectedDay;
+          const [start, place] = getCourseNote(day.dayIndex);
+          const milestone = start === day.dayIndex;
           return (
             <g
               aria-pressed={day.isFuture ? undefined : selected}
               aria-label={
                 day.isFuture
                   ? undefined
-                  : `Open day ${day.dayIndex}: ${getMarkerLabel(day)}`
+                  : `Open day ${day.dayIndex}: ${getMarkerLabel(day)}, ${place}`
               }
               className={cn("outline-none", !day.isFuture && "cursor-pointer")}
               key={day.dayIndex}
@@ -247,41 +309,41 @@ export const MarathonCourseGraphic = ({
               role={day.isFuture ? undefined : "button"}
               tabIndex={selected && !day.isFuture ? 0 : -1}
             >
-              <circle className="fill-transparent" cx={cx} cy={cy} r="6" />
+              <circle className="fill-transparent" cx={cx} cy={cy} r="7" />
               <circle
                 className={cn(
-                  "pointer-events-none fill-card stroke-foreground/25",
+                  "pointer-events-none origin-center fill-card stroke-foreground/25 [transform-box:fill-box] transition-[fill,stroke,scale] duration-fast ease-out",
                   day.dayIndex <= selectedDay && "stroke-primary",
                   day.isComplete && "fill-success stroke-card",
-                  hovered === i && "fill-ring stroke-ring"
+                  hovered === i && "fill-ring stroke-card motion-safe:scale-150"
                 )}
                 cx={cx}
                 cy={cy}
-                r={day.updatedAt ? 3.5 : 2.25}
+                r={milestone || day.updatedAt ? 3.5 : 2.25}
                 strokeWidth="1.5"
               />
             </g>
           );
         })}
         <g
-          className="pointer-events-none"
+          className="pointer-events-none motion-safe:transition-[offset-distance] duration-base ease-out"
           data-testid="marathon-runner"
-          transform={`translate(${runnerX} ${runnerY})`}
+          style={{
+            offsetAnchor: "0px 0px",
+            offsetDistance: `${progress * 100}%`,
+            offsetPath: `path("M${path}")`,
+            offsetRotate: "0deg",
+          }}
         >
           <circle className="fill-primary/25" r="20" />
           {!active && (
-            <g
-              className="fill-foreground"
-              transform={runnerY < 55 ? "translate(0 68)" : undefined}
-            >
-              <rect x="-40" y="-48" width="80" height="29" rx="7" />
-              <path
-                d={runnerY < 55 ? "M-6 -47L0 -53L6 -47" : "M-6 -20L0 -14L6 -20"}
-              />
+            <g className="fill-foreground">
+              <rect x="-40" y="-40" width="80" height="26" rx="7" />
+              <path d="M-6 -15L0 -10L6 -15" />
               <text
                 textAnchor="middle"
                 className="fill-background font-mono text-base font-medium sm:text-sm"
-                y="-28"
+                y="-22"
               >
                 Day {selectedDay}
               </text>
@@ -299,9 +361,12 @@ export const MarathonCourseGraphic = ({
           className="pointer-events-none absolute -translate-x-1/2 rounded-md bg-foreground px-2 py-1.5 font-mono text-xs whitespace-nowrap text-background shadow-card"
           style={{
             left: `clamp(6rem, ${(x / width) * 100}%, 100% - 6rem)`,
-            top: `calc(${(y / HEIGHT) * 100}% + ${y < 70 ? "1rem" : "-3rem"})`,
+            top: `calc(${(y / HEIGHT) * 100}% + ${y < 145 ? "1rem" : "-4.25rem"})`,
           }}
         >
+          <span className="block font-sans font-medium">
+            {getCourseNote(active.dayIndex)[1]}
+          </span>
           Day {active.dayIndex} · {getMarkerLabel(active)}
         </span>
       ) : null}
