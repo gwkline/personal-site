@@ -2,27 +2,21 @@ import { Link } from "@tanstack/react-router";
 
 import type { Post } from "@/lib/posts";
 
+/** One line per post: its title, then when it was written. */
 export const PostRow = ({ post }: { post: Post }) => (
   <Link
-    className="group/post block space-y-1 py-1"
+    className="group/post flex items-baseline gap-3"
     params={{ slug: post.slug }}
     to="/posts/$slug"
   >
-    <span className="flex items-baseline justify-between gap-6">
-      <span className="font-medium transition-colors group-hover/post:text-primary">
-        {post.title}
-      </span>
-      <time
-        className="shrink-0 text-muted-foreground text-sm"
-        dateTime={post.rawDate}
-      >
-        {post.date}
-      </time>
+    <span className="font-medium underline decoration-2 decoration-fill-4 underline-offset-4 transition-colors duration-fast group-hover/post:decoration-primary">
+      {post.title}
     </span>
-    {post.description ? (
-      <span className="block text-muted-foreground text-sm leading-relaxed">
-        {post.description}
-      </span>
-    ) : null}
+    <time
+      className="shrink-0 font-mono text-micro text-muted-foreground uppercase"
+      dateTime={post.rawDate}
+    >
+      {post.date}
+    </time>
   </Link>
 );

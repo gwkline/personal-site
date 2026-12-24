@@ -1,8 +1,10 @@
 import { useEffect, useRef } from "react";
 
 import {
+  DARK_PALETTE,
   DITHER_FRAGMENT_SHADER,
   FIELD_FRAGMENT_SHADER,
+  LIGHT_PALETTE,
   TOWER_CAMERA,
   VERTEX_SHADER,
 } from "@/components/home/commit-tower-shader";
@@ -21,7 +23,7 @@ const BLOCK_CSS_PIXELS = 2;
 const BUILD_SECONDS = 3.4;
 const TAU = Math.PI * 2;
 /** How far off centre the lit day rests, toward its label. */
-const REST_OFFSET = 0.5;
+const REST_OFFSET = -0.5;
 const TURN_EASING = 0.1;
 const POP_EASING = 0.14;
 const ORBIT_EASING = 0.06;
@@ -32,28 +34,32 @@ const SWAY_SPEED = 0.35;
 const LABEL_REACH = 0.35;
 const BYTE = 255;
 
-interface TowerPalette {
-  /** Four tones, shadow to lit, as flat sRGB triples. */
-  cool: number[];
-  /** Premultiplied RGBA of one ground dot. */
-  ground: number[];
-  isDark: boolean;
-  /** The same four tones for the lit day. */
-  warm: number[];
+/** World units the tower and its halo need around the camera target. */
+const EXTENT = { above: 6.3, across: 9.6, below: 6.9 } as const;
+/** Half the tower's silhouette, in world units. */
+const SILHOUETTE = 3.3;
+const LABEL_GAP_PX = 20;
+const LABEL_TEXT_PX = 104;
+const JOLT_DECAY = 5;
+const JOLT_RING = 17;
+
+/** Where the tower stands on the canvas, in CSS pixels. */
+export interface TowerGeometry {
+  centerX: number;
+  centerY: number;
+  /** The ground line in front of the tower. */
+  floorY: number;
+  halfWidth: number;
+  topY: number;
+  /** CSS pixels per world unit at the camera target. */
+  unit: number;
 }
 
-const DARK_PALETTE: TowerPalette = {
-  cool: [0.075, 0.09, 0.13, 0.2, 0.25, 0.36, 0.45, 0.54, 0.7, 0.9, 0.92, 0.95],
-  ground: [0.2, 0.22, 0.26, 1],
-  isDark: true,
-  warm: [0.16, 0.08, 0.05, 0.55, 0.25, 0.1, 1, 0.56, 0.24, 1, 0.86, 0.72],
-};
-const LIGHT_PALETTE: TowerPalette = {
-  cool: [0.15, 0.18, 0.27, 0.38, 0.45, 0.6, 0.67, 0.73, 0.83, 0.88, 0.9, 0.94],
-  ground: [0.78, 0.8, 0.84, 1],
-  isDark: false,
-  warm: [0.36, 0.15, 0.06, 0.74, 0.31, 0.1, 0.96, 0.4, 0.08, 0.99, 0.78, 0.6],
-};
+export interface TowerHandle {
+  geometry: () => TowerGeometry;
+  /** Jolts the day nearest a point on the canvas; returns it, or -1. */
+  strike: (x: number, y: number) => number;
+}
 
 /** The camera angle that looks straight at a day's column of the tower. */
 const angleFacing = (index: number) =>
@@ -75,7 +81,7 @@ const shortestTurn = (from: number, to: number) => {
 const projectDay = (
   index: number,
   orbit: { elevation: number; spin: number },
-  size: { height: number; width: number }
+  place: TowerGeometry
 ) => {
   const around = (((index % SEGMENTS) + 0.5) / SEGMENTS) * TAU - Math.PI;
   const level = Math.floor(index / SEGMENTS);
@@ -90,11 +96,12 @@ const projectDay = (
   const sin = Math.sin(orbit.elevation);
   const cos = Math.cos(orbit.elevation);
   const scale =
-    ((size.height / 2) * TOWER_CAMERA.zoom) /
+    (place.unit * TOWER_CAMERA.distance) /
     (TOWER_CAMERA.distance - y * sin - toward * cos);
   return {
-    x: size.width / 2 + across * scale,
-    y: size.height / 2 - (y * cos - toward * sin) * scale,
+    toward,
+    x: place.centerX + across * scale,
+    y: place.centerY - (y * cos - toward * sin) * scale,
   };
 };
 
@@ -199,6 +206,7 @@ const startTower = (
   gl: WebGL2RenderingContext,
   days: readonly TowerDay[],
   label: HTMLElement,
+  stage: HTMLElement,
   onPick: (index: number) => void
 ) => {
   const field = link(gl, FIELD_FRAGMENT_SHADER);
@@ -231,6 +239,20 @@ const startTower = (
   let selected = -1;
   const picked = new Uint8Array(4);
   const startedAt = performance.now();
+
+  const place: TowerGeometry = {
+    centerX: 0,
+    centerY: 0,
+    floorY: 0,
+    halfWidth: 0,
+    topY: 0,
+    unit: 1,
+  };
+  const jolt = { at: -1, day: -1 };
+  let lastOrbit: { elevation: number; spin: number } = {
+    elevation: TOWER_CAMERA.elevation,
+    spin: angle,
+  };
 
   let animationFrame = 0;
   let block = BLOCK_CSS_PIXELS;
@@ -278,7 +300,9 @@ const startTower = (
       shortestTurn(angle, facing + sway) * (reducedMotion ? 1 : TURN_EASING);
 
     const targetX =
-      pointer.active && !reducedMotion ? (pointer.x / width - 0.5) * 2 : 0;
+      pointer.active && !reducedMotion
+        ? Math.max(-1, Math.min(1, (pointer.x - place.centerX) / (width / 2)))
+        : 0;
     const targetY =
       pointer.active && !reducedMotion ? (pointer.y / height - 0.5) * 2 : 0;
     orbit.x += (targetX - orbit.x) * ORBIT_EASING;
@@ -288,10 +312,25 @@ const startTower = (
     const elevation = TOWER_CAMERA.elevation + orbit.y * 0.12;
     const lit = selected < 0 ? days.length - 1 : selected;
     pop += (1 - pop) * (reducedMotion ? 1 : POP_EASING);
-    const spot = projectDay(lit, { elevation, spin }, { height, width });
-    label.style.transform = `translateY(${Math.round(spot.y)}px)`;
-    label.style.width = `${Math.max(0, spot.x).toFixed(1)}px`;
+    lastOrbit = { elevation, spin };
+    const spot = projectDay(lit, lastOrbit, place);
+    const isRight = spot.x >= place.centerX;
+    const reach = place.halfWidth + LABEL_GAP_PX;
+    const end = isRight
+      ? Math.max(
+          spot.x + 8,
+          Math.min(place.centerX + reach, width - LABEL_TEXT_PX)
+        )
+      : Math.min(spot.x - 8, Math.max(place.centerX - reach, LABEL_TEXT_PX));
+    label.dataset.side = isRight ? "right" : "left";
+    label.style.transform = `translate(${Math.min(spot.x, end).toFixed(1)}px, ${Math.round(spot.y)}px)`;
+    label.style.width = `${Math.abs(end - spot.x).toFixed(1)}px`;
     label.style.opacity = built > lit ? "1" : "0";
+
+    const sinceJolt = jolt.at < 0 ? 9 : (timestamp - jolt.at) / 1000;
+    const kick =
+      Math.exp(-sinceJolt * JOLT_DECAY) * Math.cos(sinceJolt * JOLT_RING);
+    const scale = canvas.width / width / block;
 
     gl.bindFramebuffer(gl.FRAMEBUFFER, fieldBuffer);
     gl.viewport(0, 0, fieldWidth, fieldHeight);
@@ -299,7 +338,21 @@ const startTower = (
     gl.activeTexture(gl.TEXTURE0);
     gl.bindTexture(gl.TEXTURE_2D, daysTexture);
     gl.uniform1i(uniform(field, "uDays"), 0);
-    gl.uniform2f(uniform(field, "uSize"), fieldWidth, fieldHeight);
+    gl.uniform2f(
+      uniform(field, "uCenter"),
+      place.centerX * scale,
+      (height - place.centerY) * scale
+    );
+    gl.uniform1f(
+      uniform(field, "uUnit"),
+      TOWER_CAMERA.zoom / (TOWER_CAMERA.distance * place.unit * scale)
+    );
+    gl.uniform3f(
+      uniform(field, "uJolt"),
+      jolt.day % SEGMENTS,
+      Math.floor(jolt.day / SEGMENTS),
+      jolt.day < 0 ? 0 : kick
+    );
     gl.uniform2f(uniform(field, "uOrbit"), spin, elevation);
     gl.uniform3fv(uniform(field, "uSun"), sun);
     gl.uniform1f(uniform(field, "uDaylight"), palette.isDark ? daylight : 1);
@@ -310,7 +363,6 @@ const startTower = (
       Math.floor(lit / SEGMENTS)
     );
     gl.uniform1f(uniform(field, "uPop"), pop);
-    gl.uniform1i(uniform(field, "uDark"), palette.isDark ? 1 : 0);
     gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
     pick();
 
@@ -353,6 +405,21 @@ const startTower = (
     const pixelRatio = window.devicePixelRatio || 1;
     width = Math.max(1, Math.round(bounds.width));
     height = Math.max(1, Math.round(bounds.height));
+    const room = stage.getBoundingClientRect();
+    const tall = EXTENT.above + EXTENT.below;
+    place.unit = Math.max(
+      8,
+      Math.min(room.height / tall, room.width / EXTENT.across)
+    );
+    place.centerX = room.left - bounds.left + room.width / 2;
+    place.centerY =
+      room.top -
+      bounds.top +
+      (room.height - tall * place.unit) / 2 +
+      EXTENT.above * place.unit;
+    place.floorY = place.centerY + 5.3 * place.unit;
+    place.topY = place.centerY - 5.3 * place.unit;
+    place.halfWidth = SILHOUETTE * place.unit;
     block = Math.max(1, Math.round(BLOCK_CSS_PIXELS * pixelRatio));
     canvas.width = Math.round(width * pixelRatio);
     canvas.height = Math.round(height * pixelRatio);
@@ -432,6 +499,7 @@ const startTower = (
     start();
   });
   resizeObserver.observe(canvas);
+  resizeObserver.observe(stage);
   visibilityObserver.observe(canvas);
   canvas.addEventListener("pointermove", handlePointer);
   canvas.addEventListener("pointerdown", handlePointer);
@@ -458,6 +526,7 @@ const startTower = (
       gl.deleteFramebuffer(fieldBuffer);
       gl.deleteBuffer(quad);
     },
+    geometry: () => place,
     select: (index: number) => {
       // A day chosen on the scrubber may be round the back: turn to face it.
       if (index >= 0 && index !== hovered) {
@@ -471,24 +540,50 @@ const startTower = (
         drawOnce();
       }
     },
+    strike: (x: number, y: number) => {
+      let nearest = -1;
+      let nearestGap = Number.POSITIVE_INFINITY;
+      for (const index of days.keys()) {
+        const spot = projectDay(index, lastOrbit, place);
+        const gap = Math.hypot(spot.x - x, spot.y - y);
+        if (spot.toward > 0 && gap < nearestGap) {
+          nearest = index;
+          nearestGap = gap;
+        }
+      }
+      if (nearest >= 0) {
+        jolt.at = performance.now();
+        jolt.day = nearest;
+        // Already under the ball, so the tower need not turn to show it.
+        hovered = nearest;
+        onPick(nearest);
+      }
+      return nearest;
+    },
   };
 };
 
 /**
  * The year as a building: one block per day, deeper for busier days, lit for
- * the visitor's local time, with one lit day tied to its label. Decorative; `TowerLedger` is its accessible twin.
+ * the visitor's local time, with one lit day tied to its label. It fills its
+ * box and stands wherever `stageRef` sits inside it. Decorative; `TowerLedger`
+ * is its accessible twin.
  */
 export const CommitTower = ({
   className,
   days,
+  handleRef,
   onPick,
   selected,
+  stageRef,
 }: {
   className?: string;
   days: readonly TowerDay[] | null;
+  handleRef?: React.RefObject<TowerHandle | null>;
   /** Must be stable: a new function restarts the tower. */
   onPick: (index: number) => void;
   selected: number | null;
+  stageRef: React.RefObject<HTMLElement | null>;
 }) => {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const labelRef = useRef<HTMLDivElement>(null);
@@ -497,7 +592,8 @@ export const CommitTower = ({
   useEffect(() => {
     const canvas = canvasRef.current;
     const label = labelRef.current;
-    if (!(canvas && label && days)) {
+    const stage = stageRef.current;
+    if (!(canvas && label && stage && days)) {
       return;
     }
     const gl = canvas.getContext("webgl2", {
@@ -509,16 +605,22 @@ export const CommitTower = ({
       return;
     }
     try {
-      const tower = startTower(canvas, gl, days, label, onPick);
+      const tower = startTower(canvas, gl, days, label, stage, onPick);
       towerRef.current = tower;
+      if (handleRef) {
+        handleRef.current = tower;
+      }
       return () => {
         towerRef.current = null;
+        if (handleRef) {
+          handleRef.current = null;
+        }
         tower.dispose();
       };
     } catch {
       // Without WebGL the hero keeps its copy and scrubber.
     }
-  }, [days, onPick]);
+  }, [days, handleRef, onPick, stageRef]);
 
   useEffect(() => {
     towerRef.current?.select(selected ?? -1);
@@ -529,29 +631,30 @@ export const CommitTower = ({
   return (
     <div aria-hidden="true" className={cn("relative", className)}>
       <canvas
-        className="block size-full opacity-0 transition-opacity duration-reveal [image-rendering:pixelated]"
+        className="block size-full touch-pan-y opacity-0 transition-opacity duration-reveal [image-rendering:pixelated]"
         data-testid="commit-tower"
         ref={canvasRef}
       />
       <div
-        className="pointer-events-none absolute top-0 left-0 border-primary border-t opacity-0"
+        className="group/label pointer-events-none absolute top-0 left-0 border-primary border-t opacity-0"
+        data-side="right"
         ref={labelRef}
       >
-        <span className="absolute top-0 right-0 size-1.5 translate-x-1/2 -translate-y-1/2 rounded-full bg-primary ring-2 ring-background">
+        <span className="absolute top-0 size-1.5 -translate-y-1/2 rounded-full bg-primary ring-2 ring-background group-data-[side=left]/label:right-0 group-data-[side=left]/label:translate-x-1/2 group-data-[side=right]/label:left-0 group-data-[side=right]/label:-translate-x-1/2">
           <span
             className="absolute inset-0 scale-400 rounded-full border border-primary opacity-0 transition-[scale,opacity] duration-slow starting:scale-100 starting:opacity-100"
             key={day?.date}
           />
         </span>
         {day ? (
-          <span className="absolute top-2 left-0 grid whitespace-nowrap">
+          <span className="absolute top-0 grid -translate-y-1/2 whitespace-nowrap font-mono group-data-[side=left]/label:right-full group-data-[side=right]/label:left-full group-data-[side=left]/label:pr-2 group-data-[side=right]/label:pl-2 group-data-[side=left]/label:text-right">
             <span
-              className="font-heading font-semibold text-2xl tabular-nums transition-[translate] duration-base starting:translate-y-1 sm:text-3xl"
+              className="font-medium text-2xl tabular-nums transition-[translate,color] duration-slow starting:translate-y-1 starting:text-primary sm:text-3xl"
               key={day.date}
             >
               {formatCount(day.count)}
             </span>
-            <span className="text-micro text-muted-foreground sm:text-xs">
+            <span className="text-micro text-muted-foreground uppercase">
               {formatDay(day.date)}
             </span>
           </span>

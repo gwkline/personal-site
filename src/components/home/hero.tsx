@@ -1,8 +1,9 @@
 import { Link } from "@tanstack/react-router";
 import type { LinkProps } from "@tanstack/react-router";
-import { useMemo, useState } from "react";
+import { useMemo, useRef, useState } from "react";
 
 import { CommitTower } from "@/components/home/commit-tower";
+import type { TowerHandle } from "@/components/home/commit-tower";
 import { LacrosseBall } from "@/components/home/lacrosse-ball";
 import { TowerLedger } from "@/components/home/tower-ledger";
 import type { GitHubSnapshot } from "@/components/home/use-github-snapshot";
@@ -38,17 +39,35 @@ export const Hero = ({
     [serialized]
   );
   const ledgerDays = snapshot === undefined ? undefined : days;
+  const stage = useRef<HTMLDivElement>(null);
+  const tower = useRef<TowerHandle>(null);
 
   return (
     <section
-      className="grid gap-4 md:grid-cols-[minmax(0,1fr)_22rem] md:items-center lg:grid-cols-[minmax(0,1fr)_30rem] xl:grid-cols-[minmax(0,1fr)_40rem]"
+      className="relative isolate -mx-4 -mt-10 flex flex-col sm:-mx-6 sm:-mt-14 md:block md:h-[calc(100svh-3rem)] md:max-h-240 md:min-h-160"
       data-tower-surface
     >
-      <div className="max-w-xl">
-        <h1 className="font-heading font-semibold text-5xl sm:text-6xl lg:text-7xl">
-          Hey, I’m Gavin.
+      <CommitTower
+        className="absolute inset-0 z-10"
+        days={days}
+        handleRef={tower}
+        onPick={setSelected}
+        selected={selected}
+        stageRef={stage}
+      />
+      <div className="px-4 pt-10 sm:px-6 sm:pt-14 md:flex md:h-full md:max-w-xl md:flex-col md:justify-between md:pt-16 md:pb-24 lg:max-w-2xl">
+        <h1
+          className="relative z-0 font-heading font-semibold text-6xl sm:text-8xl sm:leading-none xl:text-9xl xl:leading-none"
+          data-ball-avoid
+        >
+          Hey, I’m
+          <br />
+          Gavin.
         </h1>
-        <p className="mt-6 text-pretty font-medium text-xl leading-snug sm:mt-8 sm:text-2xl sm:leading-snug">
+        <p
+          className="relative z-20 mt-6 max-w-md text-pretty font-medium text-lg leading-snug sm:text-xl sm:leading-snug md:mt-0"
+          data-ball-avoid
+        >
           I lead engineering at{" "}
           <IntroLink
             params={{ slug: "govdash-capture-cloud" }}
@@ -57,31 +76,24 @@ export const Hero = ({
             GovDash
           </IntroLink>{" "}
           and still write code every day, mostly the agent platform and the
-          plumbing under it. I played Division I lacrosse at Syracuse
-          <LacrosseBall />
-          and off the clock I make things like a{" "}
+          plumbing under it. I played Division I lacrosse at Syracuse, and off
+          the clock I make things like a{" "}
           <IntroLink to="/depths">pixel dungeon</IntroLink> and a{" "}
           <IntroLink to="/wallpaper-lab">shader lab</IntroLink>.
         </p>
-        <p className="mt-6 text-muted-foreground sm:mt-8">
-          The tower is my last year of commits. The ball is for throwing.
-        </p>
       </div>
-
-      <figure className="min-w-0">
-        <CommitTower
-          className="h-96 w-full md:h-120 lg:h-150"
-          days={days}
-          onPick={setSelected}
-          selected={selected}
-        />
-        <TowerLedger
-          days={ledgerDays}
-          onSelect={setSelected}
-          selected={selected}
-          username={username}
-        />
-      </figure>
+      <div
+        className="pointer-events-none mt-2 h-112 md:absolute md:mt-0 md:inset-y-0 md:right-0 md:bottom-16 md:left-[34%] md:h-auto"
+        ref={stage}
+      />
+      <TowerLedger
+        className="relative z-20 px-2 sm:px-4 md:absolute md:inset-x-0 md:bottom-0"
+        days={ledgerDays}
+        onSelect={setSelected}
+        selected={selected}
+        username={username}
+      />
+      <LacrosseBall tower={tower} />
     </section>
   );
 };

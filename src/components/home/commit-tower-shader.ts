@@ -3,6 +3,30 @@ import {
   TOWER_SEGMENTS as SEGMENTS,
 } from "@/lib/commit-tower";
 
+/** Four-tone ramps and the ground dot, shared by the tower and the ball. */
+export interface TowerPalette {
+  /** Four tones, shadow to lit, as flat sRGB triples. */
+  cool: number[];
+  /** Premultiplied RGBA of one ground dot. */
+  ground: number[];
+  isDark: boolean;
+  /** The same four tones for the lit day. */
+  warm: number[];
+}
+
+export const DARK_PALETTE: TowerPalette = {
+  cool: [0.075, 0.09, 0.13, 0.2, 0.25, 0.36, 0.45, 0.54, 0.7, 0.9, 0.92, 0.95],
+  ground: [0.2, 0.22, 0.26, 1],
+  isDark: true,
+  warm: [0.16, 0.08, 0.05, 0.55, 0.25, 0.1, 1, 0.56, 0.24, 1, 0.86, 0.72],
+};
+export const LIGHT_PALETTE: TowerPalette = {
+  cool: [0.15, 0.18, 0.27, 0.38, 0.45, 0.6, 0.67, 0.73, 0.83, 0.88, 0.9, 0.94],
+  ground: [0.78, 0.8, 0.84, 1],
+  isDark: false,
+  warm: [0.36, 0.15, 0.06, 0.74, 0.31, 0.1, 0.96, 0.4, 0.08, 0.99, 0.78, 0.6],
+};
+
 /** Shared with the label that tracks the lit day across the canvas. */
 export const TOWER_CAMERA = {
   coreRadius: 2.3,
@@ -40,14 +64,15 @@ precision highp float;
 out vec4 outColor;
 
 uniform sampler2D uDays;
-uniform vec2 uSize;
 uniform vec2 uOrbit;
 uniform vec3 uSun;
 uniform float uDaylight;
 uniform float uBuilt;
 uniform vec2 uSelected;
 uniform float uPop;
-uniform bool uDark;
+uniform vec2 uCenter;
+uniform float uUnit;
+uniform vec3 uJolt;
 
 const float PI = 3.14159265;
 const float TAU = 6.2831853;
@@ -105,6 +130,13 @@ float map(vec3 point, bool limit, out vec3 cell) {
       if (vec2(segment, level) == uSelected) {
         depth += ${TOWER_CAMERA.pop} * uPop;
       }
+      // A struck day kicks out with its neighbours, then settles.
+      float around = abs(segment - uJolt.x);
+      float near = max(
+        0.0,
+        1.0 - min(around, SEGMENTS - around) * 0.55 - abs(level - uJolt.y) * 0.4
+      );
+      depth = max(0.04, depth + 0.55 * uJolt.z * near * near);
       vec3 offset = abs(vec3(radius - core - depth * 0.5, height, local * arc));
       vec3 size = vec3(
         depth * 0.5 + 0.05,
@@ -152,7 +184,7 @@ float shadow(vec3 origin) {
 }
 
 void main() {
-  vec2 uv = (gl_FragCoord.xy - 0.5 * uSize) / uSize.y * 2.0;
+  vec2 uv = (gl_FragCoord.xy - uCenter) * uUnit;
 
   vec3 target = vec3(0.0, ${TOWER_CAMERA.targetHeight}, 0.0);
   vec3 eye = target + ${TOWER_CAMERA.distance.toFixed(1)} * vec3(
@@ -191,9 +223,9 @@ void main() {
   vec3 normal = isGround ? vec3(0.0, 1.0, 0.0) : normalAt(point);
   float lit = max(dot(normal, uSun), 0.0) * shadow(point + normal * 0.03);
   if (isGround) {
-    // Night pools light around the tower; day only shows the shadow it casts.
+    // A full halo of dots around the tower, denser where it is lit.
     float fade = 1.0 - smoothstep(BASE_RADIUS, GROUND_REACH, length(point.xz));
-    float density = uDark ? 0.25 + 0.35 * step(0.001, lit) : step(lit, 0.001);
+    float density = 0.25 + 0.35 * step(0.001, lit);
     outColor = vec4(density * fade * 0.8, 0.0, 0.0, 0.0);
     return;
   }

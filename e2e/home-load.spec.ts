@@ -24,7 +24,7 @@ test("guestbook hydrates into the signed-out state without a mismatch", async ({
   await expect(
     page
       .getByTestId("comments-thread")
-      .getByText("Leave a note—sign in to add your name to the book.")
+      .getByRole("button", { name: "Sign the guestbook" })
   ).toBeVisible();
   expect(hydrationErrors).toEqual([]);
 });
@@ -90,7 +90,7 @@ test("hero copy and the tower ledger never overlap", async ({ page }) => {
   if (!ledger) {
     throw new Error("tower ledger is not rendered");
   }
-  const names = ["h1", "h1 + p", "h1 + p + p"];
+  const names = ["h1", "h1 + p"];
   const boxes = await Promise.all(
     names.map((name) => hero.locator(name).boundingBox())
   );

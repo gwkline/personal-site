@@ -4,18 +4,19 @@ import { ArrowRight } from "lucide-react";
 import { PostRow } from "@/components/content-preview";
 import { ChapterHeader } from "@/components/home/chapter-header";
 import { ExperimentPreview } from "@/components/home/experiment-previews";
-import { GitHubActivity } from "@/components/home/github-activity";
 import { Guestbook } from "@/components/home/guestbook";
 import { Hero } from "@/components/home/hero";
 import { useGitHubSnapshot } from "@/components/home/use-github-snapshot";
 import { POSTS_NAV_THRESHOLD } from "@/components/post-index";
 import { Button } from "@/components/ui/button";
+import { Dither } from "@/components/ui/dither";
 import { getProjectTone } from "@/components/work/project-tones";
 import { playgroundItems } from "@/lib/playground";
 import { getPosts } from "@/lib/posts";
 import type { Post } from "@/lib/posts";
 import { getProjects } from "@/lib/projects";
 import type { Project } from "@/lib/projects";
+import { cn } from "@/lib/utils";
 
 const routeApi = getRouteApi("/");
 const GITHUB_USERNAME = "gwkline";
@@ -53,17 +54,39 @@ const SectionLink = ({
   </Button>
 );
 
-const WorkRow = ({ project }: { project: Project }) => {
+const WORK_ROW =
+  "group/work relative isolate -mx-4 grid gap-x-8 gap-y-2 px-4 sm:-mx-6 sm:grid-cols-[10rem_minmax(0,1fr)_auto] sm:items-baseline sm:px-6";
+
+const WorkRow = ({
+  isLead,
+  project,
+}: {
+  isLead: boolean;
+  project: Project;
+}) => {
   const chapter = CHAPTERS[project.slug];
   return (
     <li className={getProjectTone(project.slug)}>
       <Link
-        className="group/work grid gap-x-8 gap-y-2 border-t py-7 sm:grid-cols-[10rem_minmax(0,1fr)_auto] sm:items-baseline sm:py-9"
+        className={cn(
+          WORK_ROW,
+          isLead
+            ? "py-10 [--dither-gain:0.75] hover:[--dither-gain:1.15] focus-visible:[--dither-gain:1.15] sm:py-16"
+            : "border-t py-6 [--dither-gain:0] hover:[--dither-gain:0.8] focus-visible:[--dither-gain:0.8] sm:py-7"
+        )}
         params={{ slug: project.slug }}
         to="/work/$slug"
       >
-        <p className="text-sm">
-          <span className="flex items-center gap-2.5 font-medium">
+        <Dither
+          block={isLead ? 4 : 3}
+          className={cn("bg-(--tone)", isLead && "max-sm:opacity-25")}
+          from="100% 50%"
+          reach={isLead ? 0.9 : 0.6}
+          shape="radial"
+          strength={isLead ? "bold" : "default"}
+        />
+        <p className="font-mono text-micro uppercase">
+          <span className="flex items-center gap-2.5 text-foreground">
             <span
               aria-hidden="true"
               className="size-2 rounded-xs bg-(--tone)"
@@ -75,18 +98,25 @@ const WorkRow = ({ project }: { project: Project }) => {
           </span>
         </p>
         <div>
-          <h3 className="max-w-2xl text-balance font-heading font-semibold text-2xl transition-colors duration-base group-hover/work:text-(--tone-ink) sm:text-3xl lg:text-4xl">
+          <h3
+            className={cn(
+              "text-balance font-heading font-semibold transition-colors duration-base group-hover/work:text-(--tone-ink)",
+              isLead
+                ? "max-w-3xl text-3xl sm:text-5xl lg:text-6xl"
+                : "max-w-2xl text-muted-foreground text-xl sm:text-2xl"
+            )}
+          >
             {chapter?.outcome ?? project.summary}
           </h3>
-          {chapter?.threads ? (
-            <p className="mt-3 text-muted-foreground">
-              {chapter.threads.join(" · ")}
+          {isLead && chapter?.threads ? (
+            <p className="mt-5 font-mono text-micro text-muted-foreground uppercase">
+              {chapter.threads.join(" / ")}
             </p>
           ) : null}
         </div>
         <ArrowRight
           aria-hidden="true"
-          className="hidden size-5 text-muted-foreground transition-[color,translate] duration-base group-hover/work:translate-x-1 group-hover/work:text-foreground sm:block"
+          className="hidden size-5 text-muted-foreground transition-[color,translate] duration-base group-hover/work:translate-x-1 group-hover/work:text-(--tone-ink) sm:block"
         />
       </Link>
     </li>
@@ -95,18 +125,30 @@ const WorkRow = ({ project }: { project: Project }) => {
 
 const FeaturedWork = ({ projects }: { projects: Project[] }) =>
   projects.length > 0 ? (
-    <section className="space-y-6 sm:space-y-10">
+    <section className="space-y-2 sm:space-y-4">
       <ChapterHeader
         action={<SectionLink to="/work">All work</SectionLink>}
         title="Work"
       />
-      <ul className="border-b">
-        {projects.map((project) => (
-          <WorkRow key={project.slug} project={project} />
+      <ul>
+        {projects.map((project, index) => (
+          <WorkRow isLead={index === 0} key={project.slug} project={project} />
         ))}
       </ul>
     </section>
   ) : null;
+
+/** Home shows the experiments with something to look at; the rest live in the Playground. */
+const EXPERIMENTS = playgroundItems.filter(
+  (item) => item.graphic !== "storybook"
+);
+
+/** An uneven three-up: one wide lead, two set off beneath and beside it. */
+const EXPERIMENT_CELLS = [
+  "lg:col-span-7",
+  "lg:col-span-5 lg:mt-32",
+  "lg:col-span-6 lg:col-start-4 lg:-mt-16",
+] as const;
 
 const Experiments = () => (
   <section className="space-y-6 sm:space-y-8">
@@ -114,25 +156,22 @@ const Experiments = () => (
       action={<SectionLink to="/playground">Playground</SectionLink>}
       title="Experiments"
     />
-    <ul className="grid gap-4 sm:grid-cols-2 sm:gap-y-8 lg:grid-cols-4">
-      {playgroundItems.map((item) => (
-        <li key={item.to}>
-          <Link
-            className="group/item grid grid-cols-[7rem_minmax(0,1fr)] items-center gap-4 sm:grid-cols-1"
-            to={item.to}
-          >
+    <ul className="grid gap-x-10 gap-y-10 lg:grid-cols-12">
+      {EXPERIMENTS.map((item, index) => (
+        <li className={EXPERIMENT_CELLS[index % 3]} key={item.to}>
+          <Link className="group/item block" to={item.to}>
             <ExperimentPreview
-              className="aspect-[8/5] transition-colors duration-base group-hover/item:border-foreground/40"
+              className={index === 0 ? "aspect-[16/10]" : "aspect-[16/11]"}
               graphic={item.graphic}
             />
-            <span className="space-y-1">
-              <span className="flex items-center justify-between font-medium">
+            <span className="-mt-2 flex items-baseline justify-between gap-4">
+              <span className="font-heading font-semibold text-2xl sm:text-3xl">
                 {item.title}
-                <ArrowRight className="size-3.5 text-muted-foreground transition-transform duration-base group-hover/item:translate-x-0.5" />
               </span>
-              <span className="block text-muted-foreground text-sm">
-                {item.navDescription}
-              </span>
+              <ArrowRight className="size-4 shrink-0 text-muted-foreground transition-[color,translate] duration-base group-hover/item:translate-x-1 group-hover/item:text-foreground" />
+            </span>
+            <span className="mt-1 block font-mono text-micro text-muted-foreground uppercase">
+              {item.navDescription}
             </span>
           </Link>
         </li>
@@ -141,16 +180,15 @@ const Experiments = () => (
   </section>
 );
 
-const CLOSING_ROW =
-  "grid gap-x-8 gap-y-2 border-t py-5 sm:grid-cols-[10rem_minmax(0,1fr)] sm:items-center";
-const CLOSING_TITLE = "font-medium text-muted-foreground text-sm";
-
+/** Writing and the guestbook, as one line each until there is more to show. */
 const Closing = ({ posts }: { posts: Post[] }) => (
-  <div className="border-b">
+  <footer className="flex flex-wrap items-baseline justify-between gap-x-10 gap-y-4 border-t pt-6">
     {posts.length > 0 ? (
-      <section className={CLOSING_ROW}>
-        <h2 className={CLOSING_TITLE}>Writing</h2>
-        <ul>
+      <section className="flex flex-wrap items-baseline gap-x-6 gap-y-1">
+        <h2 className="font-mono text-micro text-muted-foreground uppercase">
+          Writing
+        </h2>
+        <ul className="flex flex-wrap gap-x-6">
           {posts.map((post) => (
             <li key={post.slug}>
               <PostRow post={post} />
@@ -159,11 +197,11 @@ const Closing = ({ posts }: { posts: Post[] }) => (
         </ul>
       </section>
     ) : null}
-    <section className={CLOSING_ROW} id="guestbook">
-      <h2 className={CLOSING_TITLE}>Guestbook</h2>
+    <section className="contents" id="guestbook">
+      <h2 className="sr-only">Guestbook</h2>
       <Guestbook />
     </section>
-  </div>
+  </footer>
 );
 
 const HomePage = () => {
@@ -176,7 +214,6 @@ const HomePage = () => {
       <Hero snapshot={snapshot} username={GITHUB_USERNAME} />
       <FeaturedWork projects={featuredProjects} />
       <Experiments />
-      <GitHubActivity snapshot={snapshot} username={GITHUB_USERNAME} />
       <Closing posts={homePosts} />
     </div>
   );
