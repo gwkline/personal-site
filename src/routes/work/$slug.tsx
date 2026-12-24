@@ -122,6 +122,7 @@ const ProjectDetailPage = () => {
   const study = caseStudies[slug];
   const metrics = project.metrics.slice(0, HEADLINE_METRICS);
   const leadsWithEvidence = metrics.length > 0;
+  const sections = splitCaseSections(project.description);
 
   return (
     <div className={cn("pb-8", getProjectTone(slug))}>
@@ -161,21 +162,25 @@ const ProjectDetailPage = () => {
             : "mt-12 border-t pt-10 sm:mt-16 sm:pt-14"
         )}
       >
-        {splitCaseSections(project.description).map((section) => {
-          const SectionScene = study?.scenes[getSectionTopic(section)];
-          return (
-            <section
-              className={cn(
-                "flex gap-8 sm:gap-10",
-                leadsWithEvidence ? "flex-col" : "flex-col-reverse"
-              )}
-              key={section.heading}
-            >
-              {SectionScene ? <SectionScene /> : null}
-              <SectionProse section={section} />
-            </section>
-          );
-        })}
+        {study?.Body ? (
+          <study.Body sections={sections} />
+        ) : (
+          sections.map((section) => {
+            const SectionScene = study?.scenes[getSectionTopic(section)];
+            return (
+              <section
+                className={cn(
+                  "flex gap-8 sm:gap-10",
+                  leadsWithEvidence ? "flex-col" : "flex-col-reverse"
+                )}
+                key={section.heading}
+              >
+                {SectionScene ? <SectionScene /> : null}
+                <SectionProse section={section} />
+              </section>
+            );
+          })
+        )}
         <section className="grid gap-x-12 gap-y-3 border-t pt-8 text-sm lg:grid-cols-[minmax(0,1fr)_minmax(0,2fr)]">
           <h2 className="text-muted-foreground">Built with</h2>
           <p>{project.tech.join(", ")}</p>
