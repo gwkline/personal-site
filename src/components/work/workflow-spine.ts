@@ -141,7 +141,8 @@ export const getHistory = (
       record("ActivityCompleted", activity, "attempt 2");
     }
   }
-  if (events.length > spineStages.length && !failure) {
+  const isHeld = failure && failure.phase !== "recovered";
+  if (reached >= spineStages.length && !isHeld) {
     record("WorkflowCompleted");
   }
   return events;

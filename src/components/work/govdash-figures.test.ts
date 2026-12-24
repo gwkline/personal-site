@@ -79,6 +79,19 @@ describe("getHistory", () => {
     expect(getHistory(spineStages.length).at(-1)?.type).toBe(
       "WorkflowCompleted"
     );
+    expect(
+      getHistory(spineStages.length, { phase: "recovered", stage: 2 }).at(-1)
+        ?.type
+    ).toBe("WorkflowCompleted");
+  });
+
+  it("keeps the run open while a stage is running or held", () => {
+    const last = spineStages.length - 1;
+    expect(getHistory(last).at(-1)?.type).toBe("ActivityStarted");
+    expect(
+      getHistory(spineStages.length, { phase: "waiting", stage: 2 }).at(-1)
+        ?.type
+    ).toBe("TimerStarted");
   });
 });
 
