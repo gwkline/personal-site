@@ -308,11 +308,11 @@ const Bar = ({
   return (
     <div className="font-mono text-xs">
       <div className="flex min-h-6 items-center justify-between gap-3">
-        <p className="min-w-0 truncate">
+        <p className="flex min-w-0 gap-1.5 whitespace-nowrap">
           <span className="font-semibold text-(--tone-ink)">
             {exampleOpportunity.notice}
-          </span>{" "}
-          {spineStages[focus].label}{" "}
+          </span>
+          <span className="min-w-0 truncate">{spineStages[focus].label}</span>
           <span
             className={cn(
               "text-muted-foreground",
