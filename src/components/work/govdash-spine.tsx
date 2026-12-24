@@ -37,6 +37,12 @@ const STATUS_WORD: Record<StageStatus, string> = {
   waiting: "backing off",
 };
 
+/** The phone bar has room for one short word beside the stage and the control. */
+const BAR_WORD: Record<StageStatus, string> = {
+  ...STATUS_WORD,
+  retried: "recovered",
+};
+
 const BREAK_CHIP =
   "shrink-0 rounded-xs border border-destructive/50 px-1.5 py-0.5 font-mono font-normal text-destructive text-xs transition-[opacity,background-color] duration-fast";
 
@@ -305,6 +311,7 @@ const Bar = ({
     failure && isRecovering(failure) ? failure.stage : progress
   );
   const status = getStageStatus(focus, progress, failure);
+  const canBreak = !isRecovering(failure);
   return (
     <div className="font-mono text-xs">
       <div className="flex min-h-6 items-center justify-between gap-3">
@@ -322,22 +329,24 @@ const Bar = ({
           >
             {progress >= spineStages.length && !failure
               ? "run completed"
-              : STATUS_WORD[status]}
+              : BAR_WORD[status]}
           </span>
         </p>
-        {isRecovering(failure) ? null : (
-          <button
-            aria-label={`Break step: ${spineStages[focus].label}`}
-            className={cn(
-              BREAK_CHIP,
-              "cursor-pointer active:bg-destructive/10"
-            )}
-            onClick={() => breakStage(focus)}
-            type="button"
-          >
-            Break step
-          </button>
-        )}
+        {/* Stays mounted through recovery so a keyboard reader keeps focus. */}
+        <button
+          aria-disabled={canBreak ? undefined : true}
+          aria-label={`Break step: ${spineStages[focus].label}`}
+          className={cn(
+            BREAK_CHIP,
+            canBreak
+              ? "cursor-pointer active:bg-destructive/10"
+              : "cursor-default opacity-40"
+          )}
+          onClick={canBreak ? () => breakStage(focus) : undefined}
+          type="button"
+        >
+          Break step
+        </button>
       </div>
       <div className="mt-1 flex gap-1">
         {spineStages.map((stage, position) => {
@@ -450,7 +459,7 @@ export const GovdashSpine = ({ sections }: { sections: CaseSection[] }) => {
       <div aria-hidden="true" className="sticky top-0 z-20 -mx-4 h-0 lg:hidden">
         <div className="absolute inset-x-0 top-0 h-16 bg-background" />
       </div>
-      <div className="sticky top-16 z-20 -mx-4 mb-10 border-b bg-background px-4 pt-2 lg:hidden">
+      <div className="sticky top-16 z-20 -mx-4 mb-10 min-w-0 border-b bg-background px-4 pt-2 lg:hidden">
         <Bar breakStage={breakStage} failure={failure} progress={progress} />
       </div>
 
