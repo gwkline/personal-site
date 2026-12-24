@@ -11,6 +11,7 @@ const SAMPLE_WINDOW_MS = 90;
 const DRAG_THRESHOLD = 4;
 const TOSS_LIFT = 950;
 const TOSS_DRIFT = 420;
+const REST_BEFORE_RETURN_MS = 1400;
 
 interface Bounds {
   maxX: number;
@@ -31,7 +32,7 @@ const clamp = (value: number, min: number, max: number) =>
 const STILLNESS_QUERY = "(prefers-reduced-motion: reduce)";
 
 /** A lacrosse ball that rests in the sentence until it is thrown. It bounces
- * inside the nearest section and goes back when picked up. */
+ * inside the nearest section, then rolls back shortly after it stops. */
 export const LacrosseBall = () => {
   const ball = useRef<HTMLButtonElement>(null);
   const motion = useRef({
@@ -41,6 +42,7 @@ export const LacrosseBall = () => {
     grabY: 0,
     held: false,
     moved: false,
+    returnTimer: 0,
     samples: [] as Sample[],
     startX: 0,
     startY: 0,
@@ -71,6 +73,19 @@ export const LacrosseBall = () => {
     }
   };
 
+  const goHome = () => {
+    const state = motion.current;
+    cancelAnimationFrame(state.frame);
+    window.clearTimeout(state.returnTimer);
+    state.frame = 0;
+    state.x = 0;
+    state.y = 0;
+    if (ball.current) {
+      ball.current.dataset.homing = "";
+    }
+    paint();
+  };
+
   const step = (now: number) => {
     const state = motion.current;
     const { bounds } = state;
@@ -98,7 +113,13 @@ export const LacrosseBall = () => {
     paint();
     const settled =
       state.y === bounds.maxY && state.vy === 0 && Math.abs(state.vx) < 1;
-    state.frame = settled ? 0 : requestAnimationFrame(step);
+    if (settled) {
+      // A ball left lying around would cover whatever it landed on.
+      state.frame = 0;
+      state.returnTimer = window.setTimeout(goHome, REST_BEFORE_RETURN_MS);
+      return;
+    }
+    state.frame = requestAnimationFrame(step);
   };
 
   const launch = (vx: number, vy: number) => {
@@ -106,20 +127,9 @@ export const LacrosseBall = () => {
     state.vx = clamp(vx, -MAX_SPEED, MAX_SPEED);
     state.vy = clamp(vy, -MAX_SPEED, MAX_SPEED);
     state.time = performance.now();
+    window.clearTimeout(state.returnTimer);
     cancelAnimationFrame(state.frame);
     state.frame = requestAnimationFrame(step);
-  };
-
-  const goHome = () => {
-    const state = motion.current;
-    cancelAnimationFrame(state.frame);
-    state.frame = 0;
-    state.x = 0;
-    state.y = 0;
-    if (ball.current) {
-      ball.current.dataset.homing = "";
-    }
-    paint();
   };
 
   /** A plain press: toss it if it is home, fetch it if it is not. */
@@ -137,6 +147,7 @@ export const LacrosseBall = () => {
   const onPointerDown = (event: PointerEvent<HTMLButtonElement>) => {
     const state = motion.current;
     cancelAnimationFrame(state.frame);
+    window.clearTimeout(state.returnTimer);
     state.frame = 0;
     event.currentTarget.setPointerCapture(event.pointerId);
     delete event.currentTarget.dataset.homing;
@@ -179,6 +190,10 @@ export const LacrosseBall = () => {
     }
     state.held = false;
     if (!state.moved) {
+      // A press that never becomes a click must not strand the ball.
+      if (state.x !== 0 || state.y !== 0) {
+        state.returnTimer = window.setTimeout(goHome, REST_BEFORE_RETURN_MS);
+      }
       return;
     }
     const [oldest] = state.samples;
@@ -203,6 +218,7 @@ export const LacrosseBall = () => {
     const sync = () => {
       setIsStill(query.matches);
       if (query.matches) {
+        window.clearTimeout(state.returnTimer);
         cancelAnimationFrame(state.frame);
         state.frame = 0;
         state.held = false;
@@ -217,6 +233,7 @@ export const LacrosseBall = () => {
     query.addEventListener("change", sync);
     return () => {
       query.removeEventListener("change", sync);
+      window.clearTimeout(state.returnTimer);
       cancelAnimationFrame(state.frame);
     };
   }, []);
