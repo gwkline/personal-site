@@ -33,6 +33,7 @@ export const LacrosseBall = ({
         aria-label="Throw the lacrosse ball"
         className="absolute top-0 left-0 z-30 size-8 cursor-grab touch-none rounded-full opacity-0 outline-ring outline-offset-3 after:absolute after:-inset-2 focus-visible:outline-2 active:cursor-grabbing"
         data-testid="lacrosse-ball"
+        inert
         ref={ball}
         type="button"
       >

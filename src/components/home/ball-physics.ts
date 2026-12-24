@@ -211,6 +211,7 @@ export const startBall = (
   const paint = (now = performance.now()) => {
     ball.style.translate = `${(state.x - BALL_RADIUS).toFixed(1)}px ${(state.y - BALL_RADIUS).toFixed(1)}px`;
     ball.style.opacity = state.placed ? "1" : "0";
+    ball.inert = !state.placed;
     paintSprite(spriteContext, currentPalette(), state.roll);
     paintOverlay(now);
   };
