@@ -404,6 +404,10 @@ export const GovdashSpine = ({ sections }: { sections: CaseSection[] }) => {
         Everything written here is real.
       </p>
 
+      {/* Backs the translucent nav so body text never shows above the bar. */}
+      <div aria-hidden="true" className="sticky top-0 z-20 -mx-4 h-0 lg:hidden">
+        <div className="absolute inset-x-0 top-0 h-16 bg-background" />
+      </div>
       <div className="sticky top-16 z-20 -mx-4 mb-10 border-b bg-background px-4 pt-2 lg:hidden">
         <Bar breakStage={breakStage} failure={failure} progress={progress} />
       </div>
