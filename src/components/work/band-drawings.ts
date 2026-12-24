@@ -21,27 +21,65 @@ const HASH_STEP = 12.9898;
 const hash = (seed: number): number =>
   fract(Math.sin(seed * HASH_STEP) * HASH_SCALE);
 
+const RUN_LANES = [
+  "Harness",
+  "Public API",
+  "Delivery",
+  "Performance",
+  "Discover",
+];
+const RUN_FAILING_LANE = 2;
+const RUN_FIRST_START = 0.24;
+const RUN_STRIDE = 0.13;
+const RUN_LENGTH = 0.17;
+const RUN_RETRY = 0.1;
+const RUN_LABEL_GAP = 0.03;
+
+const getRunStart = (lane: number): number =>
+  RUN_FIRST_START +
+  lane * RUN_STRIDE +
+  (lane >= RUN_FAILING_LANE ? RUN_RETRY : 0);
+
 /** Durable run: five steps in a staircase; the third fails, waits, retries. */
 const run: BandField = (u, v) => {
-  const lanes = 5;
+  const lanes = RUN_LANES.length;
   const lane = Math.min(lanes - 1, Math.floor(v * lanes));
   const inLane = Math.abs(fract(v * lanes) - 0.5) < 0.24;
   if (!inLane) {
     return 0;
   }
-  const failing = 2;
-  const stride = 0.15;
-  const length = 0.2;
-  const retry = lane >= failing ? 0.12 : 0;
-  const start = 0.04 + lane * stride + retry;
-  const along = (u - start) / length;
+  const start = getRunStart(lane);
+  if (u < start - (lane === RUN_FAILING_LANE ? RUN_RETRY : 0)) {
+    return 0;
+  }
+  const along = (u - start) / RUN_LENGTH;
   if (along >= 0 && along <= 1) {
     return 0.45 + 0.55 * along;
   }
-  if (lane === failing && u > start - retry && u < start - 0.07) {
+  if (lane === RUN_FAILING_LANE && u < start - 0.05) {
     return 0.95;
   }
   return 0.07;
+};
+
+export interface BandLabel {
+  /** Where the label ends, as a fraction of the drawing's width. */
+  end: number;
+  text: string;
+  /** The label's vertical center, as a fraction of the drawing's height. */
+  middle: number;
+}
+
+/** Names for the parts of a drawing, set directly on it. */
+export const bandLabels: Partial<Record<string, BandLabel[]>> = {
+  "govdash-capture-cloud": RUN_LANES.map((text, lane) => ({
+    end:
+      getRunStart(lane) -
+      (lane === RUN_FAILING_LANE ? RUN_RETRY : 0) -
+      RUN_LABEL_GAP,
+    middle: (lane + 0.5) / RUN_LANES.length,
+    text,
+  })),
 };
 
 /** Response time: a ragged plateau that falls away and stays down. */

@@ -37,6 +37,16 @@ const STATUS_WORD: Record<StageStatus, string> = {
   waiting: "backing off",
 };
 
+const BREAK_CHIP =
+  "shrink-0 rounded-xs border border-destructive/50 px-1.5 py-0.5 font-mono font-normal text-destructive text-xs transition-[opacity,background-color] duration-fast";
+
+/** The stage the run is on, where the break control sits. */
+const getFocusStage = (progress: number): number =>
+  Math.min(progress, spineStages.length - 1);
+
+const isRecovering = (failure?: SpineFailure): boolean =>
+  failure !== undefined && failure.phase !== "recovered";
+
 const isSettled = (status: StageStatus): boolean =>
   status === "done" || status === "kept" || status === "retried";
 
@@ -146,19 +156,23 @@ const Rail = ({
   progress: number;
 }) => {
   const history = getHistory(progress, failure);
+  const focus = getFocusStage(progress);
+  const canBreak = !isRecovering(failure);
   return (
     <div className="font-mono text-xs">
-      <p className="text-muted-foreground">Synthetic notice</p>
-      <p className="mt-1 font-semibold text-(--tone-ink) text-3xl">
-        {exampleOpportunity.notice}
+      <p className="flex items-baseline justify-between gap-3">
+        <span className="font-semibold text-(--tone-ink) text-3xl">
+          {exampleOpportunity.notice}
+        </span>
+        <span className="text-muted-foreground">synthetic notice</span>
       </p>
-      <p className="mt-2 font-sans text-sm">{exampleOpportunity.title}</p>
+      <p className="mt-1.5 font-sans text-sm">{exampleOpportunity.title}</p>
       <p className="mt-1 text-muted-foreground leading-relaxed">
         {exampleOpportunity.agency} · NAICS {exampleOpportunity.naics} ·{" "}
         {exampleOpportunity.setAside} · due in {exampleOpportunity.due}
       </p>
 
-      <ol className="mt-6">
+      <ol className="mt-5">
         {spineStages.map((stage, position) => {
           const status = getStageStatus(position, progress, failure);
           const isLast = position === spineStages.length - 1;
@@ -194,19 +208,34 @@ const Rail = ({
                       {stage.activity}
                     </span>
                   </span>
-                  <span
-                    className={cn(
-                      "mt-0.5 block text-muted-foreground",
-                      (status === "failed" || status === "waiting") &&
-                        "text-destructive",
-                      (status === "running" ||
-                        status === "retrying" ||
-                        status === "retried" ||
-                        status === "kept") &&
-                        "text-(--tone-ink)"
-                    )}
-                  >
-                    {STATUS_WORD[status]}
+                  <span className="mt-0.5 flex items-center justify-between gap-3">
+                    <span
+                      className={cn(
+                        "text-muted-foreground",
+                        (status === "failed" || status === "waiting") &&
+                          "text-destructive",
+                        (status === "running" ||
+                          status === "retrying" ||
+                          status === "retried" ||
+                          status === "kept") &&
+                          "text-(--tone-ink)"
+                      )}
+                    >
+                      {STATUS_WORD[status]}
+                    </span>
+                    {canBreak ? (
+                      <span
+                        aria-hidden="true"
+                        className={cn(
+                          BREAK_CHIP,
+                          "group-hover/stage:bg-destructive/10 group-focus-visible/stage:bg-destructive/10",
+                          position !== focus &&
+                            "opacity-0 group-hover/stage:opacity-100 group-focus-visible/stage:opacity-100"
+                        )}
+                      >
+                        Break step
+                      </span>
+                    ) : null}
                   </span>
                   {status === "running" ? (
                     <span className="mt-1.5 block font-sans text-muted-foreground text-sm leading-snug">
@@ -231,7 +260,7 @@ const Rail = ({
             Clear fault
           </button>
         ) : (
-          <span>Click a stage to break it</span>
+          <span>Break any step to replay it</span>
         )}
       </p>
       <ol aria-live="polite" className="mt-2 space-y-1">
@@ -272,31 +301,44 @@ const Bar = ({
   failure?: SpineFailure;
   progress: number;
 }) => {
-  const focus = Math.min(
-    failure && failure.phase !== "recovered" ? failure.stage : progress,
-    spineStages.length - 1
+  const focus = getFocusStage(
+    failure && isRecovering(failure) ? failure.stage : progress
   );
   const status = getStageStatus(focus, progress, failure);
   return (
     <div className="font-mono text-xs">
-      <p className="flex items-baseline justify-between gap-3">
-        <span>
+      <div className="flex min-h-6 items-center justify-between gap-3">
+        <p className="min-w-0 truncate">
           <span className="font-semibold text-(--tone-ink)">
             {exampleOpportunity.notice}
           </span>{" "}
-          {spineStages[focus].label}
-        </span>
-        <span
-          className={cn(
-            "text-muted-foreground",
-            (status === "failed" || status === "waiting") && "text-destructive"
-          )}
-        >
-          {progress >= spineStages.length && !failure
-            ? "run completed"
-            : STATUS_WORD[status]}
-        </span>
-      </p>
+          {spineStages[focus].label}{" "}
+          <span
+            className={cn(
+              "text-muted-foreground",
+              (status === "failed" || status === "waiting") &&
+                "text-destructive"
+            )}
+          >
+            {progress >= spineStages.length && !failure
+              ? "run completed"
+              : STATUS_WORD[status]}
+          </span>
+        </p>
+        {isRecovering(failure) ? null : (
+          <button
+            aria-label={`Break step: ${spineStages[focus].label}`}
+            className={cn(
+              BREAK_CHIP,
+              "cursor-pointer active:bg-destructive/10"
+            )}
+            onClick={() => breakStage(focus)}
+            type="button"
+          >
+            Break step
+          </button>
+        )}
+      </div>
       <div className="mt-1 flex gap-1">
         {spineStages.map((stage, position) => {
           const stageStatus = getStageStatus(position, progress, failure);
@@ -398,7 +440,7 @@ export const GovdashSpine = ({ sections }: { sections: CaseSection[] }) => {
       className="relative grid gap-x-16 lg:grid-cols-[minmax(0,1fr)_19rem]"
       ref={ref}
     >
-      <p className="mb-8 max-w-2xl text-muted-foreground text-sm lg:col-span-2 lg:mb-14">
+      <p className="mb-8 max-w-2xl text-muted-foreground text-sm lg:mb-10">
         <span className="font-mono text-(--tone-ink)">Note</span> · Notice{" "}
         {exampleOpportunity.notice} and the trace that follows it are synthetic.
         Everything written here is real.
@@ -412,7 +454,7 @@ export const GovdashSpine = ({ sections }: { sections: CaseSection[] }) => {
         <Bar breakStage={breakStage} failure={failure} progress={progress} />
       </div>
 
-      <div className="space-y-16 sm:space-y-24">
+      <div className="space-y-16 sm:space-y-24 lg:col-start-1">
         {sections.map((section) => {
           const topic = getSectionTopic(section);
           const point = section.heading.slice(topic.length + 1).trim();
@@ -438,7 +480,7 @@ export const GovdashSpine = ({ sections }: { sections: CaseSection[] }) => {
 
       <aside
         aria-label="Workflow trace for the synthetic notice"
-        className="hidden lg:block"
+        className="hidden lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:block"
       >
         <div className="sticky top-24">
           <Rail

@@ -134,7 +134,7 @@ const ProjectDetailPage = () => {
         Work
       </Link>
 
-      <header className="pt-8 sm:pt-12">
+      <header className={study?.Body ? "pt-6 sm:pt-8" : "pt-8 sm:pt-12"}>
         <p className="flex items-center gap-2.5 font-medium text-sm">
           <span aria-hidden="true" className="size-2 rounded-xs bg-(--tone)" />
           {project.title}
@@ -157,9 +157,11 @@ const ProjectDetailPage = () => {
       <div
         className={cn(
           "space-y-16 sm:space-y-24",
-          leadsWithEvidence
-            ? "mt-10 sm:mt-14"
-            : "mt-12 border-t pt-10 sm:mt-16 sm:pt-14"
+          leadsWithEvidence && "mt-10 sm:mt-14",
+          !leadsWithEvidence &&
+            (study?.Body
+              ? "mt-8 border-t pt-8 sm:mt-10"
+              : "mt-12 border-t pt-10 sm:mt-16 sm:pt-14")
         )}
       >
         {study?.Body ? (

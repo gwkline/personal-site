@@ -4,10 +4,6 @@ import { useState } from "react";
 import type { CSSProperties } from "react";
 
 import { BandDrawing } from "@/components/work/band-drawing";
-import {
-  getSectionTopic,
-  splitCaseSections,
-} from "@/components/work/case-sections";
 import { caseStudies } from "@/components/work/case-studies";
 import { getProjectTone } from "@/components/work/project-tones";
 import { getWorkBand } from "@/components/work/work-bands";
@@ -25,7 +21,6 @@ const groups = [
 ] as const satisfies readonly { label: string; type: Project["type"] }[];
 
 const HEADLINE_METRICS = 3;
-const HEADLINE_TOPICS = 5;
 
 const TITLE: Record<BandTier, string> = {
   compact: "text-2xl sm:text-3xl",
@@ -33,15 +28,6 @@ const TITLE: Record<BandTier, string> = {
   major: "text-4xl sm:text-5xl lg:text-6xl",
   standard: "text-3xl sm:text-4xl lg:text-5xl",
 };
-
-/** What a band carries under its title: measured numbers when the project
- * has them, otherwise the topics its case study covers. */
-const getFacts = (project: Project): { label?: string; value: string }[] =>
-  project.metrics.length > 0
-    ? project.metrics.slice(0, HEADLINE_METRICS)
-    : splitCaseSections(project.description)
-        .slice(0, HEADLINE_TOPICS)
-        .map((section) => ({ value: getSectionTopic(section) }));
 
 /** The years a band covers, spread down its height like a ruler. */
 const YearRuler = ({ years }: { years: string[] }) => (
@@ -74,7 +60,7 @@ const Band = ({
   return (
     <Link
       className={cn(
-        "group/band relative isolate grid border-t outline-none focus-visible:ring-2 focus-visible:ring-ring sm:grid-cols-[6.5rem_minmax(0,1fr)] sm:gap-x-6 sm:min-h-[calc(var(--span)*1rem)]",
+        "group/band relative isolate grid border-t outline-none focus-visible:ring-2 focus-visible:ring-ring sm:grid-cols-[6.5rem_minmax(0,1fr)] sm:gap-x-6 sm:min-h-[calc(var(--span)*0.5rem)]",
         getProjectTone(project.slug)
       )}
       data-active={isActive ? "" : undefined}
@@ -115,30 +101,20 @@ const Band = ({
         >
           {outcome}
         </p>
-        {isCompact ? null : (
-          <>
-            <p className="mt-3 text-sm">{project.role}</p>
-            <ul className="mt-auto flex flex-wrap gap-x-8 gap-y-3 pt-8 font-mono text-sm">
-              {getFacts(project).map((fact) => (
-                <li className="max-w-44" key={fact.value}>
-                  <span
-                    className={cn(
-                      fact.label
-                        ? "block font-semibold text-(--tone-ink) text-2xl"
-                        : "text-muted-foreground"
-                    )}
-                  >
-                    {fact.value}
-                  </span>
-                  {fact.label ? (
-                    <span className="mt-1 block font-sans text-muted-foreground text-xs leading-snug">
-                      {fact.label}
-                    </span>
-                  ) : null}
-                </li>
-              ))}
-            </ul>
-          </>
+        {isCompact ? null : <p className="mt-3 text-sm">{project.role}</p>}
+        {isCompact || project.metrics.length === 0 ? null : (
+          <ul className="mt-auto flex flex-wrap gap-x-8 gap-y-3 pt-8 font-mono text-sm">
+            {project.metrics.slice(0, HEADLINE_METRICS).map((metric) => (
+              <li className="max-w-44" key={metric.label}>
+                <span className="block font-semibold text-(--tone-ink) text-2xl">
+                  {metric.value}
+                </span>
+                <span className="mt-1 block font-sans text-muted-foreground text-xs leading-snug">
+                  {metric.label}
+                </span>
+              </li>
+            ))}
+          </ul>
         )}
         <BandDrawing
           className={cn(

@@ -3,7 +3,7 @@ import { useEffect, useRef } from "react";
 import { BAYER_4 } from "@/lib/dither";
 import { cn } from "@/lib/utils";
 
-import { bandFields } from "./band-drawings";
+import { bandFields, bandLabels } from "./band-drawings";
 import type { BandField } from "./band-drawings";
 
 const BLOCK_CSS_PIXELS = 3;
@@ -166,8 +166,26 @@ export const BandDrawing = ({
   }, [showsAtRest, slug]);
 
   return (
-    <span aria-hidden="true" className={cn("pointer-events-none", className)}>
-      <canvas className="block size-full text-(--tone)" ref={canvasRef} />
+    <span
+      aria-hidden="true"
+      className={cn("pointer-events-none relative", className)}
+    >
+      <canvas
+        className="block size-full text-(--tone) opacity-70 dark:opacity-100"
+        ref={canvasRef}
+      />
+      {bandLabels[slug]?.map((label) => (
+        <span
+          className="absolute -translate-y-1/2 whitespace-nowrap font-mono text-muted-foreground text-xs transition-colors duration-base group-hover/band:text-(--tone-ink) group-focus-visible/band:text-(--tone-ink)"
+          key={label.text}
+          style={{
+            right: `${(1 - label.end) * 100}%`,
+            top: `${label.middle * 100}%`,
+          }}
+        >
+          {label.text}
+        </span>
+      ))}
     </span>
   );
 };
