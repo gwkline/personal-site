@@ -211,7 +211,8 @@ export const startBall = (
   const paint = (now = performance.now()) => {
     ball.style.translate = `${(state.x - BALL_RADIUS).toFixed(1)}px ${(state.y - BALL_RADIUS).toFixed(1)}px`;
     ball.style.opacity = state.placed ? "1" : "0";
-    ball.inert = !state.placed;
+    // Under reduced motion the ball is part of the picture, not a control.
+    ball.inert = !state.placed || motionQuery.matches;
     paintSprite(spriteContext, currentPalette(), state.roll);
     paintOverlay(now);
   };
@@ -450,12 +451,11 @@ export const startBall = (
   };
 
   const syncMotion = () => {
-    // Under reduced motion the ball is part of the picture, not a control.
-    ball.inert = motionQuery.matches;
     if (motionQuery.matches) {
       state.held = false;
       goHome();
     }
+    paint();
   };
 
   // The tower appears once its data loads, and moves when the layout does.
