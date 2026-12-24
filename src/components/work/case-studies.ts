@@ -4,6 +4,7 @@ import { DurableRunScene } from "./durable-run-scene";
 import { OpportunityWalkthrough } from "./opportunity-walkthrough";
 import {
   BackendScene,
+  DeliveryScene,
   EnrichmentScene,
   GenerationScene,
   GroceryScene,
@@ -12,6 +13,7 @@ import {
   PublicApiScene,
   StackScene,
   TimeoutScene,
+  UpstreamScene,
 } from "./project-scenes";
 import { RankingScene } from "./ranking-scene";
 
@@ -36,10 +38,12 @@ export const caseStudies: Record<string, CaseStudy> = {
     scenes: { Data: EnrichmentScene, Outreach: OutreachScene },
   },
   "govdash-capture-cloud": {
-    outcome: "Federal contracts matched to customers in under five minutes",
+    outcome: "The harness, API, and pipeline GovDash runs on",
     scenes: {
-      Agents: DurableRunScene,
+      Delivery: DeliveryScene,
       Discover: OpportunityWalkthrough,
+      Harness: DurableRunScene,
+      Performance: UpstreamScene,
       Ranking: RankingScene,
     },
   },

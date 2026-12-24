@@ -1,14 +1,21 @@
 import { Link } from "@tanstack/react-router";
-import { ArrowRight } from "lucide-react";
+import type { LinkProps } from "@tanstack/react-router";
 import { useMemo, useState } from "react";
 
 import { CommitTower } from "@/components/home/commit-tower";
+import { LacrosseBall } from "@/components/home/lacrosse-ball";
 import { TowerLedger } from "@/components/home/tower-ledger";
 import type { GitHubSnapshot } from "@/components/home/use-github-snapshot";
-import { Button } from "@/components/ui/button";
 import { towerDays } from "@/lib/commit-tower";
 
 import type { ContributionCalendar } from "../../../convex/lib/contributions";
+
+const IntroLink = (props: LinkProps) => (
+  <Link
+    className="underline decoration-fill-4 decoration-2 underline-offset-4 transition-colors duration-fast hover:decoration-primary"
+    {...props}
+  />
+);
 
 export const Hero = ({
   snapshot,
@@ -37,37 +44,28 @@ export const Hero = ({
       className="grid gap-4 md:grid-cols-[minmax(0,1fr)_22rem] md:items-center lg:grid-cols-[minmax(0,1fr)_30rem] xl:grid-cols-[minmax(0,1fr)_40rem]"
       data-tower-surface
     >
-      <div>
+      <div className="max-w-xl">
         <h1 className="font-heading font-semibold text-5xl sm:text-6xl lg:text-7xl">
-          Gavin Kline
+          Hey, I’m Gavin.
         </h1>
-        <p className="mt-5 max-w-md text-lg text-muted-foreground leading-relaxed text-pretty sm:mt-6 sm:text-xl sm:leading-relaxed">
-          Head of Engineering at GovDash. I architect the AI agent platform, run
-          the team, and stay in the code.
+        <p className="mt-6 text-pretty font-medium text-xl leading-snug sm:mt-8 sm:text-2xl sm:leading-snug">
+          I lead engineering at{" "}
+          <IntroLink
+            params={{ slug: "govdash-capture-cloud" }}
+            to="/work/$slug"
+          >
+            GovDash
+          </IntroLink>{" "}
+          and still write code every day, mostly the agent platform and the
+          plumbing under it. I played Division I lacrosse at Syracuse
+          <LacrosseBall />
+          and off the clock I make things like a{" "}
+          <IntroLink to="/depths">pixel dungeon</IntroLink> and a{" "}
+          <IntroLink to="/wallpaper-lab">shader lab</IntroLink>.
         </p>
-        <nav
-          aria-label="Homepage destinations"
-          className="mt-7 flex items-center gap-2 sm:mt-9"
-        >
-          <Button
-            className="px-4"
-            nativeButton={false}
-            render={<Link to="/work" />}
-            size="lg"
-          >
-            Selected work
-            <ArrowRight />
-          </Button>
-          <Button
-            className="px-4"
-            nativeButton={false}
-            render={<Link to="/about" />}
-            size="lg"
-            variant="ghost"
-          >
-            About
-          </Button>
-        </nav>
+        <p className="mt-6 text-muted-foreground sm:mt-8">
+          The tower is my last year of commits. The ball is for throwing.
+        </p>
       </div>
 
       <figure className="min-w-0">

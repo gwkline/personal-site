@@ -4,9 +4,6 @@ import type { ComponentType, CSSProperties, ReactNode } from "react";
 
 import { cn } from "@/lib/utils";
 
-import { exampleOpportunity, rankedExamples } from "./example-opportunity";
-import type { RankedExample } from "./example-opportunity";
-
 /* Every scene fills its frame and assembles when the frame becomes active:
  * the frame carries `data-active`, which starts the `scene-*` animations in
  * work-motion.css. Hovering the surrounding `group/stage` adds a second beat. */
@@ -40,31 +37,35 @@ const Plate = ({
   </div>
 );
 
-const shownExamples = rankedExamples.slice(0, 4);
+interface RunStep {
+  /** Where the failed first attempt ended, as a share of the track. */
+  failedAt?: number;
+  name: string;
+  /** Start and end of the attempt that finished, as shares of the track. */
+  span: [number, number];
+}
 
-/** How many rows down a result sat while the list was in posting order. */
-const getRowsMoved = (row: RankedExample, position: number): number =>
-  shownExamples.filter(({ posted }) => posted < row.posted).length - position;
+const RUN_STEPS: RunStep[] = [
+  { name: "Plan", span: [0, 0.2] },
+  { failedAt: 0.34, name: "Call tools", span: [0.4, 0.62] },
+  { name: "Write", span: [0.62, 0.86] },
+  { name: "Check", span: [0.86, 1] },
+];
+const STEP_DELAY = 320;
+const FIRST_STEP_DELAY = 400;
 
-/** Lets the list be read in posting order before it sorts. */
-const SORT_DELAY = 500;
-
-/** The notice was posted last. The list sorts, and it slides to the top. */
+/** One agent run. The second step fails, retries, and the run carries on. */
 const GovDashPreview = () => (
   <div className="absolute inset-0">
     <Plate
       className={cn(
-        "absolute top-[8%] left-[6%] w-[80%] p-4 scene-rise sm:w-[56%] sm:p-5 motion-safe:group-hover/stage:-translate-y-1",
+        "absolute top-[8%] left-[6%] w-[80%] p-4 scene-rise sm:w-[52%] sm:p-5 motion-safe:group-hover/stage:-translate-y-1",
         HOVER
       )}
     >
-      <p className="font-mono text-micro text-muted-foreground">
-        Notice {exampleOpportunity.notice}
-      </p>
-      <p className="mt-2 font-medium text-sm">{exampleOpportunity.title}</p>
-      <p className="mt-2 hidden text-muted-foreground text-xs leading-relaxed sm:block">
-        The agency seeks a contractor to migrate and support its health records
-        system across regional facilities.
+      <p className="font-mono text-micro text-muted-foreground">Agent run</p>
+      <p className="mt-2 font-medium text-sm">
+        Draft the compliance matrix for this solicitation
       </p>
     </Plate>
     <Plate
@@ -74,47 +75,44 @@ const GovDashPreview = () => (
       )}
       style={delay(120)}
     >
-      <p className="relative z-20 border-b bg-raised px-4 py-3 font-medium text-xs sm:px-5">
-        Recommended
-      </p>
       <ol>
-        {shownExamples.map((row, position) => (
-          <li
-            className={cn(
-              "scene-from grid grid-cols-[1rem_minmax(0,1fr)_22%] items-center gap-3 border-b px-4 py-2.5 text-xs last:border-b-0 max-sm:last:hidden sm:px-5 sm:py-3.5",
-              row.tracked
-                ? "relative z-10 bg-[color-mix(in_oklab,var(--tone)_14%,var(--raised))] font-medium text-foreground"
-                : "bg-raised text-muted-foreground"
-            )}
-            key={row.title}
-            style={
-              {
-                ...delay(SORT_DELAY),
-                "--from": `0, ${getRowsMoved(row, position) * PERCENT}%`,
-              } as MotionStyle
-            }
-          >
-            <span
-              className={cn("scene-fade", row.tracked && "text-(--tone-ink)")}
-              style={delay(SORT_DELAY + 700)}
+        {RUN_STEPS.map((step, position) => {
+          const [start, end] = step.span;
+          const stepDelay = FIRST_STEP_DELAY + position * STEP_DELAY;
+          return (
+            <li
+              className="grid grid-cols-[5.5rem_minmax(0,1fr)] items-center gap-3 border-b px-4 py-3 text-xs last:border-b-0 sm:px-5 sm:py-3.5"
+              key={step.name}
             >
-              {position + 1}
-            </span>
-            <span className="truncate">{row.title}</span>
-            <span className="h-1 rounded-full bg-fill-2">
-              <span
-                className={cn(
-                  "scene-grow block h-full origin-left rounded-full",
-                  row.tracked ? "bg-(--tone)" : "bg-fill-4"
-                )}
-                style={{
-                  ...delay(SORT_DELAY + 700 + position * 80),
-                  width: `${row.fit * PERCENT}%`,
-                }}
-              />
-            </span>
-          </li>
-        ))}
+              <span className="flex items-center gap-2">
+                {step.name}
+                {step.failedAt ? (
+                  <span className="text-muted-foreground">retry</span>
+                ) : null}
+              </span>
+              <span className="relative h-2 rounded-full bg-fill-2">
+                {step.failedAt ? (
+                  <span
+                    className="scene-grow absolute inset-y-0 origin-left rounded-full bg-destructive"
+                    style={{
+                      ...delay(stepDelay - STEP_DELAY / 2),
+                      left: `${RUN_STEPS[position - 1].span[1] * PERCENT}%`,
+                      right: `${(1 - step.failedAt) * PERCENT}%`,
+                    }}
+                  />
+                ) : null}
+                <span
+                  className="scene-grow absolute inset-y-0 origin-left rounded-full bg-(--tone)"
+                  style={{
+                    ...delay(stepDelay),
+                    left: `${start * PERCENT}%`,
+                    right: `${(1 - end) * PERCENT}%`,
+                  }}
+                />
+              </span>
+            </li>
+          );
+        })}
       </ol>
     </Plate>
   </div>
