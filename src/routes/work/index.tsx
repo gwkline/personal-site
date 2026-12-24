@@ -94,7 +94,7 @@ const Band = ({
       />
       <YearRuler years={band.years} />
       <div className="flex min-w-0 flex-col py-7 sm:py-8">
-        <p className="font-mono text-muted-foreground text-xs sm:hidden">
+        <p className="font-mono text-muted-foreground text-xs sm:sr-only">
           {project.period.replace("Present", "Now")}
         </p>
         <h3
