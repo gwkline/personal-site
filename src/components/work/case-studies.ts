@@ -1,10 +1,9 @@
 import type { ComponentType } from "react";
 
-import { DurableRunScene } from "./durable-run-scene";
-import { OpportunityWalkthrough } from "./opportunity-walkthrough";
+import type { CaseSection } from "./case-sections";
+import { GovdashSpine } from "./govdash-spine";
 import {
   BackendScene,
-  DeliveryScene,
   EnrichmentScene,
   GenerationScene,
   GroceryScene,
@@ -13,11 +12,11 @@ import {
   PublicApiScene,
   StackScene,
   TimeoutScene,
-  UpstreamScene,
 } from "./project-scenes";
-import { RankingScene } from "./ranking-scene";
 
 export interface CaseStudy {
+  /** Lays the sections out itself, in place of the prose-and-figure column. */
+  Body?: ComponentType<{ sections: CaseSection[] }>;
   /** What changed because of the work. Opens the page. */
   outcome: string;
   /** Drawings, keyed by the topic of the markdown section they belong to. */
@@ -38,14 +37,9 @@ export const caseStudies: Record<string, CaseStudy> = {
     scenes: { Data: EnrichmentScene, Outreach: OutreachScene },
   },
   "govdash-capture-cloud": {
+    Body: GovdashSpine,
     outcome: "The harness, API, and pipeline GovDash runs on",
-    scenes: {
-      Delivery: DeliveryScene,
-      Discover: OpportunityWalkthrough,
-      Harness: DurableRunScene,
-      Performance: UpstreamScene,
-      Ranking: RankingScene,
-    },
+    scenes: {},
   },
   "personal-site": {
     outcome: "The site you are reading",

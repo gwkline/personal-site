@@ -1,80 +1,141 @@
 import { describe, expect, it } from "vitest";
 
-import { getDurableRun, getStepStatus, RUN_LENGTH } from "./durable-run";
+import { bandFields } from "./band-drawings";
 import { projectTones } from "./project-tones";
-import { exampleMoves, exampleNdcg, getNdcg, getWorth } from "./ranking-lift";
+import { getWorkBand, parsePeriod } from "./work-bands";
+import {
+  getHistory,
+  getReachedStage,
+  getStageStatus,
+  spineStages,
+} from "./workflow-spine";
 
-describe("getNdcg", () => {
-  it("is 1 for a perfect order and lower when results sink", () => {
-    expect(getNdcg([1, 2, 3])).toBe(1);
-    expect(getNdcg([2, 3, 6])).toBeCloseTo(0.698, 3);
+const today = { month: 12, year: 2026 };
+
+const statuses = (
+  reached: number,
+  failure?: Parameters<typeof getStageStatus>[2]
+) =>
+  spineStages.map((_, position) => getStageStatus(position, reached, failure));
+
+describe("getStageStatus", () => {
+  it("follows the scroll when nothing is broken", () => {
+    expect(statuses(2)).toEqual([
+      "done",
+      "done",
+      "running",
+      "queued",
+      "queued",
+    ]);
+    expect(statuses(spineStages.length)).toEqual(spineStages.map(() => "done"));
   });
 
-  it("draws an example whose lift is close to the measured 40%", () => {
-    expect(exampleNdcg.after / exampleNdcg.before - 1).toBeCloseTo(0.4, 1);
+  it("keeps finished stages and holds later ones while one is broken", () => {
+    expect(statuses(4, { phase: "waiting", stage: 2 })).toEqual([
+      "kept",
+      "kept",
+      "waiting",
+      "queued",
+      "queued",
+    ]);
   });
 
-  it("gives every example result its own position", () => {
-    const positions = [1, 2, 3, 4, 5, 6];
-    expect(exampleMoves.map((move) => move.before).toSorted()).toEqual(
-      positions
+  it("picks the run back up once the broken stage has retried", () => {
+    expect(statuses(4, { phase: "recovered", stage: 2 })).toEqual([
+      "kept",
+      "kept",
+      "retried",
+      "done",
+      "running",
+    ]);
+  });
+});
+
+describe("getHistory", () => {
+  it("records the failure, the backoff and the second attempt in order", () => {
+    const history = getHistory(3, { phase: "recovered", stage: 1 });
+    expect(history.map((event) => event.type)).toEqual([
+      "WorkflowStarted",
+      "ActivityCompleted",
+      "ActivityFailed",
+      "TimerStarted",
+      "ActivityCompleted",
+      "ActivityCompleted",
+      "ActivityStarted",
+    ]);
+    expect(history.map((event) => event.id)).toEqual([1, 2, 3, 4, 5, 6, 7]);
+  });
+
+  it("never records a finished stage twice", () => {
+    const completed = getHistory(4, { phase: "recovered", stage: 3 }).filter(
+      (event) => event.type === "ActivityCompleted"
     );
-    expect(exampleMoves.map((move) => move.after).toSorted()).toEqual(
-      positions
+    expect(new Set(completed.map((event) => event.activity)).size).toBe(
+      completed.length
+    );
+  });
+
+  it("closes the run after the last stage", () => {
+    expect(getHistory(spineStages.length).at(-1)?.type).toBe(
+      "WorkflowCompleted"
     );
   });
 });
 
-describe("getDurableRun", () => {
-  it.each([0, 1, 2])("retries only step %i", (failing) => {
-    const run = getDurableRun(failing);
-    for (const [position, step] of run.entries()) {
-      expect(
-        step.segments.filter((segment) => segment.kind === "completed")
-      ).toHaveLength(1);
-      expect(step.segments.some((segment) => segment.kind === "failed")).toBe(
-        position === failing
-      );
-    }
-    expect(run.at(-1)?.segments.at(-1)?.end).toBe(RUN_LENGTH);
+describe("getReachedStage", () => {
+  it("runs Discover and Ranking beside one stage", () => {
+    expect(getReachedStage("Discover")).toBe(getReachedStage("Ranking"));
+    expect(getReachedStage("Harness")).toBe(0);
+    expect(getReachedStage("Capture")).toBe(spineStages.length);
   });
 });
 
-const getStatuses = (failing: number, clock: number) => {
-  const run = getDurableRun(failing);
-  return run.map((_, position) => getStepStatus(run, position, clock));
-};
-
-describe("getStepStatus", () => {
-  it("keeps finished steps while the failed one retries", () => {
-    expect(getStatuses(1, 0)).toEqual(["running", "queued", "queued"]);
-    expect(getStatuses(1, 3)).toEqual(["ran", "failed", "queued"]);
-    expect(getStatuses(1, 5)).toEqual(["kept", "waiting", "queued"]);
-    expect(getStatuses(1, 6)).toEqual(["kept", "retrying", "queued"]);
-    expect(getStatuses(1, RUN_LENGTH)).toEqual(["kept", "retried", "ran"]);
-  });
-
-  it("keeps nothing when the first step fails and both when the last does", () => {
-    expect(getStatuses(0, RUN_LENGTH)).toEqual(["retried", "ran", "ran"]);
-    expect(getStatuses(2, RUN_LENGTH)).toEqual(["kept", "kept", "retried"]);
-  });
-});
-
-describe("getWorth", () => {
-  it("scores a relevant result by position and others at nothing", () => {
-    const [relevant] = exampleMoves;
-    expect(getWorth([relevant]).before).toBeCloseTo(0.63, 2);
-    expect(getWorth([relevant]).after).toBe(1);
-    expect(getWorth(exampleMoves.filter((move) => !move.relevant))).toEqual({
-      after: 0,
-      before: 0,
+describe("getWorkBand", () => {
+  it("reads month, year and open-ended periods", () => {
+    expect(parsePeriod("May 2024 – Present", today)).toEqual({
+      end: today,
+      isCurrent: true,
+      start: { month: 5, year: 2024 },
     });
+    expect(parsePeriod("2023", today).end).toEqual({ month: 12, year: 2023 });
+  });
+
+  it("gives a long current role the tallest band and a year ruler", () => {
+    const lead = getWorkBand(
+      { highlighted: true, period: "May 2024 – Present", type: "work" },
+      today
+    );
+    const side = getWorkBand(
+      { highlighted: false, period: "2023", type: "personal" },
+      today
+    );
+    expect(lead.tier).toBe("lead");
+    expect(lead.years).toEqual(["Now", "2025", "2024"]);
+    expect(side.tier).toBe("compact");
+    expect(side.years).toEqual(["2023"]);
+    expect(lead.span).toBeGreaterThan(side.span);
   });
 });
 
-describe("projectTones", () => {
-  it("draws GovDash in blue and Whop in orange", () => {
+describe("project identity", () => {
+  it("keeps GovDash blue and Whop orange", () => {
     expect(projectTones["govdash-capture-cloud"]).toBe("blue");
     expect(projectTones["whop-backend"]).toBe("orange");
+  });
+
+  it("has a tone and a drawing that stays in range for every project", () => {
+    expect(Object.keys(bandFields).toSorted()).toEqual(
+      Object.keys(projectTones).toSorted()
+    );
+    for (const field of Object.values(bandFields)) {
+      if (!field) {
+        continue;
+      }
+      for (const point of [0.05, 0.35, 0.65, 0.95]) {
+        const light = field(point, 1 - point, 4);
+        expect(light).toBeGreaterThanOrEqual(0);
+        expect(light).toBeLessThanOrEqual(1);
+      }
+    }
   });
 });
