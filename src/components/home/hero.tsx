@@ -44,7 +44,7 @@ export const Hero = ({
 
   return (
     <section
-      className="relative isolate -mx-4 -mt-10 flex flex-col sm:-mx-6 sm:-mt-14 md:block md:h-[calc(100svh-3rem)] md:max-h-240 md:min-h-160"
+      className="relative isolate -mx-4 -mt-10 flex flex-col sm:-mx-6 sm:-mt-14 md:block md:h-[calc(100svh-4rem)] md:max-h-240 md:min-h-160"
       data-tower-surface
     >
       <CommitTower
@@ -55,7 +55,7 @@ export const Hero = ({
         selected={selected}
         stageRef={stage}
       />
-      <div className="px-4 pt-10 sm:px-6 sm:pt-14 md:flex md:h-full md:max-w-xl md:flex-col md:justify-between md:pt-16 md:pb-24 lg:max-w-2xl">
+      <div className="px-4 pt-10 sm:px-6 sm:pt-14 md:flex md:h-full md:max-w-xl md:flex-col md:justify-between md:pt-16 md:pb-28 lg:max-w-2xl">
         <h1
           className="relative z-0 font-heading font-semibold text-6xl sm:text-8xl sm:leading-none xl:text-9xl xl:leading-none"
           data-ball-avoid
@@ -83,11 +83,11 @@ export const Hero = ({
         </p>
       </div>
       <div
-        className="pointer-events-none mt-2 h-112 md:absolute md:mt-0 md:inset-y-0 md:right-0 md:bottom-16 md:left-[34%] md:h-auto"
+        className="pointer-events-none -mt-3 mr-14 h-92 md:absolute md:inset-y-0 md:right-0 md:bottom-20 md:left-[34%] md:mt-0 md:mr-0 md:h-auto"
         ref={stage}
       />
       <TowerLedger
-        className="relative z-20 px-2 sm:px-4 md:absolute md:inset-x-0 md:bottom-0"
+        className="relative z-20 px-2 sm:px-4 md:absolute md:inset-x-0 md:bottom-4"
         days={ledgerDays}
         onSelect={setSelected}
         selected={selected}

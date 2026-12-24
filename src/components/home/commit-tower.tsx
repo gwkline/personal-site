@@ -39,7 +39,9 @@ const EXTENT = { above: 6.3, across: 9.6, below: 6.9 } as const;
 /** Half the tower's silhouette, in world units. */
 const SILHOUETTE = 3.3;
 const LABEL_GAP_PX = 20;
-const LABEL_TEXT_PX = 104;
+const LABEL_TEXT_PX = 128;
+/** How far out from the axis a day on the far side is marked. */
+const FAR_SIDE_REACH = 0.86;
 const JOLT_DECAY = 5;
 const JOLT_RING = 17;
 
@@ -313,8 +315,16 @@ const startTower = (
     const lit = selected < 0 ? days.length - 1 : selected;
     pop += (1 - pop) * (reducedMotion ? 1 : POP_EASING);
     lastOrbit = { elevation, spin };
-    const spot = projectDay(lit, lastOrbit, place);
-    const isRight = spot.x >= place.centerX;
+    const litBlock = projectDay(lit, lastOrbit, place);
+    const isRight = litBlock.x >= place.centerX;
+    // A day round the back is marked at the tower's edge, not on a block
+    // that merely stands in front of it.
+    const isBehind = litBlock.toward < 0;
+    const rim = place.halfWidth * FAR_SIDE_REACH;
+    const spot = {
+      x: isBehind ? place.centerX + (isRight ? rim : -rim) : litBlock.x,
+      y: litBlock.y,
+    };
     const reach = place.halfWidth + LABEL_GAP_PX;
     const end = isRight
       ? Math.max(
@@ -323,6 +333,7 @@ const startTower = (
         )
       : Math.min(spot.x - 8, Math.max(place.centerX - reach, LABEL_TEXT_PX));
     label.dataset.side = isRight ? "right" : "left";
+    label.dataset.behind = String(isBehind);
     label.style.transform = `translate(${Math.min(spot.x, end).toFixed(1)}px, ${Math.round(spot.y)}px)`;
     label.style.width = `${Math.abs(end - spot.x).toFixed(1)}px`;
     label.style.opacity = built > lit ? "1" : "0";
@@ -640,7 +651,7 @@ export const CommitTower = ({
         data-side="right"
         ref={labelRef}
       >
-        <span className="absolute top-0 size-1.5 -translate-y-1/2 rounded-full bg-primary ring-2 ring-background group-data-[side=left]/label:right-0 group-data-[side=left]/label:translate-x-1/2 group-data-[side=right]/label:left-0 group-data-[side=right]/label:-translate-x-1/2">
+        <span className="absolute top-0 size-1.5 -translate-y-1/2 rounded-full bg-primary ring-2 ring-background transition-colors duration-fast group-data-[behind=true]/label:bg-background group-data-[behind=true]/label:ring-primary group-data-[side=left]/label:right-0 group-data-[side=left]/label:translate-x-1/2 group-data-[side=right]/label:left-0 group-data-[side=right]/label:-translate-x-1/2">
           <span
             className="absolute inset-0 scale-400 rounded-full border border-primary opacity-0 transition-[scale,opacity] duration-slow starting:scale-100 starting:opacity-100"
             key={day?.date}
@@ -648,11 +659,16 @@ export const CommitTower = ({
         </span>
         {day ? (
           <span className="absolute top-0 grid -translate-y-1/2 whitespace-nowrap font-mono group-data-[side=left]/label:right-full group-data-[side=right]/label:left-full group-data-[side=left]/label:pr-2 group-data-[side=right]/label:pl-2 group-data-[side=left]/label:text-right">
-            <span
-              className="font-medium text-2xl tabular-nums transition-[translate,color] duration-slow starting:translate-y-1 starting:text-primary sm:text-3xl"
-              key={day.date}
-            >
-              {formatCount(day.count)}
+            <span className="flex items-baseline gap-1.5 group-data-[side=left]/label:justify-end">
+              <span
+                className="font-medium text-2xl tabular-nums transition-[translate,color] duration-slow starting:translate-y-1 starting:text-primary sm:text-3xl"
+                key={day.date}
+              >
+                {formatCount(day.count)}
+              </span>
+              <span className="text-micro text-muted-foreground uppercase">
+                {day.count === 1 ? "commit" : "commits"}
+              </span>
             </span>
             <span className="text-micro text-muted-foreground uppercase">
               {formatDay(day.date)}

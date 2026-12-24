@@ -23,6 +23,7 @@ const DRAG_THRESHOLD = 4;
 const TOSS_LIFT = 1150;
 const TOSS_DRIFT = 520;
 const STRIKE_SPEED = 160;
+const TEXT_CLEARANCE = 12;
 const TRAIL_MS = 420;
 const TRAIL_SPEED = 240;
 const ROLL_HOME_EASING = 0.08;
@@ -125,6 +126,7 @@ export const startBall = (
     homing: false,
     moved: false,
     placed: false,
+    rebound: false,
     resting: true,
     roll: 0,
     samples: [] as Sample[],
@@ -293,8 +295,28 @@ export const startBall = (
     if (normalY < -0.7) {
       state.vx += side * 180;
     }
+    state.rebound = true;
     if (-into > STRIKE_SPEED) {
       tower.current?.strike(nearX, nearY);
+    }
+  };
+
+  /** Coming back off the tower, the ball turns at the copy's edge, not over it. */
+  const clearText = (from: number) => {
+    if (!state.rebound || state.vx >= 0) {
+      return;
+    }
+    const bounds = room.getBoundingClientRect();
+    for (const element of room.querySelectorAll("[data-ball-avoid]")) {
+      const box = element.getBoundingClientRect();
+      const edge = box.right - bounds.left + BALL_RADIUS + TEXT_CLEARANCE;
+      const y = state.y + bounds.top;
+      const isLevel = y > box.top - BALL_RADIUS && y < box.bottom + BALL_RADIUS;
+      if (isLevel && from >= edge && state.x < edge) {
+        state.x = edge;
+        state.vx *= -BOUNCE;
+        return;
+      }
     }
   };
 
@@ -319,6 +341,7 @@ export const startBall = (
     }
     state.vy += GRAVITY * seconds;
     const travel = state.vx * seconds;
+    const from = state.x;
     state.x += travel;
     state.y += state.vy * seconds;
     state.roll += travel / BALL_RADIUS;
@@ -331,6 +354,7 @@ export const startBall = (
       state.vy *= -BOUNCE;
     }
     hitTower();
+    clearText(from);
     if (state.y >= floor) {
       state.y = floor;
       state.vy *= -BOUNCE;
@@ -362,6 +386,7 @@ export const startBall = (
     state.vy = clamp(vy, -MAX_SPEED, MAX_SPEED);
     state.time = performance.now();
     state.resting = false;
+    state.rebound = false;
     state.homing = false;
     cancelAnimationFrame(state.frame);
     state.frame = requestAnimationFrame(step);
@@ -401,9 +426,15 @@ export const startBall = (
     const recent = state.samples.filter(
       (sample) => event.timeStamp - sample.time < SAMPLE_WINDOW_MS
     );
-    // A slow frame can age every sample out; the last one still gives a speed.
+    // After a pause, or a frame slow enough to swallow the whole swing, the
+    // last sample is stale: its place still counts, its age does not.
+    const stale = state.samples.at(-1);
+    const anchor = stale && {
+      ...stale,
+      time: event.timeStamp - SAMPLE_WINDOW_MS,
+    };
     state.samples = [
-      ...(recent.length > 0 ? recent : state.samples.slice(-1)),
+      ...(recent.length > 0 || !anchor ? recent : [anchor]),
       { time: event.timeStamp, x, y },
     ];
     paint();
