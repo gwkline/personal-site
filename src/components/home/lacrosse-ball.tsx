@@ -1,4 +1,4 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { MouseEvent, PointerEvent } from "react";
 
 const GRAVITY = 2600;
@@ -28,8 +28,7 @@ interface Sample {
 const clamp = (value: number, min: number, max: number) =>
   Math.max(min, Math.min(max, value));
 
-const prefersStillness = () =>
-  window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+const STILLNESS_QUERY = "(prefers-reduced-motion: reduce)";
 
 /** A lacrosse ball that rests in the sentence until it is thrown. It bounces
  * inside the nearest section and goes back when picked up. */
@@ -43,6 +42,8 @@ export const LacrosseBall = () => {
     held: false,
     moved: false,
     samples: [] as Sample[],
+    startX: 0,
+    startY: 0,
     time: 0,
     vx: 0,
     vy: 0,
@@ -134,9 +135,6 @@ export const LacrosseBall = () => {
   };
 
   const onPointerDown = (event: PointerEvent<HTMLButtonElement>) => {
-    if (prefersStillness()) {
-      return;
-    }
     const state = motion.current;
     cancelAnimationFrame(state.frame);
     state.frame = 0;
@@ -147,6 +145,8 @@ export const LacrosseBall = () => {
     state.moved = false;
     state.grabX = event.clientX - state.x;
     state.grabY = event.clientY - state.y;
+    state.startX = state.x;
+    state.startY = state.y;
     state.samples = [{ time: event.timeStamp, x: state.x, y: state.y }];
   };
 
@@ -158,8 +158,7 @@ export const LacrosseBall = () => {
     const { bounds } = state;
     const x = clamp(event.clientX - state.grabX, bounds.minX, bounds.maxX);
     const y = clamp(event.clientY - state.grabY, bounds.minY, bounds.maxY);
-    const [start] = state.samples;
-    if (Math.hypot(x - start.x, y - start.y) > DRAG_THRESHOLD) {
+    if (Math.hypot(x - state.startX, y - state.startY) > DRAG_THRESHOLD) {
       state.moved = true;
     }
     state.x = x;
@@ -189,23 +188,53 @@ export const LacrosseBall = () => {
 
   const onClick = (event: MouseEvent<HTMLButtonElement>) => {
     const dragged = event.detail > 0 && motion.current.moved;
-    if (dragged || prefersStillness()) {
+    if (dragged) {
       return;
     }
     delete event.currentTarget.dataset.homing;
     tossOrFetch();
   };
 
+  // The ball is only something to play with when motion is welcome.
+  const [isStill, setIsStill] = useState(true);
   useEffect(() => {
     const state = motion.current;
-    return () => cancelAnimationFrame(state.frame);
+    const query = window.matchMedia(STILLNESS_QUERY);
+    const sync = () => {
+      setIsStill(query.matches);
+      if (query.matches) {
+        cancelAnimationFrame(state.frame);
+        state.frame = 0;
+        state.held = false;
+        state.x = 0;
+        state.y = 0;
+        if (ball.current) {
+          ball.current.style.translate = "";
+        }
+      }
+    };
+    sync();
+    query.addEventListener("change", sync);
+    return () => {
+      query.removeEventListener("change", sync);
+      cancelAnimationFrame(state.frame);
+    };
   }, []);
+
+  if (isStill) {
+    return (
+      <span
+        aria-hidden="true"
+        className="mx-[0.12em] inline-block size-[0.42em] rounded-full bg-primary align-baseline ring-1 ring-foreground/15 ring-inset"
+      />
+    );
+  }
 
   return (
     <span className="relative mx-[0.12em] inline-block size-[0.42em] align-baseline">
       <button
         aria-label="Throw the lacrosse ball"
-        className="absolute inset-0 z-20 cursor-grab touch-none rounded-full bg-primary ring-1 ring-foreground/15 ring-inset outline-ring outline-offset-3 transition-[scale] duration-fast after:absolute after:-inset-3 hover:scale-110 focus-visible:outline-2 active:cursor-grabbing data-homing:transition-[translate,scale] data-homing:duration-slow data-homing:ease-glide motion-reduce:cursor-default"
+        className="absolute inset-0 z-20 cursor-grab touch-none rounded-full bg-primary ring-1 ring-foreground/15 ring-inset outline-ring outline-offset-3 transition-[scale] duration-fast after:absolute after:-inset-3 hover:scale-110 focus-visible:outline-2 active:cursor-grabbing data-homing:transition-[translate,scale] data-homing:duration-slow data-homing:ease-glide"
         onClick={onClick}
         onPointerCancel={onPointerUp}
         onPointerDown={onPointerDown}
