@@ -1,6 +1,6 @@
 import { Link } from "@tanstack/react-router";
 import type { LinkProps } from "@tanstack/react-router";
-import { useMemo, useRef, useState } from "react";
+import { useMemo, useRef, useState, useSyncExternalStore } from "react";
 
 import { CommitTower } from "@/components/home/commit-tower";
 import type { TowerHandle } from "@/components/home/commit-tower";
@@ -10,6 +10,22 @@ import type { GitHubSnapshot } from "@/components/home/use-github-snapshot";
 import { towerDays } from "@/lib/commit-tower";
 
 import type { ContributionCalendar } from "../../../convex/lib/contributions";
+
+const ENGAGED_KEY = "tower-engaged";
+
+/** The last day with any commits: a quiet today never leaves the tower unlit. */
+const latestActiveDay = (days: readonly { count: number }[]) => {
+  for (let index = days.length - 1; index >= 0; index -= 1) {
+    if ((days[index]?.count ?? 0) > 0) {
+      return index;
+    }
+  }
+  return null;
+};
+
+const subscribeToNothing = () => () => {
+  // Nothing else writes the flag while the page is open.
+};
 
 const IntroLink = (props: LinkProps) => (
   <Link
@@ -25,7 +41,25 @@ export const Hero = ({
   snapshot: GitHubSnapshot | null | undefined;
   username: string;
 }) => {
-  const [selected, setSelected] = useState<number | null>(null);
+  const [picked, setPicked] = useState<number | null>(null);
+  // The hint is for a first visit only: it goes once anything is handled.
+  const isFirstVisit = useSyncExternalStore(
+    subscribeToNothing,
+    () => localStorage.getItem(ENGAGED_KEY) === null,
+    () => false
+  );
+  const [hasEngaged, setHasEngaged] = useState(false);
+  const isHinting = isFirstVisit && !hasEngaged;
+  const engage = () => {
+    if (isHinting) {
+      setHasEngaged(true);
+      localStorage.setItem(ENGAGED_KEY, "1");
+    }
+  };
+  const setSelected = (index: number) => {
+    engage();
+    setPicked(index);
+  };
   // The snapshot is re-stored hourly; keying on its content means only a
   // changed calendar rebuilds the tower.
   const serialized = snapshot?.contributions
@@ -38,6 +72,7 @@ export const Hero = ({
         : null,
     [serialized]
   );
+  const selected = picked ?? (days ? latestActiveDay(days) : null);
   const ledgerDays = snapshot === undefined ? undefined : days;
   const stage = useRef<HTMLDivElement>(null);
   const tower = useRef<TowerHandle>(null);
@@ -55,7 +90,7 @@ export const Hero = ({
         selected={selected}
         stageRef={stage}
       />
-      <div className="px-4 pt-10 sm:px-6 sm:pt-14 md:flex md:h-full md:max-w-xl md:flex-col md:justify-between md:pt-16 md:pb-28 lg:max-w-2xl">
+      <div className="px-4 pt-10 sm:px-6 sm:pt-14 md:flex md:h-full md:max-w-xl md:flex-col md:justify-center md:gap-12 md:pt-10 md:pb-28 lg:max-w-2xl">
         <h1
           className="relative z-0 font-heading font-semibold text-6xl sm:text-8xl sm:leading-none xl:text-9xl xl:leading-none"
           data-ball-avoid
@@ -89,11 +124,12 @@ export const Hero = ({
       <TowerLedger
         className="relative z-20 px-2 sm:px-4 md:absolute md:inset-x-0 md:bottom-4"
         days={ledgerDays}
+        hint={isHinting}
         onSelect={setSelected}
         selected={selected}
         username={username}
       />
-      <LacrosseBall tower={tower} />
+      <LacrosseBall onEngage={engage} tower={tower} />
     </section>
   );
 };

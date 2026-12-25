@@ -49,6 +49,7 @@ const Ledger = ({
 export const TowerLedger = ({
   className,
   days,
+  hint = false,
   onSelect,
   selected,
   username,
@@ -56,6 +57,8 @@ export const TowerLedger = ({
   className?: string;
   /** `undefined` while loading, `null` when GitHub could not be read. */
   days: readonly TowerDay[] | null | undefined;
+  /** Names what the rail and the ball are for, until either is handled. */
+  hint?: boolean;
   onSelect: (index: number) => void;
   selected: number | null;
   username: string;
@@ -104,6 +107,19 @@ export const TowerLedger = ({
           className="absolute top-1/2 h-3 w-0.5 -translate-x-1/2 -translate-y-1/2 bg-primary transition-[height] duration-fast group-hover/scrub:h-4 group-active/scrub:h-5"
           style={{ left: position }}
         />
+        <span
+          aria-hidden="true"
+          className={cn(
+            "absolute top-1/2 -translate-y-1/2 whitespace-nowrap bg-background px-2 text-muted-foreground transition-opacity duration-slow",
+            progress > 0.5 ? "-translate-x-full" : "",
+            hint ? "opacity-100" : "opacity-0"
+          )}
+          style={{
+            left: `calc(${position} ${progress > 0.5 ? "-" : "+"} 0.5rem)`,
+          }}
+        >
+          Scrub · throw the ball
+        </span>
         <input
           aria-label="Day of the year"
           aria-valuetext={describeDay(day)}

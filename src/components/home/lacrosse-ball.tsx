@@ -8,8 +8,10 @@ import type { TowerHandle } from "@/components/home/commit-tower";
  * is thrown. Fills the nearest positioned ancestor, which it bounces inside.
  */
 export const LacrosseBall = ({
+  onEngage,
   tower,
 }: {
+  onEngage?: () => void;
   tower: React.RefObject<TowerHandle | null>;
 }) => {
   const ball = useRef<HTMLButtonElement>(null);
@@ -31,9 +33,11 @@ export const LacrosseBall = ({
       />
       <button
         aria-label="Throw the lacrosse ball"
-        className="absolute top-0 left-0 z-30 size-8 cursor-grab touch-none rounded-full opacity-0 outline-ring outline-offset-3 after:absolute after:-inset-2 focus-visible:outline-2 active:cursor-grabbing"
+        className="absolute top-0 left-0 z-30 size-8 cursor-grab touch-none rounded-full opacity-0 outline-ring outline-offset-3 before:pointer-events-none before:absolute before:-inset-1 before:scale-75 before:rounded-full before:border before:border-foreground/40 before:opacity-0 before:transition-[opacity,scale] before:duration-fast after:absolute after:-inset-2 hover:before:scale-100 hover:before:opacity-100 focus-visible:outline-2 active:cursor-grabbing active:before:scale-110 active:before:opacity-0"
         data-testid="lacrosse-ball"
         inert
+        onKeyDown={onEngage}
+        onPointerDown={onEngage}
         ref={ball}
         type="button"
       >
