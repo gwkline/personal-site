@@ -73,10 +73,10 @@ const ProjectLinks = ({ links }: { links: Project["links"] }) =>
   ) : null;
 
 const MetricRow = ({ metrics }: { metrics: Project["metrics"] }) => (
-  <dl className="mt-10 grid auto-cols-fr grid-flow-col divide-x border-y sm:mt-14">
+  <dl className="mt-10 grid divide-y border-y sm:mt-14 sm:auto-cols-fr sm:grid-flow-col sm:divide-x sm:divide-y-0">
     {metrics.map((metric) => (
       <div
-        className="flex flex-col-reverse justify-end gap-1.5 px-3 py-5 first:pl-0 last:pr-0 sm:px-8 sm:py-7"
+        className="flex flex-col-reverse justify-end gap-1.5 py-4 sm:px-8 sm:py-7 sm:first:pl-0 sm:last:pr-0"
         key={metric.label}
       >
         <dt className="text-muted-foreground text-xs leading-snug sm:text-sm">
