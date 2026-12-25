@@ -8,6 +8,14 @@ export const WALLPAPER_MODE_IDS = [
 
 export type WallpaperMode = (typeof WALLPAPER_MODE_IDS)[number];
 
+export const WALLPAPER_MODE_NAMES: Record<WallpaperMode, string> = {
+  ascii: "ascii",
+  aurora: "Flow",
+  interference: "Pulse",
+  refraction: "Glass",
+  topography: "Contour",
+};
+
 export interface WallpaperPalette {
   colors: readonly [string, string, string, string];
   id: string;

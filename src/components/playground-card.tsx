@@ -1,10 +1,16 @@
 import { Link } from "@tanstack/react-router";
 import { ArrowUpRight } from "lucide-react";
-import { useId, useState } from "react";
+import { lazy, Suspense, useId, useState } from "react";
+import type { CSSProperties } from "react";
 
 import { ExperimentPreview } from "@/components/home/experiment-previews";
 import {
+  getWallpaperControlDefaults,
+  WALLPAPER_QUERY_DEFAULTS,
+} from "@/components/wallpaper/wallpaper-query";
+import {
   WALLPAPER_MODE_IDS,
+  WALLPAPER_MODE_NAMES,
   WALLPAPER_PALETTES,
 } from "@/components/wallpaper/wallpaper-types";
 import type {
@@ -16,113 +22,113 @@ import type { PlaygroundItem } from "@/lib/playground";
 const eyebrowClass =
   "font-mono text-micro uppercase tracking-eyebrow text-muted-foreground";
 
-const modeNames: Record<WallpaperMode, string> = {
-  ascii: "ascii",
-  aurora: "Flow",
-  interference: "Interference",
-  refraction: "Glass",
-  topography: "Contour",
-};
-
-const treatments: Record<
-  WallpaperMode,
-  { dash?: string; step: number; width: number }
-> = {
-  ascii: { dash: "2 6", step: 3, width: 2.5 },
-  aurora: { step: 1, width: 1.2 },
-  interference: { step: 2, width: 1.2 },
-  refraction: { step: 9, width: 7 },
-  topography: { step: 3, width: 2 },
-};
+const WallpaperCanvas = lazy(async () => {
+  const module = await import("@/components/wallpaper/wallpaper-canvas");
+  return { default: module.WallpaperCanvas };
+});
 
 const strands = Array.from({ length: 96 }, (_, index) => {
   const t = index / 95;
   return `M-50 ${280 + t * 260} C260 ${480 - t * 410} 350 ${-140 + t * 730} 630 ${162 + t * 128} S940 ${490 - t * 680} 1270 ${-70 + t * 370}`;
 });
 
-const FlowPreview = ({
+const FlowPreview = ({ palette }: { palette: WallpaperPalette }) => {
+  const id = useId();
+  const [base, mid, highlight, light] = palette.colors;
+  return (
+    <svg
+      aria-hidden="true"
+      className="absolute inset-0 size-full"
+      viewBox="0 0 1200 420"
+      preserveAspectRatio="xMidYMid meet"
+      style={
+        {
+          "--flow-base": base,
+          "--flow-highlight": highlight,
+          "--flow-light": light,
+          "--flow-mid": mid,
+        } as CSSProperties
+      }
+    >
+      <defs>
+        <linearGradient id={id}>
+          <stop className="[stop-color:color-mix(in_oklab,var(--flow-mid)_60%,var(--flow-base))] dark:[stop-color:var(--flow-mid)]" />
+          <stop
+            offset=".35"
+            className="[stop-color:color-mix(in_oklab,var(--flow-highlight)_78%,var(--flow-base))] dark:[stop-color:var(--flow-highlight)]"
+          />
+          <stop
+            offset=".55"
+            className="[stop-color:color-mix(in_oklab,var(--flow-mid)_65%,var(--flow-base))] dark:[stop-color:var(--flow-light)]"
+          />
+          <stop offset=".75" className="[stop-color:var(--flow-mid)]" />
+          <stop offset="1" className="[stop-color:var(--flow-highlight)]" />
+        </linearGradient>
+        <radialGradient id={`${id}-fade`} r=".52">
+          <stop offset=".28" className="[stop-color:var(--foreground)]" />
+          <stop offset="1" stopOpacity="0" />
+        </radialGradient>
+        <mask id={`${id}-mask`} className="[mask-type:alpha]">
+          <rect width="1200" height="420" fill={`url(#${id}-fade)`} />
+        </mask>
+        <filter id={`${id}-blur`} x="-25%" y="-50%" width="150%" height="200%">
+          <feGaussianBlur stdDeviation="26" />
+        </filter>
+      </defs>
+      <g stroke={`url(#${id})`} fill="none" mask={`url(#${id}-mask)`}>
+        <path
+          d={strands[48]}
+          filter={`url(#${id}-blur)`}
+          strokeWidth="65"
+          className="opacity-20 dark:opacity-60"
+        />
+        <g className="[stroke-width:1.65] dark:opacity-90 dark:[stroke-width:1.2]">
+          {strands.map((d) => (
+            <path key={d} d={d} />
+          ))}
+        </g>
+      </g>
+    </svg>
+  );
+};
+
+const WallpaperPreview = ({
   mode,
   palette,
 }: {
   mode: WallpaperMode;
   palette: WallpaperPalette;
-}) => {
-  const id = useId();
-  const [, mid, highlight, light] = palette.colors;
-  const { dash, step, width } = treatments[mode];
-  return (
-    <div className="relative aspect-[2/1] md:aspect-auto md:min-h-64">
-      <svg
-        aria-hidden="true"
-        className="absolute inset-0 size-full"
-        viewBox="0 0 1200 420"
-        preserveAspectRatio="xMidYMid meet"
-      >
-        <defs>
-          <linearGradient id={id}>
-            <stop stopColor={mid} />
-            <stop offset=".35" stopColor={highlight} />
-            <stop
-              offset=".55"
-              stopColor={highlight}
-              className="dark:[stop-color:var(--flow-light)]"
-              style={{ "--flow-light": light } as React.CSSProperties}
-            />
-            <stop offset=".75" stopColor={mid} />
-            <stop offset="1" stopColor={highlight} />
-          </linearGradient>
-          <radialGradient id={`${id}-fade`} r=".52">
-            <stop offset=".28" className="[stop-color:var(--foreground)]" />
-            <stop offset="1" stopOpacity="0" />
-          </radialGradient>
-          <mask id={`${id}-mask`} className="[mask-type:alpha]">
-            <rect width="1200" height="420" fill={`url(#${id}-fade)`} />
-          </mask>
-          <filter
-            id={`${id}-blur`}
-            x="-25%"
-            y="-50%"
-            width="150%"
-            height="200%"
-          >
-            <feGaussianBlur stdDeviation="26" />
-          </filter>
-          <g id={`${id}-strands`}>
-            {strands
-              .filter((_, index) => index % step === 0)
-              .map((d) => (
-                <path key={d} d={d} />
-              ))}
-          </g>
-        </defs>
-        <g stroke={`url(#${id})`} fill="none" mask={`url(#${id}-mask)`}>
-          {mode === "aurora" && (
-            <path
-              d={strands[48]}
-              filter={`url(#${id}-blur)`}
-              strokeWidth="65"
-              className="opacity-20 dark:opacity-60"
-            />
-          )}
-          <g strokeWidth={width} strokeDasharray={dash} className="opacity-90">
-            <use href={`#${id}-strands`} />
-            {mode === "interference" && (
-              <use
-                href={`#${id}-strands`}
-                transform="translate(1200 0) scale(-1 1)"
-              />
-            )}
-          </g>
-        </g>
-      </svg>
-    </div>
-  );
-};
+}) => (
+  <div className="relative aspect-[2/1] md:aspect-auto md:min-h-64">
+    {mode === WALLPAPER_QUERY_DEFAULTS.mode ? (
+      <FlowPreview palette={palette} />
+    ) : (
+      <div className="absolute inset-0">
+        <Suspense fallback={null}>
+          <WallpaperCanvas
+            className="mask-[radial-gradient(ellipse_at_center,var(--foreground)_12%,transparent_69%)] invert hue-rotate-180 dark:filter-none"
+            config={{
+              ...getWallpaperControlDefaults(mode),
+              ecoMode: true,
+              isPaused: true,
+              mode,
+              palette,
+              seed: WALLPAPER_QUERY_DEFAULTS.seed,
+            }}
+            preview
+          />
+        </Suspense>
+      </div>
+    )}
+  </div>
+);
 
 export const WallpaperFeature = ({ item }: { item: PlaygroundItem }) => {
   const controlId = useId();
   const [palette, setPalette] = useState(WALLPAPER_PALETTES[0]);
-  const [mode, setMode] = useState<WallpaperMode>("aurora");
+  const [mode, setMode] = useState<WallpaperMode>(
+    WALLPAPER_QUERY_DEFAULTS.mode
+  );
   const selectClass =
     "h-9 border-b bg-background text-foreground focus-visible:outline-ring";
   return (
@@ -142,7 +148,7 @@ export const WallpaperFeature = ({ item }: { item: PlaygroundItem }) => {
         </Link>
       </div>
       <div>
-        <FlowPreview palette={palette} mode={mode} />
+        <WallpaperPreview palette={palette} mode={mode} />
         <div className="flex flex-wrap items-end justify-end gap-4">
           <div className="grid gap-1">
             <label className={eyebrowClass} htmlFor={`${controlId}-palette`}>
@@ -187,7 +193,7 @@ export const WallpaperFeature = ({ item }: { item: PlaygroundItem }) => {
             >
               {WALLPAPER_MODE_IDS.map((id) => (
                 <option key={id} value={id}>
-                  {modeNames[id]}
+                  {WALLPAPER_MODE_NAMES[id]}
                 </option>
               ))}
             </select>

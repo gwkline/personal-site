@@ -1,4 +1,10 @@
-import { forwardRef, useEffect, useImperativeHandle, useRef } from "react";
+import {
+  forwardRef,
+  useEffect,
+  useImperativeHandle,
+  useRef,
+  useState,
+} from "react";
 import * as THREE from "three";
 
 import {
@@ -16,6 +22,7 @@ export interface WallpaperCanvasHandle {
 interface WallpaperCanvasProps {
   className?: string;
   config: WallpaperConfig;
+  preview?: boolean;
 }
 
 const downloadCanvas = (canvas: HTMLCanvasElement) => {
@@ -46,11 +53,12 @@ const downloadCanvas = (canvas: HTMLCanvasElement) => {
 export const WallpaperCanvas = forwardRef<
   WallpaperCanvasHandle,
   WallpaperCanvasProps
->(({ className, config }, forwardedRef) => {
+>(({ className, config, preview = false }, forwardedRef) => {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const configRef = useRef(config);
   const drawRef = useRef<(() => void) | null>(null);
   const resizeRef = useRef<(() => void) | null>(null);
+  const [unavailable, setUnavailable] = useState(false);
 
   useEffect(() => {
     const qualityChanged = configRef.current.ecoMode !== config.ecoMode;
@@ -67,13 +75,22 @@ export const WallpaperCanvas = forwardRef<
       return;
     }
 
-    const renderer = new THREE.WebGLRenderer({
-      alpha: false,
-      antialias: false,
-      canvas,
-      powerPreference: "high-performance",
-      preserveDrawingBuffer: true,
-    });
+    let renderer: THREE.WebGLRenderer;
+    try {
+      renderer = new THREE.WebGLRenderer({
+        alpha: false,
+        antialias: false,
+        canvas,
+        powerPreference: preview ? "low-power" : "high-performance",
+        preserveDrawingBuffer: true,
+      });
+    } catch (error) {
+      if (!preview) {
+        throw error;
+      }
+      queueMicrotask(() => setUnavailable(true));
+      return;
+    }
     renderer.outputColorSpace = THREE.SRGBColorSpace;
     const scene = new THREE.Scene();
     const camera = new THREE.Camera();
@@ -140,7 +157,9 @@ export const WallpaperCanvas = forwardRef<
       draw();
     });
     observer.observe(canvas);
-    animationFrame = window.requestAnimationFrame(animate);
+    if (!preview) {
+      animationFrame = window.requestAnimationFrame(animate);
+    }
 
     return () => {
       observer.disconnect();
@@ -152,7 +171,7 @@ export const WallpaperCanvas = forwardRef<
       atlas.dispose();
       renderer.dispose();
     };
-  }, []);
+  }, [preview]);
 
   useImperativeHandle(
     forwardedRef,
@@ -169,15 +188,28 @@ export const WallpaperCanvas = forwardRef<
     []
   );
 
+  if (unavailable) {
+    return (
+      <p className="grid h-full place-items-center text-sm text-muted-foreground">
+        WebGL preview unavailable
+      </p>
+    );
+  }
+
   return (
     <div
       className={cn(
-        "relative size-full min-h-[30rem] overflow-hidden bg-sunken fullscreen:min-h-screen fullscreen:rounded-none",
+        "relative size-full overflow-hidden",
+        !preview &&
+          "min-h-[30rem] bg-sunken fullscreen:min-h-screen fullscreen:rounded-none",
         className
       )}
     >
       <canvas
-        aria-label={`Animated ${config.mode} wallpaper preview`}
+        aria-hidden={preview || undefined}
+        aria-label={
+          preview ? undefined : `Animated ${config.mode} wallpaper preview`
+        }
         className="block size-full"
         ref={canvasRef}
       >

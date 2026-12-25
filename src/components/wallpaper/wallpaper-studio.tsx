@@ -57,7 +57,10 @@ import type {
   ControlKey,
   ControlValues,
 } from "@/components/wallpaper/wallpaper-query";
-import { WALLPAPER_PALETTES } from "@/components/wallpaper/wallpaper-types";
+import {
+  WALLPAPER_MODE_NAMES,
+  WALLPAPER_PALETTES,
+} from "@/components/wallpaper/wallpaper-types";
 import type {
   WallpaperConfig,
   WallpaperMode,
@@ -72,7 +75,6 @@ interface ModeOption {
   icon: LucideIcon;
   id: WallpaperMode;
   labels: Record<ControlKey, string>;
-  name: string;
 }
 
 const CONTROL_BOUNDS: Record<
@@ -106,7 +108,6 @@ const MODE_OPTIONS: ModeOption[] = [
       scale: "Field scale",
       speed: "Drift",
     },
-    name: "Flow",
   },
   {
     description: "Full-frame waves, clouds, and textures built from type.",
@@ -123,7 +124,6 @@ const MODE_OPTIONS: ModeOption[] = [
       scale: "Pattern scale",
       speed: "Flow",
     },
-    name: "ascii",
   },
   {
     description: "Chromatic caustics bending through virtual glass.",
@@ -140,7 +140,6 @@ const MODE_OPTIONS: ModeOption[] = [
       scale: "Refraction scale",
       speed: "Drift",
     },
-    name: "Glass",
   },
   {
     description: "Living terrain drawn as luminous elevation lines.",
@@ -157,7 +156,6 @@ const MODE_OPTIONS: ModeOption[] = [
       scale: "Terrain scale",
       speed: "Drift",
     },
-    name: "Contour",
   },
   {
     description: "Two wave sources creating a shifting moiré pulse.",
@@ -174,7 +172,6 @@ const MODE_OPTIONS: ModeOption[] = [
       scale: "Wave scale",
       speed: "Tempo",
     },
-    name: "Pulse",
   },
 ];
 
@@ -383,12 +380,12 @@ const ModeDock = ({
           )}
           key={mode.id}
           onClick={() => onSelect(mode)}
-          title={mode.name}
+          title={WALLPAPER_MODE_NAMES[mode.id]}
           type="button"
         >
           <Icon className={cn("size-3.5", isActive ? "text-primary" : "")} />
           <span className={cn(!isActive && "hidden xl:inline")}>
-            {mode.name}
+            {WALLPAPER_MODE_NAMES[mode.id]}
           </span>
         </button>
       );
@@ -436,7 +433,7 @@ const Inspector = ({
             <PanelLabel
               detail={
                 <Button
-                  aria-label={`Reset ${activeMode.name} motion`}
+                  aria-label={`Reset ${WALLPAPER_MODE_NAMES[activeMode.id]} motion`}
                   onClick={onReset}
                   size="icon-xs"
                   variant="ghost"
@@ -449,7 +446,7 @@ const Inspector = ({
             </PanelLabel>
             <div className="mt-2">
               <h2 className="font-heading text-lg font-semibold">
-                {activeMode.name}
+                {WALLPAPER_MODE_NAMES[activeMode.id]}
               </h2>
               <p className="mt-0.5 text-micro leading-relaxed text-muted-foreground">
                 {activeMode.description}
@@ -943,7 +940,8 @@ export const WallpaperStudio = () => {
                           Shuffle settings
                         </span>
                         <span className="block text-muted-foreground text-xs">
-                          Keep {activeMode.name}, randomize the rest
+                          Keep {WALLPAPER_MODE_NAMES[activeMode.id]}, randomize
+                          the rest
                         </span>
                       </span>
                     </DropdownMenuItem>
