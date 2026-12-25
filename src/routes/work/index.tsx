@@ -90,6 +90,10 @@ const Band = ({
           )}
         >
           {project.title}
+          <ArrowRight
+            aria-hidden="true"
+            className="ml-3 hidden size-6 -translate-x-1 text-(--tone-ink) opacity-0 transition-[opacity,transform] duration-base group-hover/band:translate-x-0 group-hover/band:opacity-100 group-focus-visible/band:translate-x-0 group-focus-visible/band:opacity-100 sm:inline"
+          />
         </h3>
         <p
           className={cn(
@@ -103,15 +107,13 @@ const Band = ({
         </p>
         {isCompact ? null : <p className="mt-3 text-sm">{project.role}</p>}
         {isCompact || project.metrics.length === 0 ? null : (
-          <ul className="mt-auto flex flex-wrap gap-x-8 gap-y-3 pt-8 font-mono text-sm">
+          <ul className="mt-auto space-y-1 pt-6 font-mono text-muted-foreground text-xs">
             {project.metrics.slice(0, HEADLINE_METRICS).map((metric) => (
-              <li className="max-w-44" key={metric.label}>
-                <span className="block font-semibold text-(--tone-ink) text-2xl">
+              <li key={metric.label}>
+                <span className="font-semibold text-(--tone-ink)">
                   {metric.value}
-                </span>
-                <span className="mt-1 block font-sans text-muted-foreground text-xs leading-snug">
-                  {metric.label}
-                </span>
+                </span>{" "}
+                {metric.label}
               </li>
             ))}
           </ul>
@@ -126,10 +128,6 @@ const Band = ({
           slug={project.slug}
         />
       </div>
-      <ArrowRight
-        aria-hidden="true"
-        className="absolute top-8 right-0 hidden size-5 -translate-x-1 text-(--tone-ink) opacity-0 transition-[opacity,transform] duration-base group-hover/band:translate-x-0 group-hover/band:opacity-100 group-focus-visible/band:translate-x-0 group-focus-visible/band:opacity-100 sm:block"
-      />
     </Link>
   );
 };

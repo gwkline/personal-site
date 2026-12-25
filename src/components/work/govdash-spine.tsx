@@ -25,6 +25,7 @@ const PHASE_MS = 900;
 /** How far down the viewport a section must come before the run reaches it. */
 const READING_LINE = 0.4;
 const HISTORY_TAIL = 7;
+const BAR_HISTORY_TAIL = 4;
 
 const STATUS_WORD: Record<StageStatus, string> = {
   done: "completed",
@@ -150,6 +151,33 @@ const Marker = ({ status }: { status: StageStatus }) => (
   </span>
 );
 
+const History = ({ events }: { events: ReturnType<typeof getHistory> }) => (
+  <ol aria-live="polite" className="mt-2 space-y-1">
+    {events.map((event) => (
+      <li
+        className={cn(
+          "flex gap-3",
+          event.type === "ActivityFailed" && "text-destructive"
+        )}
+        key={event.id}
+      >
+        <span className="text-muted-foreground tabular-nums">
+          {String(event.id).padStart(2, "0")}
+        </span>
+        <span className="min-w-0 flex-1 truncate">
+          {event.type}
+          {event.activity ? (
+            <span className="text-muted-foreground"> {event.activity}</span>
+          ) : null}
+        </span>
+        {event.note ? (
+          <span className="text-muted-foreground">{event.note}</span>
+        ) : null}
+      </li>
+    ))}
+  </ol>
+);
+
 const Rail = ({
   breakStage,
   clear,
@@ -269,30 +297,7 @@ const Rail = ({
           <span>Break any step to replay it</span>
         )}
       </p>
-      <ol aria-live="polite" className="mt-2 space-y-1">
-        {history.slice(-HISTORY_TAIL).map((event) => (
-          <li
-            className={cn(
-              "flex gap-3",
-              event.type === "ActivityFailed" && "text-destructive"
-            )}
-            key={event.id}
-          >
-            <span className="text-muted-foreground tabular-nums">
-              {String(event.id).padStart(2, "0")}
-            </span>
-            <span className="min-w-0 flex-1 truncate">
-              {event.type}
-              {event.activity ? (
-                <span className="text-muted-foreground"> {event.activity}</span>
-              ) : null}
-            </span>
-            {event.note ? (
-              <span className="text-muted-foreground">{event.note}</span>
-            ) : null}
-          </li>
-        ))}
-      </ol>
+      <History events={history.slice(-HISTORY_TAIL)} />
     </div>
   );
 };
@@ -300,10 +305,12 @@ const Rail = ({
 /** The same trace for a phone: one pinned line, a segment per stage. */
 const Bar = ({
   breakStage,
+  clear,
   failure,
   progress,
 }: {
   breakStage: (stage: number) => void;
+  clear: () => void;
   failure?: SpineFailure;
   progress: number;
 }) => {
@@ -389,6 +396,23 @@ const Bar = ({
           );
         })}
       </div>
+      {failure ? (
+        <div className="border-t pt-2 pb-2.5">
+          <p className="flex items-baseline justify-between gap-3 text-muted-foreground">
+            History
+            <button
+              className="cursor-pointer text-foreground underline underline-offset-4"
+              onClick={clear}
+              type="button"
+            >
+              Clear fault
+            </button>
+          </p>
+          <History
+            events={getHistory(progress, failure).slice(-BAR_HISTORY_TAIL)}
+          />
+        </div>
+      ) : null}
     </div>
   );
 };
@@ -460,7 +484,12 @@ export const GovdashSpine = ({ sections }: { sections: CaseSection[] }) => {
         <div className="absolute inset-x-0 top-0 h-16 bg-background" />
       </div>
       <div className="sticky top-16 z-20 -mx-4 mb-10 min-w-0 border-b bg-background px-4 pt-2 lg:hidden">
-        <Bar breakStage={breakStage} failure={failure} progress={progress} />
+        <Bar
+          breakStage={breakStage}
+          clear={clear}
+          failure={failure}
+          progress={progress}
+        />
       </div>
 
       <div className="space-y-16 sm:space-y-24 lg:col-start-1">
