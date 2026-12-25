@@ -5,6 +5,7 @@ import { projectTones } from "./project-tones";
 import { getWorkBand, parsePeriod } from "./work-bands";
 import {
   getHistory,
+  getHistoryWindow,
   getReachedStage,
   getStageStatus,
   spineStages,
@@ -73,6 +74,23 @@ describe("getHistory", () => {
     expect(new Set(completed.map((event) => event.activity)).size).toBe(
       completed.length
     );
+  });
+
+  it("keeps an early fault in a short window after the run ends", () => {
+    const events = getHistory(spineStages.length, {
+      phase: "recovered",
+      stage: 0,
+    });
+    const shown = getHistoryWindow(events, 4).map((event) => event.type);
+    expect(shown).toEqual([
+      "WorkflowStarted",
+      "ActivityFailed",
+      "TimerStarted",
+      "ActivityCompleted",
+    ]);
+    expect(
+      getHistoryWindow(getHistory(spineStages.length), 4).at(-1)?.type
+    ).toBe("WorkflowCompleted");
   });
 
   it("closes the run after the last stage", () => {

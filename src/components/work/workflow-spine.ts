@@ -147,3 +147,15 @@ export const getHistory = (
   }
   return events;
 };
+
+/** The last `size` events, pulled back so a fault and its retry stay in view. */
+export const getHistoryWindow = (
+  events: HistoryEvent[],
+  size: number
+): HistoryEvent[] => {
+  const failedAt = events.findIndex((event) => event.type === "ActivityFailed");
+  const tail = Math.max(0, events.length - size);
+  const start =
+    failedAt === -1 ? tail : Math.min(tail, Math.max(0, failedAt - 1));
+  return events.slice(start, start + size);
+};

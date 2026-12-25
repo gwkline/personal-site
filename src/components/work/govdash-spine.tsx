@@ -10,6 +10,7 @@ import { exampleOpportunity } from "./example-opportunity";
 import {
   failurePhases,
   getHistory,
+  getHistoryWindow,
   getReachedStage,
   getStageStatus,
   spineStages,
@@ -297,7 +298,7 @@ const Rail = ({
           <span>Break any step to replay it</span>
         )}
       </p>
-      <History events={history.slice(-HISTORY_TAIL)} />
+      <History events={getHistoryWindow(history, HISTORY_TAIL)} />
     </div>
   );
 };
@@ -409,7 +410,10 @@ const Bar = ({
             </button>
           </p>
           <History
-            events={getHistory(progress, failure).slice(-BAR_HISTORY_TAIL)}
+            events={getHistoryWindow(
+              getHistory(progress, failure),
+              BAR_HISTORY_TAIL
+            )}
           />
         </div>
       ) : null}
