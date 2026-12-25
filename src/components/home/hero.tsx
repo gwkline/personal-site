@@ -1,6 +1,12 @@
 import { Link } from "@tanstack/react-router";
 import type { LinkProps } from "@tanstack/react-router";
-import { useMemo, useRef, useState, useSyncExternalStore } from "react";
+import {
+  useCallback,
+  useMemo,
+  useRef,
+  useState,
+  useSyncExternalStore,
+} from "react";
 
 import { CommitTower } from "@/components/home/commit-tower";
 import type { TowerHandle } from "@/components/home/commit-tower";
@@ -50,16 +56,18 @@ export const Hero = ({
   );
   const [hasEngaged, setHasEngaged] = useState(false);
   const isHinting = isFirstVisit && !hasEngaged;
-  const engage = () => {
-    if (isHinting) {
-      setHasEngaged(true);
-      localStorage.setItem(ENGAGED_KEY, "1");
-    }
-  };
-  const setSelected = (index: number) => {
-    engage();
-    setPicked(index);
-  };
+  const engage = useCallback(() => {
+    setHasEngaged(true);
+    localStorage.setItem(ENGAGED_KEY, "1");
+  }, []);
+  // Stable, because a new onPick restarts the tower.
+  const setSelected = useCallback(
+    (index: number) => {
+      engage();
+      setPicked(index);
+    },
+    [engage]
+  );
   // The snapshot is re-stored hourly; keying on its content means only a
   // changed calendar rebuilds the tower.
   const serialized = snapshot?.contributions
