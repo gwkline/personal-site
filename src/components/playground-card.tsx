@@ -1,396 +1,222 @@
 import { Link } from "@tanstack/react-router";
-import { ArrowRight, ArrowUpRight, RefreshCw } from "lucide-react";
+import { ArrowUpRight } from "lucide-react";
 import { useId, useState } from "react";
 
-import { Button } from "@/components/ui/button";
-import { WALLPAPER_PALETTES } from "@/components/wallpaper/wallpaper-types";
-import type { WallpaperPalette } from "@/components/wallpaper/wallpaper-types";
+import { ExperimentPreview } from "@/components/home/experiment-previews";
+import {
+  WALLPAPER_MODE_IDS,
+  WALLPAPER_PALETTES,
+} from "@/components/wallpaper/wallpaper-types";
+import type {
+  WallpaperMode,
+  WallpaperPalette,
+} from "@/components/wallpaper/wallpaper-types";
 import type { PlaygroundItem } from "@/lib/playground";
-import { cn } from "@/lib/utils";
 
-// A vector study of the Lab's flow effect, without starting WebGL on the index.
+const eyebrowClass =
+  "font-mono text-micro uppercase tracking-eyebrow text-muted-foreground";
+
+const modeNames: Record<WallpaperMode, string> = {
+  ascii: "ascii",
+  aurora: "Flow",
+  interference: "Interference",
+  refraction: "Glass",
+  topography: "Contour",
+};
+
+const treatments: Record<
+  WallpaperMode,
+  { dash?: string; step: number; width: number }
+> = {
+  ascii: { dash: "2 6", step: 3, width: 2.5 },
+  aurora: { step: 1, width: 1.2 },
+  interference: { step: 2, width: 1.2 },
+  refraction: { step: 9, width: 7 },
+  topography: { step: 3, width: 2 },
+};
+
 const strands = Array.from({ length: 96 }, (_, index) => {
   const t = index / 95;
   return `M-50 ${280 + t * 260} C260 ${480 - t * 410} 350 ${-140 + t * 730} 630 ${162 + t * 128} S940 ${490 - t * 680} 1270 ${-70 + t * 370}`;
 });
 
-const FlowPreview = ({ palette }: { palette: WallpaperPalette }) => {
+const FlowPreview = ({
+  mode,
+  palette,
+}: {
+  mode: WallpaperMode;
+  palette: WallpaperPalette;
+}) => {
   const id = useId();
-  const [base, mid, highlight, light] = palette.colors;
+  const [, mid, highlight, light] = palette.colors;
+  const { dash, step, width } = treatments[mode];
   return (
-    <svg
-      aria-hidden="true"
-      className="absolute inset-0 size-full"
-      viewBox="0 0 1200 420"
-      preserveAspectRatio="xMidYMid slice"
-    >
-      <defs>
-        <linearGradient id={id} x1="0" x2="1" y1="0" y2="0">
-          <stop stopColor={base} />
-          <stop offset=".32" stopColor={mid} />
-          <stop offset=".53" stopColor={light} />
-          <stop offset=".68" stopColor={highlight} />
-          <stop offset=".92" stopColor={mid} />
-          <stop offset="1" stopColor={highlight} />
-        </linearGradient>
-        <filter id={`${id}-blur`} x="-25%" y="-50%" width="150%" height="200%">
-          <feGaussianBlur stdDeviation="36" />
-        </filter>
-      </defs>
-      <rect width="1200" height="420" fill={base} />
-      <g stroke={`url(#${id})`} fill="none">
-        <path
-          d={strands[48]}
-          filter={`url(#${id}-blur)`}
-          strokeWidth="80"
-          opacity=".7"
-        />
-        {strands.map((d) => (
-          <path key={d} d={d} strokeWidth="1.2" />
-        ))}
-      </g>
-    </svg>
+    <div className="relative aspect-[2/1] md:aspect-auto md:min-h-64">
+      <svg
+        aria-hidden="true"
+        className="absolute inset-0 size-full"
+        viewBox="0 0 1200 420"
+        preserveAspectRatio="xMidYMid meet"
+      >
+        <defs>
+          <linearGradient id={id}>
+            <stop stopColor={mid} />
+            <stop offset=".35" stopColor={highlight} />
+            <stop
+              offset=".55"
+              stopColor={highlight}
+              className="dark:[stop-color:var(--flow-light)]"
+              style={{ "--flow-light": light } as React.CSSProperties}
+            />
+            <stop offset=".75" stopColor={mid} />
+            <stop offset="1" stopColor={highlight} />
+          </linearGradient>
+          <radialGradient id={`${id}-fade`} r=".52">
+            <stop offset=".28" className="[stop-color:var(--foreground)]" />
+            <stop offset="1" stopOpacity="0" />
+          </radialGradient>
+          <mask id={`${id}-mask`} className="[mask-type:alpha]">
+            <rect width="1200" height="420" fill={`url(#${id}-fade)`} />
+          </mask>
+          <filter
+            id={`${id}-blur`}
+            x="-25%"
+            y="-50%"
+            width="150%"
+            height="200%"
+          >
+            <feGaussianBlur stdDeviation="26" />
+          </filter>
+          <g id={`${id}-strands`}>
+            {strands
+              .filter((_, index) => index % step === 0)
+              .map((d) => (
+                <path key={d} d={d} />
+              ))}
+          </g>
+        </defs>
+        <g stroke={`url(#${id})`} fill="none" mask={`url(#${id}-mask)`}>
+          {mode === "aurora" && (
+            <path
+              d={strands[48]}
+              filter={`url(#${id}-blur)`}
+              strokeWidth="65"
+              className="opacity-20 dark:opacity-60"
+            />
+          )}
+          <g strokeWidth={width} strokeDasharray={dash} className="opacity-90">
+            <use href={`#${id}-strands`} />
+            {mode === "interference" && (
+              <use
+                href={`#${id}-strands`}
+                transform="translate(1200 0) scale(-1 1)"
+              />
+            )}
+          </g>
+        </g>
+      </svg>
+    </div>
   );
 };
 
-const WallpaperFeature = ({
-  item,
-  className,
-}: {
-  item: PlaygroundItem;
-  className?: string;
-}) => {
-  const [index, setIndex] = useState(0);
-  const palette = WALLPAPER_PALETTES[index];
+export const WallpaperFeature = ({ item }: { item: PlaygroundItem }) => {
+  const controlId = useId();
+  const [palette, setPalette] = useState(WALLPAPER_PALETTES[0]);
+  const [mode, setMode] = useState<WallpaperMode>("aurora");
+  const selectClass =
+    "h-9 border-b bg-background text-foreground focus-visible:outline-ring";
   return (
-    <section
-      className={cn(
-        "dark relative isolate flex flex-col justify-end overflow-hidden rounded-xl bg-background text-foreground md:min-h-96 lg:min-h-[26rem]",
-        className
-      )}
-    >
-      <div className="absolute inset-x-0 top-0 -z-10 h-64 md:h-full">
-        <FlowPreview palette={palette} />
-        <div className="absolute inset-0 bg-linear-to-t from-background via-background/0 to-transparent md:bg-linear-to-r md:via-background/30 md:to-transparent" />
-      </div>
-      <div className="px-5 pt-52 pb-6 sm:p-10 sm:pt-52 md:p-12">
-        <h2 className="font-medium text-3xl sm:text-5xl">{item.title}</h2>
-        <p className="mt-3 max-w-xs text-sm leading-relaxed text-foreground/80 sm:text-base">
+    <section className="grid items-center border-y py-6 md:grid-cols-[minmax(15rem,1fr)_2fr] md:gap-8 md:py-8">
+      <div>
+        <p className={eyebrowClass}>{item.eyebrow}</p>
+        <h2 className="mt-2 font-medium text-3xl sm:text-4xl">{item.title}</h2>
+        <p className="mt-3 max-w-sm text-sm leading-relaxed text-muted-foreground">
           {item.description}
         </p>
-        <div className="mt-6 flex flex-wrap items-center justify-between gap-2">
-          <Button
-            nativeButton={false}
-            render={<Link to={item.to} search={{ p: palette.id }} />}
-            className="bg-foreground text-background hover:bg-foreground/90"
-            size="lg"
-          >
-            Launch lab <ArrowRight />
-          </Button>
-          <Button
-            aria-label={`Switch palette. Current: ${palette.name}`}
-            onClick={() =>
-              setIndex((current) => (current + 1) % WALLPAPER_PALETTES.length)
-            }
-            className="border-foreground/15 bg-background/75 px-2.5 backdrop-blur-md"
-            variant="outline"
-            size="lg"
-          >
-            <span className="flex -space-x-1" aria-hidden="true">
-              {palette.colors.slice(1).map((color) => (
-                <span
-                  key={color}
-                  className="size-3 rounded-full ring-1 ring-background/30"
-                  style={{ backgroundColor: color }}
-                />
+        <Link
+          className="mt-4 inline-flex items-center gap-2 font-medium text-sm underline decoration-border underline-offset-4 hover:decoration-current focus-visible:outline-ring"
+          to="/wallpaper-lab"
+          search={{ m: mode, p: palette.id }}
+        >
+          Launch lab <ArrowUpRight aria-hidden="true" className="size-4" />
+        </Link>
+      </div>
+      <div>
+        <FlowPreview palette={palette} mode={mode} />
+        <div className="flex flex-wrap items-end justify-end gap-4">
+          <div className="grid gap-1">
+            <label className={eyebrowClass} htmlFor={`${controlId}-palette`}>
+              Palette
+            </label>
+            <select
+              className={selectClass}
+              id={`${controlId}-palette`}
+              value={palette.id}
+              onChange={(event) => {
+                const next = WALLPAPER_PALETTES.find(
+                  (candidate) => candidate.id === event.currentTarget.value
+                );
+                if (next) {
+                  setPalette(next);
+                }
+              }}
+            >
+              {WALLPAPER_PALETTES.map(({ id, name }) => (
+                <option key={id} value={id}>
+                  {name}
+                </option>
               ))}
-            </span>
-            <span aria-live="polite" className="text-xs">
-              {palette.name}
-            </span>
-            <RefreshCw className="size-3.5" />
-          </Button>
+            </select>
+          </div>
+          <div className="grid gap-1">
+            <label className={eyebrowClass} htmlFor={`${controlId}-mode`}>
+              Mode
+            </label>
+            <select
+              className={selectClass}
+              id={`${controlId}-mode`}
+              value={mode}
+              onChange={(event) => {
+                const next = WALLPAPER_MODE_IDS.find(
+                  (candidate) => candidate === event.currentTarget.value
+                );
+                if (next) {
+                  setMode(next);
+                }
+              }}
+            >
+              {WALLPAPER_MODE_IDS.map((id) => (
+                <option key={id} value={id}>
+                  {modeNames[id]}
+                </option>
+              ))}
+            </select>
+          </div>
         </div>
       </div>
     </section>
   );
 };
 
-const TrackPreview = () => (
-  <g transform="rotate(-18 200 100)">
-    <defs>
-      <linearGradient id="track" x2="1" y2=".6">
-        <stop className="[stop-color:var(--background)]" />
-        <stop offset=".5" className="[stop-color:var(--destructive)]" />
-        <stop offset=".9" className="[stop-color:var(--primary)]" />
-      </linearGradient>
-      <pattern id="finish" width="18" height="18" patternUnits="userSpaceOnUse">
-        <path d="M0 0H9V9H0ZM9 9H18V18H9Z" className="fill-foreground" />
-      </pattern>
-    </defs>
-    <rect x="-100" y="-125" width="600" height="450" fill="url(#track)" />
-    <path
-      d="M-100 -6H500M-100 47H500M-100 153H500M-100 206H500"
-      fill="none"
-      className="stroke-foreground/70"
-      strokeWidth="2"
-    />
-    <path
-      d="M-100 20H500M-100 180H500"
-      className="stroke-foreground/40"
-      strokeDasharray="24 16"
-      strokeWidth="2"
-    />
-    <rect x="270" y="-120" width="27" height="430" fill="url(#finish)" />
-    <path
-      d="M264 -120V320M303 -120V320"
-      className="stroke-foreground"
-      strokeWidth="2"
-    />
-    <g transform="translate(128 63) skewX(-13)" className="fill-foreground">
-      <path d="M0 0H58V15L32 74H10L38 17H0ZM68 0H123V16H85V28H106Q124 28 124 46V55Q124 74 105 74H83Q65 74 65 56V51H85V57H104V43H68Z" />
-      <path
-        d="M-90 0H-8V3H-90ZM-60 9H-8V13H-60ZM-36 19H-8V21H-36Z"
-        opacity=".6"
-      />
-    </g>
-    <g className="transition-transform duration-reveal ease-in-out motion-safe:group-hover:translate-x-[238px] motion-safe:group-focus-visible:translate-x-[238px]">
-      <path d="M6 153L90 150V156Z" className="fill-foreground/70" />
-      <circle cx="90" cy="153" r="14" className="fill-foreground/25" />
-      <circle
-        cx="90"
-        cy="153"
-        r="7"
-        className="fill-foreground stroke-destructive"
-        strokeWidth="2"
-      />
-    </g>
-  </g>
-);
-
-const DepthsPreview = () => (
-  <g transform="scale(4)" shapeRendering="crispEdges">
-    <style>{`
-      @keyframes torch-flicker {
-        25% { transform: skewX(-8deg) scaleY(1.2); }
-        50% { transform: skewX(6deg) scaleY(.85); }
-        75% { transform: skewX(10deg) scaleY(1.1); }
-      }
-    `}</style>
-    <defs>
-      <pattern id="bricks" width="12" height="8" patternUnits="userSpaceOnUse">
-        <path
-          d="M0 0H11V3H0ZM0 4H5V7H0ZM6 4H12V7H6Z"
-          className="fill-chart-5/10"
-        />
-      </pattern>
-      <radialGradient id="portal">
-        <stop className="[stop-color:var(--warning)]" />
-        <stop offset=".45" className="[stop-color:var(--primary)]" />
-        <stop offset="1" className="[stop-color:var(--destructive)]" />
-      </radialGradient>
-    </defs>
-    <rect width="100" height="50" fill="url(#bricks)" />
-    <circle cx="50" cy="25" r="38" fill="url(#portal)" opacity=".12" />
-    <path
-      d="M37 38V17H40V13H44V10H56V13H60V17H63V38Z"
-      className="fill-background stroke-chart-5/40"
-      strokeWidth="2"
-    />
-    <path d="M41 38V19H43V16H46V14H54V16H57V19H59V38Z" fill="url(#portal)" />
-    <path d="M46 37V25H48V22H52V25H54V37Z" className="fill-warning" />
-    <path d="M0 37H100V50H0Z" className="fill-background" />
-    {[0, 1, 2, 3].map((step) => (
-      <rect
-        key={step}
-        x={32 - 4 * step}
-        y={37 + 4 * step}
-        width={36 + 8 * step}
-        height="2"
-        className="fill-primary"
-        opacity={0.85 - step * 0.2}
-      />
-    ))}
-    {[24, 76].map((x) => (
-      <g key={x} transform={`translate(${x} 23)`}>
-        <circle
-          r="10"
-          fill="url(#portal)"
-          className="origin-center opacity-20 [transform-box:fill-box] transition-[opacity,scale] duration-slow motion-safe:group-hover:scale-125 motion-safe:group-hover:opacity-35 motion-safe:group-focus-visible:scale-125 motion-safe:group-focus-visible:opacity-35"
-        />
-        <path d="M-3 3H3V6H1V11H-1V6H-3Z" className="fill-background" />
-        <g
-          className={cn(
-            "origin-bottom [transform-box:fill-box] motion-safe:group-hover:animate-[torch-flicker_var(--transition-duration-reveal)_steps(2)_6] motion-safe:group-focus-visible:animate-[torch-flicker_var(--transition-duration-reveal)_steps(2)_6]",
-            x === 76 && "[animation-direction:reverse]"
-          )}
-        >
-          <path d="M-2 3V-1H-1V-3H1V-6H2V-1H3V3Z" className="fill-primary" />
-          <path d="M-1 3V0H1V-1H2V3Z" className="fill-warning" />
-        </g>
-      </g>
-    ))}
-    <circle
-      cx="50"
-      cy="31"
-      r="11"
-      fill="url(#portal)"
-      className="opacity-0 transition-opacity duration-slow motion-safe:group-hover:opacity-60 motion-safe:group-focus-visible:opacity-60"
-    />
-    <path
-      d="M47 27H53V32H54V37H51V35H49V37H46V32H47Z"
-      className="fill-background"
-    />
-    <path
-      d="M48 29H52V31H48Z"
-      className="fill-warning transition-colors duration-base group-hover:fill-foreground group-focus-visible:fill-foreground"
-    />
-    <path d="M47 32H53V35H47Z" className="fill-destructive" />
-  </g>
-);
-
-const StorybookPreview = () => (
-  <g>
-    <defs>
-      <linearGradient id="studio" x1="0" y1="1" x2="1" y2="0">
-        <stop className="[stop-color:var(--background)]" />
-        <stop offset=".65" className="[stop-color:var(--info)]" />
-        <stop offset="1" className="[stop-color:var(--chart-5)]" />
-      </linearGradient>
-    </defs>
-    <rect width="400" height="200" fill="url(#studio)" />
-    <g transform="rotate(-12 200 100)">
-      <g className="stroke-foreground/30" strokeDasharray="3 4">
-        <path d="M-50 40H450M-50 160H450M109 -80V280M291 -80V280" />
-      </g>
-      <rect
-        x="109"
-        y="40"
-        width="182"
-        height="120"
-        rx="16"
-        className="fill-card stroke-foreground/50"
-      />
-      {[
-        "fill-chart-5",
-        "fill-info",
-        "fill-success",
-        "fill-warning",
-        "fill-primary",
-      ].map((color, i) => (
-        <circle
-          key={color}
-          cx={138 + i * 31}
-          cy="70"
-          r="12"
-          className={color}
-        />
-      ))}
-      <circle
-        cx="169"
-        cy="70"
-        r="15"
-        fill="none"
-        className="stroke-foreground transition-transform duration-base ease-glide motion-safe:group-hover:-translate-x-[31px] motion-safe:group-focus-visible:-translate-x-[31px]"
-        strokeWidth="2"
-      />
-      <rect
-        x="126"
-        y="98"
-        width="58"
-        height="6"
-        rx="3"
-        className="fill-foreground/60"
-      />
-      <rect
-        x="126"
-        y="118"
-        width="77"
-        height="6"
-        rx="3"
-        className="fill-foreground/30"
-      />
-      <rect
-        x="126"
-        y="136"
-        width="63"
-        height="6"
-        rx="3"
-        className="fill-foreground/30"
-      />
-      <rect
-        x="222"
-        y="102"
-        width="54"
-        height="32"
-        rx="16"
-        className="fill-info transition-colors duration-base motion-safe:group-hover:fill-chart-5 motion-safe:group-focus-visible:fill-chart-5"
-      />
-      <circle
-        cx="260"
-        cy="118"
-        r="12"
-        className="fill-foreground transition-transform duration-base ease-snap motion-safe:group-hover:-translate-x-[22px] motion-safe:group-focus-visible:-translate-x-[22px]"
-      />
-      <path
-        d="M268 126L306 159L285 160L277 178Z"
-        className="origin-center fill-foreground stroke-background [transform-box:fill-box] transition-transform duration-base ease-out motion-safe:group-hover:scale-90 motion-safe:group-focus-visible:scale-90"
-        strokeWidth="3"
-        strokeLinejoin="round"
-      />
-    </g>
-  </g>
-);
-
-const previews = {
-  depths: DepthsPreview,
-  endurance: TrackPreview,
-  storybook: StorybookPreview,
-};
-
-export const PlaygroundCard = ({
-  className,
-  compact = false,
-  item,
-}: {
-  className?: string;
-  compact?: boolean;
-  item: PlaygroundItem;
-}) => {
-  if (!compact && item.graphic === "wallpaper") {
-    return <WallpaperFeature item={item} className={className} />;
-  }
-  const Heading = compact ? "h3" : "h2";
-  const Preview = item.graphic === "wallpaper" ? null : previews[item.graphic];
-  return (
-    <Link
-      className={cn(
-        "group block min-w-0 focus-visible:outline-ring",
-        compact && "border-t py-5",
-        className
-      )}
-      to={item.to}
-    >
-      {!compact && Preview && (
-        <div className="dark mb-4 overflow-hidden rounded-xl bg-background">
-          <svg
-            aria-hidden="true"
-            className="w-full transition-transform duration-slow ease-out motion-safe:group-hover:scale-105 motion-safe:group-focus-visible:scale-105"
-            viewBox="0 0 400 200"
-          >
-            <Preview />
-          </svg>
-        </div>
-      )}
-      <div className="flex items-center justify-between gap-4">
-        <Heading className="font-medium text-xl sm:text-2xl">
-          {item.title}
-        </Heading>
-        <ArrowUpRight className="size-5 text-muted-foreground transition-[color,transform] duration-base group-hover:text-foreground motion-safe:group-hover:translate-x-0.5 motion-safe:group-hover:-translate-y-0.5" />
-      </div>
-      <p className="mt-2 max-w-sm text-sm leading-relaxed text-muted-foreground">
+export const PlaygroundCard = ({ item }: { item: PlaygroundItem }) => (
+  <Link
+    className="group grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-4 border-b py-5 focus-visible:outline-ring md:grid-cols-[minmax(15rem,1fr)_2fr_auto] md:gap-x-8"
+    to={item.to}
+  >
+    <div>
+      <p className={eyebrowClass}>{item.eyebrow}</p>
+      <h2 className="mt-1 font-medium text-xl sm:text-2xl">{item.title}</h2>
+      <p className="mt-1 max-w-sm text-sm leading-relaxed text-muted-foreground">
         {item.description}
       </p>
-    </Link>
-  );
-};
+    </div>
+    <ExperimentPreview
+      className="col-span-2 row-start-2 h-24 md:col-span-1 md:col-start-2 md:row-start-1"
+      graphic={item.graphic}
+    />
+    <ArrowUpRight
+      aria-hidden="true"
+      className="col-start-2 row-start-1 size-5 text-muted-foreground transition-[color,transform] duration-base group-hover:text-foreground motion-safe:group-hover:translate-x-0.5 motion-safe:group-hover:-translate-y-0.5 md:col-start-3"
+    />
+  </Link>
+);

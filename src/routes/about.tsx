@@ -61,8 +61,15 @@ const LacrosseHead = ({ wire }: { wire: boolean }) => (
         height="24"
         patternUnits="userSpaceOnUse"
       >
-        <path d="M24 0H0V24" className="stroke-foreground/15" />
+        <path d="M24 0H0V24" className="stroke-info/30 dark:stroke-info/45" />
       </pattern>
+      <radialGradient id="draft-fade">
+        <stop offset=".2" className="[stop-color:var(--foreground)]" />
+        <stop offset="1" stopOpacity="0" />
+      </radialGradient>
+      <mask id="draft-mask" className="[mask-type:alpha]">
+        <rect width="580" height="440" fill="url(#draft-fade)" />
+      </mask>
       <linearGradient id="frame" x2="1" y2="0.2">
         <stop className="[stop-color:var(--destructive)]" />
         <stop offset=".3" className="[stop-color:var(--primary)]" />
@@ -76,12 +83,26 @@ const LacrosseHead = ({ wire }: { wire: boolean }) => (
         <stop offset=".45" className="[stop-color:var(--muted-foreground)]" />
         <stop offset="1" className="[stop-color:var(--secondary)]" />
       </linearGradient>
+      <linearGradient
+        id="shaft-fade"
+        gradientUnits="userSpaceOnUse"
+        x1="0"
+        x2="0"
+        y1="380"
+        y2="404"
+      >
+        <stop className="[stop-color:var(--foreground)]" />
+        <stop offset="1" stopOpacity="0" />
+      </linearGradient>
+      <mask id="shaft-mask" className="[mask-type:alpha]">
+        <rect x="-18" y="331" width="36" height="230" fill="url(#shaft-fade)" />
+      </mask>
       <radialGradient id="backlight">
         <stop
           className={
             wire ? "[stop-color:var(--info)]" : "[stop-color:var(--primary)]"
           }
-          stopOpacity=".24"
+          stopOpacity=".25"
         />
         <stop offset="1" stopOpacity="0" />
       </radialGradient>
@@ -90,9 +111,15 @@ const LacrosseHead = ({ wire }: { wire: boolean }) => (
       width="580"
       height="440"
       fill="url(#draft-grid)"
-      opacity={wire ? 1 : 0.35}
+      mask="url(#draft-mask)"
+      opacity={wire ? 1 : 0.6}
     />
-    <rect width="580" height="440" fill="url(#backlight)" />
+    <rect
+      width="580"
+      height="440"
+      fill="url(#backlight)"
+      className="opacity-20 dark:opacity-100"
+    />
     <g
       className="origin-center transition-transform duration-base ease-out"
       style={{
@@ -101,12 +128,14 @@ const LacrosseHead = ({ wire }: { wire: boolean }) => (
       }}
     >
       <g transform="translate(376 104) rotate(37)" strokeLinejoin="round">
-        <path
-          d="M-16 332V560H16V332Z"
-          fill={wire ? "none" : "url(#shaft)"}
-          className="stroke-foreground/60"
-        />
-        <path d="M-6 347V560M8 347V560" className="stroke-foreground/30" />
+        <g mask="url(#shaft-mask)">
+          <path
+            d="M-16 332V560H16V332Z"
+            fill={wire ? "none" : "url(#shaft)"}
+            className="stroke-foreground/60"
+          />
+          <path d="M-6 347V560M8 347V560" className="stroke-foreground/30" />
+        </g>
         <path
           d={`${rim} ${rail}`}
           fillRule="evenodd"
@@ -120,12 +149,12 @@ const LacrosseHead = ({ wire }: { wire: boolean }) => (
           d={`${rim} ${rail}`}
           fill={wire ? "none" : "url(#frame)"}
           fillRule="evenodd"
-          className="stroke-foreground/80"
+          className="stroke-foreground/75"
         />
         <path
           d="M-35 318L-20 349V377H20V349L35 318Q0 336 -35 318Z"
           fill={wire ? "none" : "url(#frame)"}
-          className="stroke-foreground/70"
+          className="stroke-foreground/75"
         />
         <path
           d="M-18 366H18M-18 371H18M-29 331L0 343L29 331"
@@ -135,7 +164,9 @@ const LacrosseHead = ({ wire }: { wire: boolean }) => (
         <circle cy="354" r="4" className="fill-background stroke-foreground" />
         <path
           d={webbing}
-          className={wire ? "stroke-info" : "stroke-foreground/90"}
+          className={
+            wire ? "stroke-info" : "stroke-primary dark:stroke-warning/85"
+          }
           strokeWidth={wire ? 1 : 2.25}
         />
         {[1, -1].map((side) => (
@@ -168,7 +199,7 @@ const LacrosseHead = ({ wire }: { wire: boolean }) => (
           />
         ))}
         {wire ? (
-          <g className="stroke-foreground/70">
+          <g className="stroke-foreground/75">
             <path d={nodes} strokeLinecap="round" strokeWidth="3" />
             <path
               strokeDasharray="5 5"
@@ -239,7 +270,7 @@ const resetStick = ({ currentTarget }: PointerEvent<HTMLDivElement>) => {
 const StickStudy = () => {
   const [wire, setWire] = useState(false);
   return (
-    <figure className="dark relative isolate overflow-hidden rounded-xl border bg-background text-foreground">
+    <figure className="relative isolate">
       <div
         className="select-none motion-safe:cursor-grab motion-safe:touch-pan-y motion-safe:touch-pinch-zoom motion-safe:active:cursor-grabbing"
         onPointerDown={(event) => {
@@ -252,7 +283,7 @@ const StickStudy = () => {
       >
         <LacrosseHead wire={wire} />
       </div>
-      <figcaption className="pointer-events-none absolute inset-4 flex items-end justify-between sm:inset-6">
+      <figcaption className="pointer-events-none absolute inset-0 flex items-end justify-between sm:inset-4">
         <span className="self-start font-mono text-micro text-foreground/80 sm:text-xs">
           {wire ? (
             <span className="grid gap-0.5">
@@ -268,7 +299,7 @@ const StickStudy = () => {
         </span>
         <Button
           variant="outline"
-          className="pointer-events-auto border-foreground/20 bg-card/80 aria-pressed:border-info aria-pressed:text-info"
+          className="pointer-events-auto border-foreground/25 bg-background aria-pressed:border-info aria-pressed:bg-info/10 aria-pressed:text-foreground"
           aria-pressed={wire}
           onClick={() => setWire(!wire)}
         >
