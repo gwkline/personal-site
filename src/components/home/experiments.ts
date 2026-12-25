@@ -1,3 +1,4 @@
+import { PLAYGROUND_COPY } from "@/content/copy";
 import { playgroundItems } from "@/lib/playground";
 import type {
   PlaygroundGraphic,
@@ -20,23 +21,13 @@ const onSite = (graphic: PlaygroundGraphic): Experiment[] =>
   playgroundItems.filter((item) => item.graphic === graphic);
 
 const homelab: Experiment = {
-  description:
-    "A k3s cluster on old servers, described in one repo. Green builds of main deploy themselves as signed images, secrets sync from 1Password, and a read-only console watches it.",
-  eyebrow: "Open source · Kubernetes",
+  ...PLAYGROUND_COPY.externalItems.homelab,
   graphic: "homelab",
-  href: "https://github.com/gwkline/homelab",
-  navDescription: "A self-deploying k3s cluster on old servers.",
-  title: "Homelab",
 };
 
 const tsPattern: Experiment = {
-  description:
-    "My type-checking work, shipped in ts-pattern 5.9.1. Exhaustive matches on large literal unions need 69–82% fewer type instantiations, discriminated unions 35%.",
-  eyebrow: "Open source · TypeScript",
+  ...PLAYGROUND_COPY.externalItems.tsPattern,
   graphic: "narrowing",
-  href: "https://github.com/gvergnaud/ts-pattern/releases/tag/v5.9.1",
-  navDescription: "Faster exhaustive matching, shipped in 5.9.1.",
-  title: "ts-pattern",
 };
 
 const featured: readonly Experiment[] = [

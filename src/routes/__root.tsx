@@ -22,6 +22,7 @@ import { Container, containerVariants } from "@/components/ui/container";
 import { Toaster } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { WebMcpProvider } from "@/components/webmcp";
+import { SITE_META } from "@/content/copy";
 import { useIsMobile } from "@/hooks/use-mobile";
 import { useVisualViewport } from "@/hooks/use-visual-viewport";
 import { getServerTheme } from "@/lib/theme";
@@ -74,7 +75,10 @@ const SiteContent = ({ children }: { children: React.ReactNode }) => {
             className="flex flex-col gap-3 text-muted-foreground text-xs sm:flex-row sm:items-center sm:justify-between"
             padding="gutter"
           >
-            <p>© 2001–{new Date().getFullYear()} Gavin Kline</p>
+            <p>
+              © {SITE_META.copyrightStartYear}–{new Date().getFullYear()}{" "}
+              {SITE_META.author}
+            </p>
             <LiveStats />
           </Container>
         </footer>
@@ -154,7 +158,7 @@ export const Route = createRootRouteWithContext<{
       {
         href: "/rss.xml",
         rel: "alternate",
-        title: "Gavin Kline — Writing",
+        title: SITE_META.rss.title,
         type: "application/rss+xml",
       },
     ],
@@ -168,11 +172,10 @@ export const Route = createRootRouteWithContext<{
         name: "viewport",
       },
       {
-        title: "Gavin Kline",
+        title: SITE_META.siteTitle,
       },
       {
-        content:
-          "Head of Engineering at GovDash. Building AI agent systems, backend infrastructure, and web software.",
+        content: SITE_META.defaultDescription,
         name: "description",
       },
       {

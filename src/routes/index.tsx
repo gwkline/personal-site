@@ -13,6 +13,7 @@ import { POSTS_NAV_THRESHOLD } from "@/components/post-index";
 import { Button } from "@/components/ui/button";
 import { Dither } from "@/components/ui/dither";
 import { getProjectTone } from "@/components/work/project-tones";
+import { HOME_COPY, SITE_META } from "@/content/copy";
 import { getPosts } from "@/lib/posts";
 import type { Post } from "@/lib/posts";
 import { getProjects } from "@/lib/projects";
@@ -20,21 +21,10 @@ import type { Project } from "@/lib/projects";
 import { cn } from "@/lib/utils";
 
 const routeApi = getRouteApi("/");
-const GITHUB_USERNAME = "gwkline";
+const GITHUB_USERNAME = SITE_META.githubUsername;
 
 /** What each highlighted project was, in one line. */
-const CHAPTERS: Record<string, { outcome: string; threads?: string[] }> = {
-  "gorjian-platform": {
-    outcome: "Outreach that gets replies, on 85% less compute.",
-  },
-  "govdash-capture-cloud": {
-    outcome: "The harness, API, and pipeline GovDash runs on.",
-    threads: ["Agent harness", "Public API", "CI/CD", "Performance"],
-  },
-  "whop-backend": {
-    outcome: "Backend scale for over 1M monthly users, 70% faster at the core.",
-  },
-};
+const CHAPTERS = HOME_COPY.work.chapters;
 
 const SectionLink = ({
   children,
@@ -128,8 +118,8 @@ const FeaturedWork = ({ projects }: { projects: Project[] }) =>
   projects.length > 0 ? (
     <section className="space-y-2 sm:space-y-4">
       <ChapterHeader
-        action={<SectionLink to="/work">All work</SectionLink>}
-        title="Work"
+        action={<SectionLink to="/work">{HOME_COPY.work.action}</SectionLink>}
+        title={HOME_COPY.work.title}
       />
       <ul>
         {projects.map((project, index) => (
@@ -150,8 +140,12 @@ const EXPERIMENT_CELLS = [
 const Experiments = () => (
   <section className="space-y-6 sm:space-y-8">
     <ChapterHeader
-      action={<SectionLink to="/playground">Playground</SectionLink>}
-      title="Experiments"
+      action={
+        <SectionLink to="/playground">
+          {HOME_COPY.experiments.action}
+        </SectionLink>
+      }
+      title={HOME_COPY.experiments.title}
     />
     <ul className="grid gap-x-10 gap-y-10 lg:grid-cols-12">
       {HOME_EXPERIMENTS.map((item, index) => (
@@ -190,7 +184,7 @@ const Closing = ({ posts }: { posts: Post[] }) => (
     {posts.length > 0 ? (
       <section className="flex flex-wrap items-baseline gap-x-6 gap-y-1">
         <h2 className="font-mono text-micro text-muted-foreground uppercase">
-          Writing
+          {HOME_COPY.closing.writingHeading}
         </h2>
         <ul className="flex flex-wrap gap-x-6">
           {posts.map((post) => (
@@ -202,7 +196,7 @@ const Closing = ({ posts }: { posts: Post[] }) => (
       </section>
     ) : null}
     <section className="contents" id="guestbook">
-      <h2 className="sr-only">Guestbook</h2>
+      <h2 className="sr-only">{HOME_COPY.closing.guestbookHeading}</h2>
       <Guestbook />
     </section>
   </footer>
@@ -226,19 +220,17 @@ export const Route = createFileRoute("/")({
   component: HomePage,
   head: () => ({
     meta: [
-      { title: "Gavin Kline" },
+      { title: HOME_COPY.meta.title },
       {
-        content:
-          "Head of Engineering at GovDash. I architect AI agent systems, lead the team shipping them, and still write code every day.",
+        content: HOME_COPY.meta.description,
         name: "description",
       },
       {
-        content: "Gavin Kline",
+        content: HOME_COPY.meta.ogTitle,
         property: "og:title",
       },
       {
-        content:
-          "Head of Engineering at GovDash. Selected systems, interactive experiments, and field notes.",
+        content: HOME_COPY.meta.ogDescription,
         property: "og:description",
       },
       { content: "website", property: "og:type" },

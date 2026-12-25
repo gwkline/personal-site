@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import Markdown from "react-markdown";
 
 import { Dither } from "@/components/ui/dither";
+import { WORK_COPY } from "@/content/copy";
 import { cn } from "@/lib/utils";
 
 import { getSectionTopic } from "./case-sections";
@@ -17,10 +18,8 @@ import {
 } from "./workflow-spine";
 import type { SpineFailure, StageStatus } from "./workflow-spine";
 
-const TSC_CHECK_BEFORE_SECONDS = 0.266;
-const TSC_CHECK_AFTER_SECONDS = 0.058;
-const TS_PATTERN_RELEASE = "5.9.1";
-const TYPESCRIPT_PULL = "https://github.com/microsoft/TypeScript/pull/64722";
+const spineCopy = WORK_COPY.govdashSpine;
+const { timing } = spineCopy;
 
 const PHASE_MS = 900;
 /** How far down the viewport a section must come before the run reaches it. */
@@ -28,21 +27,12 @@ const READING_LINE = 0.4;
 const HISTORY_TAIL = 7;
 const BAR_HISTORY_TAIL = 4;
 
-const STATUS_WORD: Record<StageStatus, string> = {
-  done: "completed",
-  failed: "failed",
-  kept: "kept from history",
-  queued: "queued",
-  retried: "completed, attempt 2",
-  retrying: "retrying",
-  running: "running",
-  waiting: "backing off",
-};
+const STATUS_WORD: Record<StageStatus, string> = spineCopy.statusWords;
 
 /** The phone bar has room for one short word beside the stage and the control. */
 const BAR_WORD: Record<StageStatus, string> = {
   ...STATUS_WORD,
-  retried: "recovered",
+  ...spineCopy.statusWordsCompact,
 };
 
 const BREAK_CHIP =
@@ -199,7 +189,7 @@ const Rail = ({
         <span className="font-semibold text-(--tone-ink) text-3xl">
           {exampleOpportunity.notice}
         </span>
-        <span className="text-muted-foreground">synthetic notice</span>
+        <span className="text-muted-foreground">{spineCopy.syntheticTag}</span>
       </p>
       <p className="mt-1.5 font-sans text-sm">{exampleOpportunity.title}</p>
       <p className="mt-1 text-muted-foreground leading-relaxed">
@@ -268,7 +258,7 @@ const Rail = ({
                             "opacity-0 group-hover/stage:opacity-100 group-focus-visible/stage:opacity-100"
                         )}
                       >
-                        Break step
+                        {spineCopy.breakStepLabel}
                       </span>
                     ) : null}
                   </span>
@@ -285,17 +275,17 @@ const Rail = ({
       </ol>
 
       <p className="flex items-baseline justify-between gap-3 border-t pt-3 text-muted-foreground">
-        History
+        {spineCopy.historyLabel}
         {failure ? (
           <button
             className="cursor-pointer text-foreground underline underline-offset-4"
             onClick={clear}
             type="button"
           >
-            Clear fault
+            {spineCopy.clearFaultLabel}
           </button>
         ) : (
-          <span>Break any step to replay it</span>
+          <span>{spineCopy.breakAnyHint}</span>
         )}
       </p>
       <History events={getHistoryWindow(history, HISTORY_TAIL)} />
@@ -336,7 +326,7 @@ const Bar = ({
             )}
           >
             {progress >= spineStages.length && !failure
-              ? "run completed"
+              ? spineCopy.runCompletedLabel
               : BAR_WORD[status]}
           </span>
         </p>
@@ -353,7 +343,7 @@ const Bar = ({
           onClick={canBreak ? () => breakStage(focus) : undefined}
           type="button"
         >
-          Break step
+          {spineCopy.breakStepLabel}
         </button>
       </div>
       <div className="mt-1 flex gap-1">
@@ -400,13 +390,13 @@ const Bar = ({
       {failure ? (
         <div className="border-t pt-2 pb-2.5">
           <p className="flex items-baseline justify-between gap-3 text-muted-foreground">
-            History
+            {spineCopy.historyLabel}
             <button
               className="cursor-pointer text-foreground underline underline-offset-4"
               onClick={clear}
               type="button"
             >
-              Clear fault
+              {spineCopy.clearFaultLabel}
             </button>
           </p>
           <History
@@ -426,32 +416,34 @@ const Timing = () => (
     <div>
       <p className="font-semibold text-3xl sm:text-5xl">
         <span className="text-muted-foreground">
-          {TSC_CHECK_BEFORE_SECONDS}s
+          {timing.tscBeforeSeconds}s
         </span>
         <span aria-hidden="true" className="text-muted-foreground">
           {" "}
           →{" "}
         </span>
         <span className="sr-only"> down to </span>
-        <span className="text-(--tone-ink)">{TSC_CHECK_AFTER_SECONDS}s</span>
+        <span className="text-(--tone-ink)">{timing.tscAfterSeconds}s</span>
       </p>
       <p className="mt-2 text-muted-foreground text-xs leading-relaxed">
-        Type-checking a module graph built on export *.{" "}
+        {timing.tscCaptionPrefix}{" "}
         <a
           className="text-foreground underline underline-offset-4"
-          href={TYPESCRIPT_PULL}
+          href={timing.typescriptPullUrl}
           rel="noopener noreferrer"
           target="_blank"
         >
-          microsoft/TypeScript#64722
+          {timing.typescriptPullLabel}
         </a>
-        , open.
+        {timing.tscCaptionSuffix}
       </p>
     </div>
     <div>
-      <p className="font-semibold text-3xl sm:text-5xl">{TS_PATTERN_RELEASE}</p>
+      <p className="font-semibold text-3xl sm:text-5xl">
+        {timing.tsPatternRelease}
+      </p>
       <p className="mt-2 text-muted-foreground text-xs leading-relaxed">
-        The ts-pattern release my type-checking work shipped in.
+        {timing.tsPatternCaption}
       </p>
     </div>
   </div>
@@ -478,9 +470,11 @@ export const GovdashSpine = ({ sections }: { sections: CaseSection[] }) => {
       ref={ref}
     >
       <p className="mb-8 max-w-2xl text-muted-foreground text-sm lg:mb-10">
-        <span className="font-mono text-(--tone-ink)">Note</span> · Notice{" "}
-        {exampleOpportunity.notice} and the trace that follows it are synthetic.
-        Everything written here is real.
+        <span className="font-mono text-(--tone-ink)">
+          {spineCopy.noteLabel}
+        </span>{" "}
+        · {spineCopy.noteBodyPrefix} {exampleOpportunity.notice}{" "}
+        {spineCopy.noteBodySuffix}
       </p>
 
       {/* Backs the translucent nav so body text never shows above the bar. */}
@@ -521,7 +515,7 @@ export const GovdashSpine = ({ sections }: { sections: CaseSection[] }) => {
       </div>
 
       <aside
-        aria-label="Workflow trace for the synthetic notice"
+        aria-label={spineCopy.asideAriaLabel}
         className="hidden lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:block"
       >
         <div className="sticky top-24">

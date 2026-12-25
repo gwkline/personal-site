@@ -1,3 +1,5 @@
+import { WORK_COPY } from "@/content/copy";
+
 /** The stages one synthetic notice passes through on the GovDash page. Each
  * stage is a step of a single deterministic workflow, named for the page
  * sections it runs beside. */
@@ -10,38 +12,7 @@ export interface SpineStage {
   topics: readonly string[];
 }
 
-export const spineStages: readonly SpineStage[] = [
-  {
-    activity: "run.start",
-    detail: "A durable run opens for the notice. Every step lands in history.",
-    label: "Harness",
-    topics: ["Harness"],
-  },
-  {
-    activity: "api.read",
-    detail: "A customer's own agent reads it through the API and MCP server.",
-    label: "Public API",
-    topics: ["Public API"],
-  },
-  {
-    activity: "ci.verify",
-    detail: "The code handling it shipped from one repository, one pipeline.",
-    label: "Delivery",
-    topics: ["Delivery"],
-  },
-  {
-    activity: "perf.trim",
-    detail: "Work nobody is waiting on stops, all the way down the stack.",
-    label: "Performance",
-    topics: ["Performance"],
-  },
-  {
-    activity: "discover.rank",
-    detail: "Structured, ranked, and sent to the customers it fits.",
-    label: "Discover & Ranking",
-    topics: ["Discover", "Ranking"],
-  },
-];
+export const spineStages: readonly SpineStage[] = WORK_COPY.govdashSpine.stages;
 
 export type FailurePhase = "failed" | "recovered" | "retrying" | "waiting";
 

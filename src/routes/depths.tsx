@@ -2,6 +2,7 @@ import { RegistryProvider } from "@effect/atom-react";
 import { createFileRoute } from "@tanstack/react-router";
 
 import { DepthsGame } from "@/components/depths/depths-game";
+import { ROUTE_META } from "@/content/copy";
 
 const DepthsPage = () => (
   <RegistryProvider>
@@ -13,16 +14,14 @@ export const Route = createFileRoute("/depths")({
   component: DepthsPage,
   head: () => ({
     meta: [
-      { title: "Depths — Gavin Kline" },
+      { title: ROUTE_META.depths.title },
       {
-        content:
-          "An endless pixel-art roguelike with procedural floors, relic builds, and a public arcade leaderboard.",
+        content: ROUTE_META.depths.description,
         name: "description",
       },
-      { content: "Depths — Gavin Kline", property: "og:title" },
+      { content: ROUTE_META.depths.ogTitle, property: "og:title" },
       {
-        content:
-          "Pick a door, stack relics, and chase the public high score in an endless procedural dungeon.",
+        content: ROUTE_META.depths.ogDescription,
         property: "og:description",
       },
       { content: "website", property: "og:type" },

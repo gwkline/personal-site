@@ -13,6 +13,7 @@ import type { TowerHandle } from "@/components/home/commit-tower";
 import { LacrosseBall } from "@/components/home/lacrosse-ball";
 import { TowerLedger } from "@/components/home/tower-ledger";
 import type { GitHubSnapshot } from "@/components/home/use-github-snapshot";
+import { HOME_COPY } from "@/content/copy";
 import { towerDays } from "@/lib/commit-tower";
 
 import type { ContributionCalendar } from "../../../convex/lib/contributions";
@@ -103,26 +104,28 @@ export const Hero = ({
           className="relative z-0 font-heading font-semibold text-6xl sm:text-8xl sm:leading-none xl:text-9xl xl:leading-none"
           data-ball-avoid
         >
-          Hey, I’m
+          {HOME_COPY.hero.greetingLine1}
           <br />
-          Gavin.
+          {HOME_COPY.hero.greetingLine2}
         </h1>
         <p
           className="relative z-20 mt-6 max-w-md text-pretty font-medium text-lg leading-snug sm:text-xl sm:leading-snug md:mt-0"
           data-ball-avoid
         >
-          I lead engineering at{" "}
+          {HOME_COPY.hero.intro.beforeGovdash}
           <IntroLink
             params={{ slug: "govdash-capture-cloud" }}
             to="/work/$slug"
           >
-            GovDash
-          </IntroLink>{" "}
-          and still write code every day, mostly the agent platform and the
-          plumbing under it. I played Division I lacrosse at Syracuse, and off
-          the clock I make things like a{" "}
-          <IntroLink to="/depths">pixel dungeon</IntroLink> and a{" "}
-          <IntroLink to="/wallpaper-lab">shader lab</IntroLink>.
+            {HOME_COPY.hero.intro.govdashLabel}
+          </IntroLink>
+          {HOME_COPY.hero.intro.afterGovdash}
+          <IntroLink to="/depths">{HOME_COPY.hero.intro.depthsLabel}</IntroLink>
+          {HOME_COPY.hero.intro.afterDepths}
+          <IntroLink to="/wallpaper-lab">
+            {HOME_COPY.hero.intro.wallpaperLabel}
+          </IntroLink>
+          {HOME_COPY.hero.intro.afterWallpaper}
         </p>
       </div>
       <div

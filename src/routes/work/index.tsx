@@ -8,17 +8,17 @@ import { caseStudies } from "@/components/work/case-studies";
 import { getProjectTone } from "@/components/work/project-tones";
 import { getWorkBand } from "@/components/work/work-bands";
 import type { BandTier, Today, WorkBand } from "@/components/work/work-bands";
+import { WORK_COPY } from "@/content/copy";
 import { getProjectsInIndexOrder } from "@/lib/projects";
 import type { Project } from "@/lib/projects";
 import { cn } from "@/lib/utils";
 
 const routeApi = getRouteApi("/work/");
 
-const groups = [
-  { label: "Professional", type: "work" },
-  { label: "Personal", type: "personal" },
-  { label: "Open source", type: "oss" },
-] as const satisfies readonly { label: string; type: Project["type"] }[];
+const groups = WORK_COPY.groups satisfies readonly {
+  label: string;
+  type: Project["type"];
+}[];
 
 const HEADLINE_METRICS = 3;
 
@@ -138,7 +138,9 @@ const WorkPage = () => {
 
   return (
     <div className="pb-8">
-      <h1 className="font-heading font-semibold text-4xl sm:text-5xl">Work</h1>
+      <h1 className="font-heading font-semibold text-4xl sm:text-5xl">
+        {WORK_COPY.title}
+      </h1>
       <div className="mt-8 sm:mt-12">
         {groups.map((group) => {
           const groupProjects = projects.filter(
@@ -179,10 +181,9 @@ export const Route = createFileRoute("/work/")({
   component: WorkPage,
   head: () => ({
     meta: [
-      { title: "Work — Gavin Kline" },
+      { title: WORK_COPY.meta.title },
       {
-        content:
-          "Shipped systems, platforms, and open-source tools built and led by Gavin Kline.",
+        content: WORK_COPY.meta.description,
         name: "description",
       },
     ],

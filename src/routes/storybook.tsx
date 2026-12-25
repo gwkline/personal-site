@@ -64,6 +64,7 @@ import {
   TooltipContent,
   TooltipTrigger,
 } from "@/components/ui/tooltip";
+import { ROUTE_META } from "@/content/copy";
 import { cn } from "@/lib/utils";
 
 const sections = [
@@ -828,10 +829,9 @@ export const Route = createFileRoute("/storybook")({
   component: StorybookPage,
   head: () => ({
     meta: [
-      { title: "Storybook — Gavin Kline" },
+      { title: ROUTE_META.storybook.title },
       {
-        content:
-          "Live component gallery and design tokens powering gavinkline.com.",
+        content: ROUTE_META.storybook.description,
         name: "description",
       },
     ],

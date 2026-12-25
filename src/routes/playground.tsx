@@ -3,10 +3,11 @@ import { createFileRoute } from "@tanstack/react-router";
 import { PLAYGROUND_EXPERIMENTS } from "@/components/home/experiments";
 import { pageTitleVariants } from "@/components/page-header";
 import { PlaygroundCard, WallpaperFeature } from "@/components/playground-card";
+import { PLAYGROUND_COPY } from "@/content/copy";
 
 const PlaygroundPage = () => (
   <div>
-    <h1 className={pageTitleVariants()}>Playground</h1>
+    <h1 className={pageTitleVariants()}>{PLAYGROUND_COPY.title}</h1>
     <div className="mt-6 sm:mt-9">
       {PLAYGROUND_EXPERIMENTS.map((item) =>
         item.graphic === "wallpaper" ? (
@@ -22,16 +23,14 @@ export const Route = createFileRoute("/playground")({
   component: PlaygroundPage,
   head: () => ({
     meta: [
-      { title: "Playground — Gavin Kline" },
+      { title: PLAYGROUND_COPY.meta.title },
       {
-        content:
-          "WebGL shaders, a self-deploying homelab, faster type checking in ts-pattern, and an endless dungeon crawler.",
+        content: PLAYGROUND_COPY.meta.description,
         name: "description",
       },
-      { content: "Playground — Gavin Kline", property: "og:title" },
+      { content: PLAYGROUND_COPY.meta.ogTitle, property: "og:title" },
       {
-        content:
-          "WebGL shaders, a self-deploying homelab, faster type checking in ts-pattern, and an endless dungeon crawler.",
+        content: PLAYGROUND_COPY.meta.ogDescription,
         property: "og:description",
       },
       { content: "website", property: "og:type" },

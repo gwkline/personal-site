@@ -1,5 +1,7 @@
 import type { ComponentType } from "react";
 
+import { PROJECTS_COPY } from "@/content/copy";
+
 import type { CaseSection } from "./case-sections";
 import { GovdashSpine } from "./govdash-spine";
 import {
@@ -23,39 +25,34 @@ export interface CaseStudy {
   scenes: Record<string, ComponentType>;
 }
 
-export const caseStudies: Record<string, CaseStudy> = {
+const outcomesBySlug = Object.fromEntries(
+  PROJECTS_COPY.map((project) => [project.slug, project.outcome])
+);
+
+const studyConfig: Record<string, Omit<CaseStudy, "outcome">> = {
   artestian: {
-    outcome: "Test suites generated from your own examples and types",
     scenes: { How: GenerationScene },
   },
   "full-stack-skeleton": {
-    outcome: "A typed, dockerized starting point from Next.js to Go",
     scenes: { Stack: StackScene },
   },
   "gorjian-platform": {
-    outcome: "Automated outreach on 85% less compute and 30%+ replies",
     scenes: { Data: EnrichmentScene, Outreach: OutreachScene },
   },
   "govdash-capture-cloud": {
     Body: GovdashSpine,
-    outcome: "The harness, API, and pipeline GovDash runs on",
     scenes: {},
   },
   "personal-site": {
-    outcome: "The site you are reading",
     scenes: {},
   },
   plantry: {
-    outcome: "A week of meals turned into one clean grocery list",
     scenes: { Planning: GroceryScene },
   },
   "pm-ivas": {
-    outcome: "Drone footage mapped onto a 2D plane for mission recon",
     scenes: { Mapping: MappingScene },
   },
   "whop-backend": {
-    outcome:
-      "Ten core transactions cut 70% in latency, unlocking a 7.5s timeout",
     scenes: {
       Backend: BackendScene,
       Database: TimeoutScene,
@@ -63,3 +60,13 @@ export const caseStudies: Record<string, CaseStudy> = {
     },
   },
 };
+
+export const caseStudies: Record<string, CaseStudy> = Object.fromEntries(
+  Object.entries(studyConfig).map(([slug, config]) => [
+    slug,
+    {
+      ...config,
+      outcome: outcomesBySlug[slug] ?? "",
+    },
+  ])
+);

@@ -19,6 +19,7 @@ import type {
   WallpaperMode,
   WallpaperPalette,
 } from "@/components/wallpaper/wallpaper-types";
+import { PLAYGROUND_COPY } from "@/content/copy";
 
 const eyebrowClass =
   "font-mono text-micro uppercase tracking-eyebrow text-muted-foreground";
@@ -145,7 +146,8 @@ export const WallpaperFeature = ({ item }: { item: Experiment }) => {
           to="/wallpaper-lab"
           search={{ m: mode, p: palette.id }}
         >
-          Launch lab <ArrowUpRight aria-hidden="true" className="size-4" />
+          {PLAYGROUND_COPY.wallpaperFeature.launchLabel}{" "}
+          <ArrowUpRight aria-hidden="true" className="size-4" />
         </Link>
       </div>
       <div>
@@ -153,7 +155,7 @@ export const WallpaperFeature = ({ item }: { item: Experiment }) => {
         <div className="flex flex-wrap items-end justify-end gap-4">
           <div className="grid gap-1">
             <label className={eyebrowClass} htmlFor={`${controlId}-palette`}>
-              Palette
+              {PLAYGROUND_COPY.wallpaperFeature.paletteLabel}
             </label>
             <select
               className={selectClass}
@@ -177,7 +179,7 @@ export const WallpaperFeature = ({ item }: { item: Experiment }) => {
           </div>
           <div className="grid gap-1">
             <label className={eyebrowClass} htmlFor={`${controlId}-mode`}>
-              Mode
+              {PLAYGROUND_COPY.wallpaperFeature.modeLabel}
             </label>
             <select
               className={selectClass}

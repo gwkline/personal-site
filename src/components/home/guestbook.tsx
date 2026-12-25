@@ -3,6 +3,7 @@ import { useQuery } from "convex/react";
 
 import { AuthDialog } from "@/components/auth-dialog";
 import { Comments } from "@/components/comments";
+import { HOME_COPY } from "@/content/copy";
 import { authClient } from "@/lib/auth-client";
 
 import { api } from "../../../convex/_generated/api";
@@ -16,7 +17,7 @@ export const Guestbook = () => {
   if (hydrated && hasThread) {
     return (
       <div className="w-full">
-        <Comments compact title="Guestbook" />
+        <Comments compact title={HOME_COPY.closing.guestbookHeading} />
       </div>
     );
   }
@@ -25,7 +26,7 @@ export const Guestbook = () => {
       className="[&>button]:border-border [&>button]:bg-control [&>button]:text-foreground [&>button]:hover:bg-accent"
       data-testid="comments-thread"
     >
-      <AuthDialog triggerLabel="Sign the guestbook" />
+      <AuthDialog triggerLabel={HOME_COPY.closing.guestbookButton} />
     </div>
   );
 };

@@ -1,49 +1,10 @@
 import { createMiddleware } from "@tanstack/react-start";
 import { appendResponseHeader } from "@tanstack/react-start/server";
 
+import { AGENT_MARKDOWN_COPY } from "@/content/copy";
 import { getPostBySlug } from "@/lib/posts";
 
-const STATIC_PAGE_MARKDOWN: Record<string, string> = {
-  "/": `# Gavin Kline
-
-Head of Engineering at GovDash. Building AI agent systems, backend
-infrastructure, and web software. This site hosts shipped case studies,
-field notes, a 75 Hard marathon log, and interactive experiments.
-
-## Where to go next
-
-- /work: shipped systems and case studies
-- /posts: field notes on engineering and AI systems, newest first
-- /about: background, working style, and toolkit
-- /playground: WebGL shaders, an endless roguelike, and interactive builds
-- /llms.txt: machine-readable index of everything above
-`,
-  "/75-hard": `# 75 Hard
-
-Seventy-five days of NYC Marathon training and wedding prep, plotted
-along the five-borough course: two workouts, a diet, ten pages of
-reading, a gallon of water, and a progress photo every day.
-`,
-  "/about": `# About Gavin Kline
-
-Syracuse lacrosse and computer science to Head of Engineering at
-GovDash. Background, how I work, and what I build with.
-
-See /work for shipped projects and /posts for field notes.
-`,
-  "/playground": `# Playground
-
-Interactive builds and experiments: a WebGL wallpaper studio, a 75 Hard
-marathon log, an endless pixel-art roguelike, and a live component lab.
-`,
-  "/work": `# Work
-
-Shipped systems, platforms, and open-source tools, newest first. Each
-case study covers role, period, metrics, and architecture.
-
-See /llms.txt for the full project index.
-`,
-};
+const STATIC_PAGE_MARKDOWN: Record<string, string> = AGENT_MARKDOWN_COPY;
 
 const postToMarkdown = (
   post: NonNullable<ReturnType<typeof getPostBySlug>>
