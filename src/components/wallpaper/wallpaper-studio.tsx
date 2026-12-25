@@ -48,6 +48,8 @@ import {
   CONTROL_KEYS,
   CONTROL_QUERY_KEYS,
   controlsToQuery,
+  getWallpaperControlDefaults,
+  resolveWallpaperControls,
   WALLPAPER_QUERY_DEFAULTS,
   wallpaperSearchParams,
 } from "@/components/wallpaper/wallpaper-query";
@@ -63,12 +65,9 @@ import type {
 } from "@/components/wallpaper/wallpaper-types";
 import { cn } from "@/lib/utils";
 
-type ModeDefaults = Pick<WallpaperConfig, Exclude<ControlKey, "grain">>;
-
 type PaletteColorIndex = 0 | 1 | 2 | 3;
 
 interface ModeOption {
-  defaults: ModeDefaults;
   description: string;
   icon: LucideIcon;
   id: WallpaperMode;
@@ -93,16 +92,6 @@ const CONTROL_BOUNDS: Record<
 
 const MODE_OPTIONS: ModeOption[] = [
   {
-    defaults: {
-      balance: 0.5,
-      colorMorph: 0,
-      contrast: 0.56,
-      density: 0.5,
-      energy: 0.58,
-      phase: 0.5,
-      scale: 0.38,
-      speed: 0.42,
-    },
     description: "Slow, folded light that behaves like weather.",
     icon: Sparkles,
     id: "aurora",
@@ -120,16 +109,6 @@ const MODE_OPTIONS: ModeOption[] = [
     name: "Flow",
   },
   {
-    defaults: {
-      balance: 0.46,
-      colorMorph: 0,
-      contrast: 0.62,
-      density: 0.62,
-      energy: 0.58,
-      phase: 0.52,
-      scale: 0.48,
-      speed: 0.38,
-    },
     description: "Full-frame waves, clouds, and textures built from type.",
     icon: Binary,
     id: "ascii",
@@ -147,16 +126,6 @@ const MODE_OPTIONS: ModeOption[] = [
     name: "ascii",
   },
   {
-    defaults: {
-      balance: 0.65,
-      colorMorph: 0,
-      contrast: 0.56,
-      density: 0.62,
-      energy: 0.6,
-      phase: 0.44,
-      scale: 0.4,
-      speed: 0.3,
-    },
     description: "Chromatic caustics bending through virtual glass.",
     icon: Gem,
     id: "refraction",
@@ -174,16 +143,6 @@ const MODE_OPTIONS: ModeOption[] = [
     name: "Glass",
   },
   {
-    defaults: {
-      balance: 0.48,
-      colorMorph: 0,
-      contrast: 0.6,
-      density: 0.58,
-      energy: 0.52,
-      phase: 0.57,
-      scale: 0.45,
-      speed: 0.25,
-    },
     description: "Living terrain drawn as luminous elevation lines.",
     icon: Waves,
     id: "topography",
@@ -201,16 +160,6 @@ const MODE_OPTIONS: ModeOption[] = [
     name: "Contour",
   },
   {
-    defaults: {
-      balance: 0.52,
-      colorMorph: 0,
-      contrast: 0.64,
-      density: 0.45,
-      energy: 0.5,
-      phase: 0.48,
-      scale: 0.42,
-      speed: 0.3,
-    },
     description: "Two wave sources creating a shifting moiré pulse.",
     icon: Radio,
     id: "interference",
@@ -478,8 +427,7 @@ const Inspector = ({
   onReset,
   palette,
 }: InspectorProps) => {
-  const getControlDefault = (key: ControlKey) =>
-    key === "grain" ? 0.12 : activeMode.defaults[key];
+  const controlDefaults = getWallpaperControlDefaults(activeMode.id);
   return (
     <div className="flex h-full min-h-0 flex-col">
       <div className="min-h-0 flex-1 overflow-y-auto">
@@ -638,8 +586,8 @@ const Inspector = ({
                   onChange={(value) => onControlChange(key, value)}
                   onCommit={(value) => onControlCommit(key, value)}
                   onReset={() => {
-                    onControlChange(key, getControlDefault(key));
-                    onControlCommit(key, getControlDefault(key));
+                    onControlChange(key, controlDefaults[key]);
+                    onControlCommit(key, controlDefaults[key]);
                   }}
                   parameter={key}
                   value={config[key]}
@@ -658,8 +606,8 @@ const Inspector = ({
                   onChange={(value) => onControlChange(key, value)}
                   onCommit={(value) => onControlCommit(key, value)}
                   onReset={() => {
-                    onControlChange(key, getControlDefault(key));
-                    onControlCommit(key, getControlDefault(key));
+                    onControlChange(key, controlDefaults[key]);
+                    onControlCommit(key, controlDefaults[key]);
                   }}
                   parameter={key}
                   value={config[key]}
@@ -695,17 +643,13 @@ export const WallpaperStudio = () => {
   const [isFullscreen, setIsFullscreen] = useState(false);
   const [isPaused, setIsPaused] = useState(false);
   const [isRandomizeMenuOpen, setIsRandomizeMenuOpen] = useState(false);
-  const [controlValues, setControlValues] = useState<ControlValues>(() => ({
-    balance: clamp(query.b, "balance"),
-    colorMorph: clamp(query.cm, "colorMorph"),
-    contrast: clamp(query.c, "contrast"),
-    density: clamp(query.d, "density"),
-    energy: clamp(query.w, "energy"),
-    grain: clamp(query.g, "grain"),
-    phase: clamp(query.ph, "phase"),
-    scale: clamp(query.sc, "scale"),
-    speed: clamp(query.s, "speed"),
-  }));
+  const [controlValues, setControlValues] = useState(() => {
+    const controls = resolveWallpaperControls(query);
+    for (const key of CONTROL_KEYS) {
+      controls[key] = clamp(controls[key], key);
+    }
+    return controls;
+  });
   const canvasRef = useRef<WallpaperCanvasHandle>(null);
   const fullscreenControlsTimeoutRef = useRef<number | null>(null);
   const stageRef = useRef<HTMLDivElement>(null);
@@ -797,7 +741,7 @@ export const WallpaperStudio = () => {
 
   const selectMode = (mode: ModeOption) => {
     const nextControls: ControlValues = {
-      ...mode.defaults,
+      ...getWallpaperControlDefaults(mode.id),
       colorMorph: controlValues.colorMorph,
       grain: controlValues.grain,
     };
@@ -830,10 +774,7 @@ export const WallpaperStudio = () => {
   };
 
   const resetMode = () => {
-    const nextControls: ControlValues = {
-      ...activeMode.defaults,
-      grain: 0.12,
-    };
+    const nextControls = getWallpaperControlDefaults(activeMode.id);
     setControlValues(nextControls);
     void setQuery(controlsToQuery(nextControls));
   };
