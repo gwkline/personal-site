@@ -1,4 +1,4 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 
 import { BAYER_4 } from "@/lib/dither";
 import { cn } from "@/lib/utils";
@@ -16,6 +16,37 @@ const FADE_FROM = 0;
 const FADE_TO = 0.4;
 /** How much of a drawing shows before its band is active. */
 const REST = 0.3;
+/** The grid the server-rendered resting drawing is resolved on; the canvas
+ * replaces it at the real size once the page hydrates. */
+const STILL_COLUMNS = 160;
+const STILL_ROWS = 80;
+
+const ease = (progress: number): number => 1 - (1 - progress) ** 2;
+
+/** The resting drawing as one SVG path, so it is in the first frame. */
+const getStillPath = (field: BandField): string => {
+  const aspect = STILL_COLUMNS / STILL_ROWS;
+  const level = ease(REST);
+  const runs: string[] = [];
+  for (let row = 0; row < STILL_ROWS; row += 1) {
+    const cells = BAYER_4[row % BAYER_4.length];
+    const v = (row + 0.5) / STILL_ROWS;
+    let start = -1;
+    for (let column = 0; column <= STILL_COLUMNS; column += 1) {
+      const u = (column + 0.5) / STILL_COLUMNS;
+      const threshold = (cells[column % cells.length] + 0.5) / LEVELS;
+      const isOn =
+        column < STILL_COLUMNS && field(u, v, aspect) * level > threshold;
+      if (isOn && start < 0) {
+        start = column;
+      } else if (!isOn && start >= 0) {
+        runs.push(`M${start} ${row}h${column - start}v1h${start - column}z`);
+        start = -1;
+      }
+    }
+  }
+  return runs.join("");
+};
 
 const paint = (
   canvas: HTMLCanvasElement,
@@ -76,6 +107,11 @@ export const BandDrawing = ({
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const activeRef = useRef(isActive);
   const wakeRef = useRef<(() => void) | null>(null);
+  const [isPainted, setIsPainted] = useState(false);
+  const stillPath = useMemo(() => {
+    const field = bandFields[slug];
+    return showsAtRest && field ? getStillPath(field) : "";
+  }, [showsAtRest, slug]);
 
   useEffect(() => {
     activeRef.current = isActive;
@@ -91,20 +127,20 @@ export const BandDrawing = ({
     }
     const isStill = window.matchMedia("(prefers-reduced-motion: reduce)");
     const isTouch = window.matchMedia("(hover: none)");
-    let progress = 0;
+    const rest = showsAtRest ? REST : 0;
+    let progress = rest;
     let isInView = false;
     let animationFrame = 0;
     let lastTime = 0;
 
-    const rest = showsAtRest ? REST : 0;
     const getTarget = (): number =>
       activeRef.current || (isTouch.matches && isInView) ? 1 : rest;
 
     const draw = () => {
       const isBehindText = getComputedStyle(frame).position === "absolute";
       // Ease out, so the last matrix levels settle instead of snapping.
-      const eased = 1 - (1 - progress) ** 2;
-      paint(canvas, field, eased, isBehindText);
+      paint(canvas, field, ease(progress), isBehindText);
+      setIsPainted(canvas.width > 0);
     };
 
     const step = (time: number) => {
@@ -174,6 +210,16 @@ export const BandDrawing = ({
         className="block size-full text-(--tone) opacity-70 dark:opacity-100"
         ref={canvasRef}
       />
+      {stillPath && !isPainted ? (
+        <svg
+          className="absolute inset-0 size-full text-(--tone) opacity-70 dark:opacity-100"
+          preserveAspectRatio="none"
+          shapeRendering="crispEdges"
+          viewBox={`0 0 ${STILL_COLUMNS} ${STILL_ROWS}`}
+        >
+          <path d={stillPath} fill="currentColor" />
+        </svg>
+      ) : null}
       {bandLabels[slug]?.map((label) => (
         <span
           className="absolute -translate-y-1/2 whitespace-nowrap font-mono text-muted-foreground text-xs transition-colors duration-base group-hover/band:text-(--tone-ink) group-focus-visible/band:text-(--tone-ink)"

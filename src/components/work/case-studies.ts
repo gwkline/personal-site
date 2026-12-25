@@ -54,7 +54,8 @@ export const caseStudies: Record<string, CaseStudy> = {
     scenes: { Mapping: MappingScene },
   },
   "whop-backend": {
-    outcome: "Ten core transactions cut by 70%, unlocking a 7.5s timeout",
+    outcome:
+      "Ten core transactions cut 70% in latency, unlocking a 7.5s timeout",
     scenes: {
       Backend: BackendScene,
       Database: TimeoutScene,
