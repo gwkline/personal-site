@@ -1,13 +1,15 @@
 import { useEffect, useRef } from "react";
 
 import { EXPERIMENT_FIELDS, startField } from "@/components/home/dither-field";
-import type { PlaygroundGraphic } from "@/lib/playground";
+import type { ExperimentGraphic } from "@/components/home/experiments";
 import { cn } from "@/lib/utils";
 
 /** The accent each field's hot tone is drawn in, carried as the caret color. */
-const ACCENTS: Record<PlaygroundGraphic, string> = {
+const ACCENTS: Record<ExperimentGraphic, string> = {
   depths: "caret-warning",
   endurance: "caret-primary",
+  homelab: "caret-success",
+  narrowing: "caret-info",
   storybook: "caret-info",
   wallpaper: "caret-info",
 };
@@ -21,7 +23,7 @@ export const ExperimentPreview = ({
   graphic,
 }: {
   className?: string;
-  graphic: PlaygroundGraphic;
+  graphic: ExperimentGraphic;
 }) => {
   const canvas = useRef<HTMLCanvasElement>(null);
 

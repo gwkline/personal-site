@@ -3,7 +3,9 @@ import { ArrowUpRight } from "lucide-react";
 import { lazy, Suspense, useId, useState } from "react";
 import type { CSSProperties } from "react";
 
+import { ExperimentLink } from "@/components/home/experiment-link";
 import { ExperimentPreview } from "@/components/home/experiment-previews";
+import type { Experiment } from "@/components/home/experiments";
 import {
   getWallpaperControlDefaults,
   WALLPAPER_QUERY_DEFAULTS,
@@ -17,7 +19,6 @@ import type {
   WallpaperMode,
   WallpaperPalette,
 } from "@/components/wallpaper/wallpaper-types";
-import type { PlaygroundItem } from "@/lib/playground";
 
 const eyebrowClass =
   "font-mono text-micro uppercase tracking-eyebrow text-muted-foreground";
@@ -123,7 +124,7 @@ const WallpaperPreview = ({
   </div>
 );
 
-export const WallpaperFeature = ({ item }: { item: PlaygroundItem }) => {
+export const WallpaperFeature = ({ item }: { item: Experiment }) => {
   const controlId = useId();
   const [palette, setPalette] = useState(WALLPAPER_PALETTES[0]);
   const [mode, setMode] = useState<WallpaperMode>(
@@ -204,10 +205,10 @@ export const WallpaperFeature = ({ item }: { item: PlaygroundItem }) => {
   );
 };
 
-export const PlaygroundCard = ({ item }: { item: PlaygroundItem }) => (
-  <Link
+export const PlaygroundCard = ({ item }: { item: Experiment }) => (
+  <ExperimentLink
     className="group grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-4 border-b py-5 focus-visible:outline-ring md:grid-cols-[minmax(15rem,1fr)_2fr_auto] md:gap-x-8"
-    to={item.to}
+    item={item}
   >
     <div>
       <p className={eyebrowClass}>{item.eyebrow}</p>
@@ -224,5 +225,5 @@ export const PlaygroundCard = ({ item }: { item: PlaygroundItem }) => (
       aria-hidden="true"
       className="col-start-2 row-start-1 size-5 text-muted-foreground transition-[color,transform] duration-base group-hover:text-foreground motion-safe:group-hover:translate-x-0.5 motion-safe:group-hover:-translate-y-0.5 md:col-start-3"
     />
-  </Link>
+  </ExperimentLink>
 );

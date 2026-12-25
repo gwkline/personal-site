@@ -1,5 +1,5 @@
+import type { ExperimentGraphic } from "@/components/home/experiments";
 import { BAYER_4 } from "@/lib/dither";
-import type { PlaygroundGraphic } from "@/lib/playground";
 
 const BLOCK = 3;
 const LEVELS = BAYER_4.length * BAYER_4.length;
@@ -85,9 +85,82 @@ const ridge: Field = (x, y, time, aspect) => {
   return { accent: 0, ink: y > far ? 0.2 - (y - far) * 0.5 : 0 };
 };
 
-export const EXPERIMENT_FIELDS: Record<PlaygroundGraphic, Field> = {
+const NODES = 4;
+const NODE_PITCH = 0.17;
+const NODE_HEIGHT = 0.13;
+const REBOOTING_NODE = 2;
+
+const SERVER_FACE = { from: 0.035, to: 0.095 };
+
+/** The open front of the rebooting server: its boot bar, as far as it has got. */
+const bootCell = (t: number, isFace: boolean, time: number): Cell => {
+  if (!isFace || t <= 0.06 || t >= 0.94) {
+    return { accent: 0, ink: 0.2 };
+  }
+  const booted = (time * 0.16 + 0.6) % 1;
+  return (t - 0.06) / 0.88 < booted
+    ? { accent: 1, ink: 0.75 }
+    : { accent: 0, ink: 0.08 };
+};
+
+/** A short rack of servers, one of them always coming back up, as in Homelab. */
+const rack: Field = (x, y, time, aspect) => {
+  const half = Math.min(aspect * 0.34, 1.3);
+  const across = x - aspect / 2 + half;
+  const down = y - 0.17;
+  const node = Math.floor(down / NODE_PITCH);
+  const within = down - node * NODE_PITCH;
+  if (
+    across < 0 ||
+    across > half * 2 ||
+    node < 0 ||
+    node >= NODES ||
+    within > NODE_HEIGHT
+  ) {
+    return { accent: 0, ink: 0 };
+  }
+  const t = across / (half * 2);
+  const isFace = within > SERVER_FACE.from && within < SERVER_FACE.to;
+  if (node === REBOOTING_NODE) {
+    return bootCell(t, isFace, time);
+  }
+  const isLamp = isFace && ((t > 0.82 && t < 0.86) || (t > 0.9 && t < 0.94));
+  if (isLamp) {
+    const blink = Math.sin(time * 7 + node * 2.4 + (t > 0.88 ? 1.7 : 0));
+    return { accent: 1, ink: blink > -0.6 ? 1 : 0.25 };
+  }
+  const isVent = isFace && t > 0.06 && t < 0.5 && (across * 16) % 1 < 0.5;
+  return { accent: 0, ink: isVent ? 0.08 : 0.48 };
+};
+
+const MEMBERS = 7;
+
+/** A union losing one member per arm until none are left, as in ts-pattern. */
+const narrowing: Field = (x, y, time, aspect) => {
+  const left = aspect * 0.12;
+  const across = ((x - left) / (aspect - left * 2)) * MEMBERS;
+  const down = ((y - 0.15) / 0.7) * MEMBERS;
+  const arm = Math.floor(across);
+  const member = Math.floor(down);
+  const isGap = across - arm > 0.86 || down - member > 0.74;
+  if (arm < 0 || arm >= MEMBERS || member < 0 || member >= MEMBERS || isGap) {
+    return { accent: 0, ink: 0 };
+  }
+  if (member < arm) {
+    return { accent: 0, ink: 0.07 };
+  }
+  const current = Math.floor(time * 2.5) % MEMBERS;
+  if (member === arm) {
+    return { accent: 1, ink: time === 0 || arm === current ? 1 : 0.6 };
+  }
+  return { accent: 0, ink: arm === current && time > 0 ? 0.75 : 0.42 };
+};
+
+export const EXPERIMENT_FIELDS: Record<ExperimentGraphic, Field> = {
   depths: doors,
   endurance: ridge,
+  homelab: rack,
+  narrowing,
   storybook: ribbons,
   wallpaper: ribbons,
 };

@@ -1,9 +1,11 @@
 import { createFileRoute, getRouteApi, Link } from "@tanstack/react-router";
-import { ArrowRight } from "lucide-react";
+import { ArrowRight, ArrowUpRight } from "lucide-react";
 
 import { PostRow } from "@/components/content-preview";
 import { ChapterHeader } from "@/components/home/chapter-header";
+import { ExperimentLink } from "@/components/home/experiment-link";
 import { ExperimentPreview } from "@/components/home/experiment-previews";
+import { HOME_EXPERIMENTS } from "@/components/home/experiments";
 import { Guestbook } from "@/components/home/guestbook";
 import { Hero } from "@/components/home/hero";
 import { useGitHubSnapshot } from "@/components/home/use-github-snapshot";
@@ -11,7 +13,6 @@ import { POSTS_NAV_THRESHOLD } from "@/components/post-index";
 import { Button } from "@/components/ui/button";
 import { Dither } from "@/components/ui/dither";
 import { getProjectTone } from "@/components/work/project-tones";
-import { playgroundItems } from "@/lib/playground";
 import { getPosts } from "@/lib/posts";
 import type { Post } from "@/lib/posts";
 import { getProjects } from "@/lib/projects";
@@ -138,16 +139,12 @@ const FeaturedWork = ({ projects }: { projects: Project[] }) =>
     </section>
   ) : null;
 
-/** Home shows the experiments with something to look at; the rest live in the Playground. */
-const EXPERIMENTS = playgroundItems.filter(
-  (item) => item.graphic !== "storybook"
-);
-
-/** An uneven three-up: one wide lead, two set off beneath and beside it. */
+/** An uneven four-up: wide and narrow trade sides from one row to the next. */
 const EXPERIMENT_CELLS = [
   "lg:col-span-7",
   "lg:col-span-5 lg:mt-32",
-  "lg:col-span-6 lg:col-start-4 lg:-mt-16",
+  "lg:col-span-5 lg:-mt-8",
+  "lg:col-span-7 lg:mt-16",
 ] as const;
 
 const Experiments = () => (
@@ -157,9 +154,12 @@ const Experiments = () => (
       title="Experiments"
     />
     <ul className="grid gap-x-10 gap-y-10 lg:grid-cols-12">
-      {EXPERIMENTS.map((item, index) => (
-        <li className={EXPERIMENT_CELLS[index % 3]} key={item.to}>
-          <Link className="group/item block" to={item.to}>
+      {HOME_EXPERIMENTS.map((item, index) => (
+        <li
+          className={EXPERIMENT_CELLS[index % EXPERIMENT_CELLS.length]}
+          key={item.title}
+        >
+          <ExperimentLink className="group/item block" item={item}>
             <ExperimentPreview
               className={index === 0 ? "aspect-[16/10]" : "aspect-[16/11]"}
               graphic={item.graphic}
@@ -168,12 +168,16 @@ const Experiments = () => (
               <span className="font-heading font-semibold text-2xl sm:text-3xl">
                 {item.title}
               </span>
-              <ArrowRight className="size-4 shrink-0 text-muted-foreground transition-[color,translate] duration-base group-hover/item:translate-x-1 group-hover/item:text-foreground" />
+              {item.href === undefined ? (
+                <ArrowRight className="size-4 shrink-0 text-muted-foreground transition-[color,translate] duration-base group-hover/item:translate-x-1 group-hover/item:text-foreground" />
+              ) : (
+                <ArrowUpRight className="size-4 shrink-0 text-muted-foreground transition-[color,translate] duration-base group-hover/item:translate-x-1 group-hover/item:-translate-y-1 group-hover/item:text-foreground" />
+              )}
             </span>
             <span className="mt-1 block font-mono text-micro text-muted-foreground uppercase">
               {item.navDescription}
             </span>
-          </Link>
+          </ExperimentLink>
         </li>
       ))}
     </ul>
