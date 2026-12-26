@@ -277,7 +277,7 @@ const PlaygroundLinksCard = () => {
 
 const PaletteCard = () => (
   <WallCard title={wall.palette.title}>
-    <Swatches className="grid-cols-4" tokens={PALETTE_TOKENS} />
+    <Swatches className="grid-cols-2" tokens={PALETTE_TOKENS} />
   </WallCard>
 );
 
