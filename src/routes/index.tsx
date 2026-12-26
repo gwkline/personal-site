@@ -1,5 +1,5 @@
 import { createFileRoute, getRouteApi, Link } from "@tanstack/react-router";
-import { ArrowRight } from "lucide-react";
+import { ArrowRight, ArrowUpRight } from "lucide-react";
 
 import {
   FeaturedProject,
@@ -7,7 +7,9 @@ import {
   ProjectCard,
 } from "@/components/content-preview";
 import { ChapterHeader } from "@/components/home/chapter-header";
+import { ExperimentLink } from "@/components/home/experiment-link";
 import { ExperimentPreview } from "@/components/home/experiment-previews";
+import { HOME_EXPERIMENTS } from "@/components/home/experiments";
 import { GitHubActivity } from "@/components/home/github-activity";
 import { GorjianScene } from "@/components/home/gorjian-scene";
 import { GovDashScene } from "@/components/home/govdash-scene";
@@ -17,33 +19,25 @@ import { useGitHubSnapshot } from "@/components/home/use-github-snapshot";
 import { WhopScene } from "@/components/home/whop-scene";
 import { POSTS_NAV_THRESHOLD } from "@/components/post-index";
 import { Button } from "@/components/ui/button";
-import { playgroundItems } from "@/lib/playground";
+import { HOME_COPY, SITE_META } from "@/content/copy";
 import { getPosts } from "@/lib/posts";
 import type { Post } from "@/lib/posts";
 import { getProjects } from "@/lib/projects";
 import type { Project } from "@/lib/projects";
 
 const routeApi = getRouteApi("/");
-const GITHUB_USERNAME = "gwkline";
 
-/** What each highlighted project changed, and the drawing that shows it. */
-const CHAPTERS: Record<string, { outcome: string; scene: React.ReactNode }> = {
-  "gorjian-platform": {
-    outcome: "Outreach that gets replies, on 85% less compute.",
-    scene: <GorjianScene />,
-  },
-  "govdash-capture-cloud": {
-    outcome: "Federal contracts matched to customers in under five minutes.",
-    scene: <GovDashScene />,
-  },
-  "whop-backend": {
-    outcome: "Backend scale for over 1M monthly users, 70% faster at the core.",
-    scene: <WhopScene />,
-  },
+/** The drawing that proves each highlighted project's outcome. */
+const CHAPTER_SCENES: Record<string, React.ReactNode> = {
+  "gorjian-platform": <GorjianScene />,
+  "govdash-capture-cloud": <GovDashScene />,
+  "whop-backend": <WhopScene />,
 };
 
-const chapterOf = (project: Project) =>
-  CHAPTERS[project.slug] ?? { outcome: project.summary, scene: null };
+const chapterOf = (project: Project) => ({
+  outcome: HOME_COPY.work.chapters[project.slug]?.outcome ?? project.summary,
+  scene: CHAPTER_SCENES[project.slug] ?? null,
+});
 
 const SectionLink = ({
   children,
@@ -72,8 +66,8 @@ const FeaturedWork = ({ projects }: { projects: Project[] }) => {
   return (
     <section className="space-y-6 sm:space-y-10">
       <ChapterHeader
-        action={<SectionLink to="/work">All work</SectionLink>}
-        title="Selected work"
+        action={<SectionLink to="/work">{HOME_COPY.work.action}</SectionLink>}
+        title={HOME_COPY.work.title}
       />
       <div className="grid gap-4 md:grid-cols-2">
         <div className="grid md:col-span-2">
@@ -94,32 +88,43 @@ const FeaturedWork = ({ projects }: { projects: Project[] }) => {
 const Experiments = () => (
   <section className="space-y-6 sm:space-y-8">
     <ChapterHeader
-      action={<SectionLink to="/playground">Playground</SectionLink>}
-      title="Experiments"
+      action={
+        <SectionLink to="/playground">
+          {HOME_COPY.experiments.action}
+        </SectionLink>
+      }
+      title={HOME_COPY.experiments.title}
     />
     <ul className="grid gap-4 sm:grid-cols-2 sm:gap-y-8 lg:grid-cols-4">
-      {playgroundItems.map((item) => (
-        <li key={item.to}>
-          <Link
-            className="group/item grid grid-cols-[7rem_minmax(0,1fr)] items-center gap-4 sm:grid-cols-1"
-            to={item.to}
-          >
-            <ExperimentPreview
-              className="aspect-[8/5] transition-colors duration-base group-hover/item:border-foreground/40"
-              graphic={item.graphic}
-            />
-            <span className="space-y-1">
-              <span className="flex items-center justify-between font-medium">
-                {item.title}
-                <ArrowRight className="size-3.5 text-muted-foreground transition-transform duration-base group-hover/item:translate-x-0.5" />
+      {HOME_EXPERIMENTS.map((item) => {
+        const isExternal = item.href !== undefined;
+        return (
+          <li key={item.to ?? item.href}>
+            <ExperimentLink
+              className="group/item grid grid-cols-[7rem_minmax(0,1fr)] items-center gap-4 sm:grid-cols-1"
+              item={item}
+            >
+              <ExperimentPreview
+                className="aspect-[8/5] transition-colors duration-base group-hover/item:border-foreground/40"
+                graphic={item.graphic}
+              />
+              <span className="space-y-1">
+                <span className="flex items-center justify-between font-medium">
+                  {item.title}
+                  {isExternal ? (
+                    <ArrowUpRight className="size-3.5 text-muted-foreground transition-transform duration-base group-hover/item:translate-x-0.5 group-hover/item:-translate-y-0.5" />
+                  ) : (
+                    <ArrowRight className="size-3.5 text-muted-foreground transition-transform duration-base group-hover/item:translate-x-0.5" />
+                  )}
+                </span>
+                <span className="block text-muted-foreground text-sm">
+                  {item.navDescription}
+                </span>
               </span>
-              <span className="block text-muted-foreground text-sm">
-                {item.navDescription}
-              </span>
-            </span>
-          </Link>
-        </li>
-      ))}
+            </ExperimentLink>
+          </li>
+        );
+      })}
     </ul>
   </section>
 );
@@ -132,7 +137,7 @@ const Closing = ({ posts }: { posts: Post[] }) => (
   <div className="border-b">
     {posts.length > 0 ? (
       <section className={CLOSING_ROW}>
-        <h2 className={CLOSING_TITLE}>Writing</h2>
+        <h2 className={CLOSING_TITLE}>{HOME_COPY.closing.writingHeading}</h2>
         <ul>
           {posts.map((post) => (
             <li key={post.slug}>
@@ -143,7 +148,7 @@ const Closing = ({ posts }: { posts: Post[] }) => (
       </section>
     ) : null}
     <section className={CLOSING_ROW} id="guestbook">
-      <h2 className={CLOSING_TITLE}>Guestbook</h2>
+      <h2 className={CLOSING_TITLE}>{HOME_COPY.closing.guestbookHeading}</h2>
       <Guestbook />
     </section>
   </div>
@@ -156,10 +161,10 @@ const HomePage = () => {
   const snapshot = useGitHubSnapshot();
   return (
     <div className="space-y-20 pb-4 sm:space-y-32">
-      <Hero snapshot={snapshot} username={GITHUB_USERNAME} />
+      <Hero snapshot={snapshot} username={SITE_META.githubUsername} />
       <FeaturedWork projects={featuredProjects} />
       <Experiments />
-      <GitHubActivity snapshot={snapshot} username={GITHUB_USERNAME} />
+      <GitHubActivity snapshot={snapshot} username={SITE_META.githubUsername} />
       <Closing posts={homePosts} />
     </div>
   );
@@ -168,19 +173,17 @@ export const Route = createFileRoute("/")({
   component: HomePage,
   head: () => ({
     meta: [
-      { title: "Gavin Kline" },
+      { title: HOME_COPY.meta.title },
       {
-        content:
-          "Head of Engineering at GovDash. I architect AI agent systems, lead the team shipping them, and still write code every day.",
+        content: HOME_COPY.meta.description,
         name: "description",
       },
       {
-        content: "Gavin Kline",
+        content: HOME_COPY.meta.ogTitle,
         property: "og:title",
       },
       {
-        content:
-          "Head of Engineering at GovDash. Selected systems, interactive experiments, and field notes.",
+        content: HOME_COPY.meta.ogDescription,
         property: "og:description",
       },
       { content: "website", property: "og:type" },

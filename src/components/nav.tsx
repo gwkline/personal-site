@@ -11,6 +11,7 @@ import {
 } from "lucide-react";
 import { useEffect, useState } from "react";
 
+import { HOME_EXPERIMENTS } from "@/components/home/experiments";
 import { POSTS_NAV_THRESHOLD } from "@/components/post-index";
 import { useTheme } from "@/components/theme-provider";
 import { Button } from "@/components/ui/button";
@@ -38,7 +39,7 @@ import {
   TooltipContent,
   TooltipTrigger,
 } from "@/components/ui/tooltip";
-import { playgroundItems } from "@/lib/playground";
+import { NAV_COPY, SITE_META } from "@/content/copy";
 import { getPosts } from "@/lib/posts";
 import { getProjects } from "@/lib/projects";
 import { cn } from "@/lib/utils";
@@ -55,6 +56,11 @@ type NavSubitem =
       description: string;
       title: string;
       to: "/75-hard" | "/depths" | "/storybook" | "/wallpaper-lab";
+    }
+  | {
+      description: string;
+      href: string;
+      title: string;
     }
   | {
       description: string;
@@ -78,62 +84,51 @@ const postSubitems: NavSubitem[] = getPosts()
     title: post.title,
     to: "/posts/$slug",
   }));
-const aboutSubitems = (
-  [
-    {
-      description: "Syracuse lacrosse, CS, and GovDash.",
-      hash: "background",
-      title: "Background",
-      to: "/about",
-    },
-    {
-      description: "Customer calls to pull requests.",
-      hash: "working-style",
-      title: "How I work",
-      to: "/about",
-    },
-    {
-      description: "TypeScript, React, Postgres, math.",
-      hash: "toolkit",
-      title: "What I build with",
-      to: "/about",
-    },
-  ] satisfies NavSubitem[]
-).slice(0, NAV_PREVIEW_ITEM_LIMIT);
-const playgroundSubitems = playgroundItems
-  .map(
-    (item) =>
-      ({
+const aboutSubitems: NavSubitem[] = NAV_COPY.aboutSubitems
+  .map((item) => ({
+    description: item.description,
+    hash: item.hash,
+    title: item.title,
+    to: "/about" as const,
+  }))
+  .slice(0, NAV_PREVIEW_ITEM_LIMIT);
+const playgroundSubitems: NavSubitem[] = HOME_EXPERIMENTS.map((item) =>
+  item.href === undefined
+    ? {
         description: item.navDescription,
         title: item.title,
         to: item.to,
-      }) satisfies NavSubitem
-  )
-  .slice(0, NAV_PREVIEW_ITEM_LIMIT);
+      }
+    : {
+        description: item.navDescription,
+        href: item.href,
+        title: item.title,
+      }
+).slice(0, NAV_PREVIEW_ITEM_LIMIT);
 const allNavItems = [
   {
-    allLabel: "View all work",
+    allLabel: NAV_COPY.items.work.allLabel,
     path: "/work",
     subitems: workSubitems,
-    title: "Work",
+    title: NAV_COPY.items.work.title,
   },
   {
-    allLabel: "View all posts",
+    allLabel: NAV_COPY.items.posts.allLabel,
     path: "/posts",
     subitems: postSubitems,
-    title: "Posts",
+    title: NAV_COPY.items.posts.title,
   },
   {
-    allLabel: "View about",
+    allLabel: NAV_COPY.items.about.allLabel,
     path: "/about",
     subitems: aboutSubitems,
-    title: "About",
+    title: NAV_COPY.items.about.title,
   },
   {
-    allLabel: "View all experiments",
+    allLabel: NAV_COPY.items.playground.allLabel,
     path: "/playground",
     subitems: playgroundSubitems,
-    title: "Playground",
+    title: NAV_COPY.items.playground.title,
   },
 ] as const;
 type NavItem = (typeof allNavItems)[number];
@@ -141,19 +136,35 @@ type NavItem = (typeof allNavItems)[number];
 const navItems = allNavItems.filter(
   (item) => item.path !== "/posts" || getPosts().length >= POSTS_NAV_THRESHOLD
 );
-const NavSubitemLink = ({ item }: { item: NavSubitem }) => (
-  <Link
-    className="block rounded-md px-3 py-2 transition-colors hover:bg-fill-1 focus-visible:bg-fill-1 focus-visible:outline-none"
-    hash={"hash" in item ? item.hash : undefined}
-    params={"params" in item ? item.params : undefined}
-    to={item.to}
-  >
-    <span className="block truncate font-medium text-sm">{item.title}</span>
-    <span className="mt-0.5 block text-muted-foreground text-xs leading-snug">
-      {item.description}
-    </span>
-  </Link>
-);
+const SUBITEM_CLASS =
+  "block rounded-md px-3 py-2 transition-colors hover:bg-fill-1 focus-visible:bg-fill-1 focus-visible:outline-none";
+
+const NavSubitemLink = ({ item }: { item: NavSubitem }) =>
+  "href" in item ? (
+    <a
+      className={SUBITEM_CLASS}
+      href={item.href}
+      rel="noopener noreferrer"
+      target="_blank"
+    >
+      <span className="block truncate font-medium text-sm">{item.title}</span>
+      <span className="mt-0.5 block text-muted-foreground text-xs leading-snug">
+        {item.description}
+      </span>
+    </a>
+  ) : (
+    <Link
+      className={SUBITEM_CLASS}
+      hash={"hash" in item ? item.hash : undefined}
+      params={"params" in item ? item.params : undefined}
+      to={item.to}
+    >
+      <span className="block truncate font-medium text-sm">{item.title}</span>
+      <span className="mt-0.5 block text-muted-foreground text-xs leading-snug">
+        {item.description}
+      </span>
+    </Link>
+  );
 const NavHoverCard = ({ item }: { item: NavItem }) => (
   <>
     <div className="p-1.5">
@@ -212,22 +223,22 @@ const DesktopNav = ({ isActive }: { isActive: (path: string) => boolean }) => (
 );
 const contactLinks = [
   {
-    href: "https://github.com/gwkline",
+    href: SITE_META.links.github,
     icon: SiGithub,
     title: "GitHub",
   },
   {
-    href: "https://x.com/washedkline",
+    href: SITE_META.links.x,
     icon: SiX,
     title: "X",
   },
   {
-    href: "https://linkedin.com/in/gavinkline",
+    href: SITE_META.links.linkedin,
     icon: BriefcaseBusiness,
     title: "LinkedIn",
   },
   {
-    href: "mailto:hello@gavinkline.com",
+    href: SITE_META.links.email,
     icon: MailIcon,
     title: "Email",
   },
@@ -275,11 +286,13 @@ const MobileNav = ({ isActive }: { isActive: (path: string) => boolean }) => {
         }
       >
         <Menu className="size-5" />
-        <span className="sr-only">Open menu</span>
+        <span className="sr-only">{NAV_COPY.openMenuLabel}</span>
       </SheetTrigger>
       <SheetContent className="w-80 border-l bg-background" side="right">
         <SheetHeader className="border-b pb-4">
-          <SheetTitle className="font-medium text-sm">Menu</SheetTitle>
+          <SheetTitle className="font-medium text-sm">
+            {NAV_COPY.menuTitle}
+          </SheetTitle>
         </SheetHeader>
 
         <nav className="flex flex-col gap-1 p-4">
@@ -310,7 +323,7 @@ const MobileNav = ({ isActive }: { isActive: (path: string) => boolean }) => {
 const ContactPopover = () => (
   <Popover>
     <PopoverTrigger render={<Button size="sm" variant="outline" />}>
-      Contact
+      {NAV_COPY.contactLabel}
     </PopoverTrigger>
     <PopoverContent align="end" className="w-44 gap-0 p-1.5" sideOffset={8}>
       {contactLinks.map((link) => (
@@ -353,7 +366,7 @@ export const Navbar = () => {
           <Link className="flex items-center gap-2.5" to="/">
             <img alt="" height="auto" src="/logo.png" width={20} />
             <span className="whitespace-nowrap font-medium text-sm">
-              Gavin Kline
+              {SITE_META.author}
             </span>
           </Link>
 
@@ -375,10 +388,12 @@ export const Navbar = () => {
               }
             >
               {resolvedTheme === "light" ? <Moon /> : <Sun />}
-              <span className="sr-only">Toggle theme</span>
+              <span className="sr-only">{NAV_COPY.themeLabels.toggle}</span>
             </TooltipTrigger>
             <TooltipContent>
-              {resolvedTheme === "light" ? "Dark mode" : "Light mode"}
+              {resolvedTheme === "light"
+                ? NAV_COPY.themeLabels.dark
+                : NAV_COPY.themeLabels.light}
             </TooltipContent>
           </Tooltip>
 

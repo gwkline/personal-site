@@ -1,3 +1,5 @@
+import { PLAYGROUND_COPY } from "@/content/copy";
+
 export type PlaygroundAccent = "amber" | "info" | "primary";
 
 export type PlaygroundGraphic =
@@ -22,45 +24,31 @@ export interface PlaygroundItem {
   to: PlaygroundRoute;
 }
 
+const { depths, endurance, storybook, wallpaper } = PLAYGROUND_COPY.onSiteItems;
+
 export const playgroundItems: readonly PlaygroundItem[] = [
   {
     accent: "info",
-    description:
-      "Shape flowing light, ASCII waves, and virtual glass into a live wallpaper you can export.",
-    eyebrow: "Interactive · WebGL",
+    ...wallpaper,
     graphic: "wallpaper",
-    navDescription: "Live WebGL shader & light studio.",
-    title: "Wallpaper Lab",
     to: "/wallpaper-lab",
   },
   {
     accent: "primary",
-    description:
-      "75 days of discipline and marathon prep, plotted mile by mile across New York.",
-    eyebrow: "July–September 2026",
+    ...endurance,
     graphic: "endurance",
-    navDescription: "75 days on the NYC Marathon route.",
-    title: "75 Hard",
     to: "/75-hard",
   },
   {
     accent: "amber",
-    description:
-      "Pick a door, stack relics, and push an endless procedural dungeon as far as you can.",
-    eyebrow: "Playable · Endless",
+    ...depths,
     graphic: "depths",
-    navDescription: "Endless pixel-art roguelike.",
-    title: "Depths",
     to: "/depths",
   },
   {
     accent: "info",
-    description:
-      "Every component, token, and interaction state powering this site, live in one place.",
-    eyebrow: "Reference · Living docs",
+    ...storybook,
     graphic: "storybook",
-    navDescription: "Components and tokens for this site.",
-    title: "Storybook",
     to: "/storybook",
   },
 ];

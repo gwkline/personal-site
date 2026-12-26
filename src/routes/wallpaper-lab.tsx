@@ -4,6 +4,7 @@ import { NuqsAdapter } from "nuqs/adapters/tanstack-router";
 
 import { wallpaperSearchParams } from "@/components/wallpaper/wallpaper-query";
 import { WallpaperStudio } from "@/components/wallpaper/wallpaper-studio";
+import { ROUTE_META } from "@/content/copy";
 
 const WallpaperLabPage = () => (
   <NuqsAdapter>
@@ -15,16 +16,14 @@ export const Route = createFileRoute("/wallpaper-lab")({
   component: WallpaperLabPage,
   head: () => ({
     meta: [
-      { title: "Wallpaper Lab — Gavin Kline" },
+      { title: ROUTE_META.wallpaperLab.title },
       {
-        content:
-          "Real-time WebGL wallpaper studio: flowing light, ASCII waves, virtual glass, contours, and interference.",
+        content: ROUTE_META.wallpaperLab.description,
         name: "description",
       },
-      { content: "Wallpaper Lab — Gavin Kline", property: "og:title" },
+      { content: ROUTE_META.wallpaperLab.ogTitle, property: "og:title" },
       {
-        content:
-          "Compose and export animated WebGL wallpapers from light, glass, and interference.",
+        content: ROUTE_META.wallpaperLab.ogDescription,
         property: "og:description",
       },
       { content: "website", property: "og:type" },

@@ -2,10 +2,12 @@ import { Link } from "@tanstack/react-router";
 import { ArrowRight, ArrowUpRight, RefreshCw } from "lucide-react";
 import { useId, useState } from "react";
 
+import { ExperimentLink } from "@/components/home/experiment-link";
+import type { Experiment } from "@/components/home/experiments";
 import { Button } from "@/components/ui/button";
 import { WALLPAPER_PALETTES } from "@/components/wallpaper/wallpaper-types";
 import type { WallpaperPalette } from "@/components/wallpaper/wallpaper-types";
-import type { PlaygroundItem } from "@/lib/playground";
+import { PLAYGROUND_COPY } from "@/content/copy";
 import { cn } from "@/lib/utils";
 
 // A vector study of the Lab's flow effect, without starting WebGL on the index.
@@ -57,7 +59,7 @@ const WallpaperFeature = ({
   item,
   className,
 }: {
-  item: PlaygroundItem;
+  item: Experiment;
   className?: string;
 }) => {
   const [index, setIndex] = useState(0);
@@ -81,11 +83,16 @@ const WallpaperFeature = ({
         <div className="mt-6 flex flex-wrap items-center justify-between gap-2">
           <Button
             nativeButton={false}
-            render={<Link to={item.to} search={{ p: palette.id }} />}
+            render={
+              <Link
+                search={{ p: palette.id }}
+                to={item.to ?? "/wallpaper-lab"}
+              />
+            }
             className="bg-foreground text-background hover:bg-foreground/90"
             size="lg"
           >
-            Launch lab <ArrowRight />
+            {PLAYGROUND_COPY.wallpaperFeature.launchLabel} <ArrowRight />
           </Button>
           <Button
             aria-label={`Switch palette. Current: ${palette.name}`}
@@ -342,9 +349,215 @@ const StorybookPreview = () => (
   </g>
 );
 
+const HOMELAB_CARD_BAR_WIDTHS = [48, 34, 54] as const;
+
+const HomelabCardPreview = () => (
+  <g>
+    <defs>
+      <linearGradient id="homelab-bg" x1="0" y1="0" x2="1" y2="1">
+        <stop className="[stop-color:var(--background)]" />
+        <stop offset=".6" className="[stop-color:var(--sunken)]" />
+        <stop
+          offset="1"
+          className="[stop-color:var(--info)]"
+          stopOpacity=".28"
+        />
+      </linearGradient>
+    </defs>
+    <rect width="400" height="200" fill="url(#homelab-bg)" />
+    <path
+      d="M0 40H400M0 80H400M0 120H400M0 160H400M80 0V200M160 0V200M240 0V200M320 0V200"
+      className="stroke-foreground/5"
+    />
+    <path
+      d="M92 56H308M92 56V78M200 56V78M308 56V78"
+      fill="none"
+      className="stroke-foreground/25"
+      strokeWidth="2"
+    />
+    <path
+      d="M92 56H308"
+      fill="none"
+      pathLength="1"
+      className="stroke-info [stroke-dasharray:1] [stroke-dashoffset:1] transition-[stroke-dashoffset] duration-reveal ease-in-out motion-safe:group-hover:[stroke-dashoffset:0] motion-safe:group-focus-visible:[stroke-dashoffset:0]"
+      strokeWidth="2.5"
+    />
+    <rect
+      x="136"
+      y="20"
+      width="128"
+      height="26"
+      rx="8"
+      className="fill-card stroke-foreground/25"
+    />
+    <circle cx="152" cy="33" r="4" className="fill-info" />
+    <rect
+      x="164"
+      y="30"
+      width="52"
+      height="6"
+      rx="3"
+      className="fill-foreground/65"
+    />
+    <rect
+      x="224"
+      y="30"
+      width="26"
+      height="6"
+      rx="3"
+      className="fill-success/70"
+    />
+    {[48, 156, 264].map((x, index) => (
+      <g key={x} transform={`translate(${x} 78)`}>
+        <rect
+          width="88"
+          height="96"
+          rx="12"
+          className="fill-card stroke-foreground/25 transition-colors duration-base group-hover:stroke-info/60 group-focus-visible:stroke-info/60"
+        />
+        <circle cx="16" cy="18" r="3.5" className="fill-success" />
+        <rect
+          x="28"
+          y="15"
+          width="44"
+          height="5"
+          rx="2.5"
+          className="fill-foreground/50"
+        />
+        {[36, 52, 68].map((y, row) => (
+          <g key={y}>
+            <rect
+              x="12"
+              y={y}
+              width="64"
+              height="7"
+              rx="3.5"
+              className="fill-fill-2"
+            />
+            <rect
+              x="12"
+              y={y}
+              width={HOMELAB_CARD_BAR_WIDTHS[row]}
+              height="7"
+              rx="3.5"
+              className={cn(
+                "origin-left [transform-box:fill-box] transition-transform duration-slow ease-out",
+                row === 0 ? "fill-info" : "fill-foreground/35",
+                index === 1 && row === 1 && "fill-primary",
+                "scale-x-75 motion-safe:group-hover:scale-x-100 motion-safe:group-focus-visible:scale-x-100"
+              )}
+            />
+          </g>
+        ))}
+      </g>
+    ))}
+  </g>
+);
+
+const NarrowingCardPreview = () => (
+  <g>
+    <defs>
+      <linearGradient id="ts-bg" x1="0" y1="1" x2="1" y2="0">
+        <stop className="[stop-color:var(--background)]" />
+        <stop offset=".65" className="[stop-color:var(--sunken)]" />
+        <stop
+          offset="1"
+          className="[stop-color:var(--primary)]"
+          stopOpacity=".25"
+        />
+      </linearGradient>
+    </defs>
+    <rect width="400" height="200" fill="url(#ts-bg)" />
+    <path
+      d="M54 58V154M54 96H82M54 125H82M54 154H82"
+      fill="none"
+      className="stroke-foreground/20"
+      strokeWidth="2"
+    />
+    <rect
+      x="38"
+      y="24"
+      width="324"
+      height="32"
+      rx="8"
+      className="fill-card stroke-foreground/25"
+    />
+    {[0, 1, 2, 3, 4, 5, 6].map((slot) => (
+      <rect
+        key={slot}
+        x={50 + slot * 44}
+        y="34"
+        width="34"
+        height="12"
+        rx="4"
+        className={cn(
+          "transition-opacity duration-base",
+          slot === 2
+            ? "fill-info"
+            : "fill-foreground/25 group-hover:opacity-35 group-focus-visible:opacity-35"
+        )}
+      />
+    ))}
+    {[
+      { active: false, width: 226, y: 84 },
+      { active: false, width: 168, y: 113 },
+      { active: true, width: 108, y: 142 },
+    ].map((row) => (
+      <g key={row.y}>
+        <rect
+          x="82"
+          y={row.y}
+          width={row.width}
+          height="22"
+          rx="6"
+          className={cn(
+            "transition-opacity duration-base",
+            row.active
+              ? "fill-info/20 stroke-info"
+              : "fill-card stroke-foreground/20 group-hover:opacity-40 group-focus-visible:opacity-40"
+          )}
+        />
+        <rect
+          x="94"
+          y={row.y + 8}
+          width={row.width - 24}
+          height="6"
+          rx="3"
+          className={cn(
+            "origin-left [transform-box:fill-box] transition-transform duration-slow ease-out",
+            row.active
+              ? "fill-info"
+              : "fill-foreground/35 motion-safe:group-hover:scale-x-50 motion-safe:group-focus-visible:scale-x-50"
+          )}
+        />
+      </g>
+    ))}
+    <g className="transition-transform duration-base ease-out motion-safe:group-hover:-translate-x-2 motion-safe:group-focus-visible:-translate-x-2">
+      <rect
+        x="282"
+        y="138"
+        width="80"
+        height="30"
+        rx="8"
+        className="fill-primary/20 stroke-primary"
+      />
+      <rect
+        x="298"
+        y="150"
+        width="48"
+        height="6"
+        rx="3"
+        className="fill-primary"
+      />
+    </g>
+  </g>
+);
+
 const previews = {
   depths: DepthsPreview,
   endurance: TrackPreview,
+  homelab: HomelabCardPreview,
+  narrowing: NarrowingCardPreview,
   storybook: StorybookPreview,
 };
 
@@ -355,7 +568,7 @@ export const PlaygroundCard = ({
 }: {
   className?: string;
   compact?: boolean;
-  item: PlaygroundItem;
+  item: Experiment;
 }) => {
   if (!compact && item.graphic === "wallpaper") {
     return <WallpaperFeature item={item} className={className} />;
@@ -363,13 +576,13 @@ export const PlaygroundCard = ({
   const Heading = compact ? "h3" : "h2";
   const Preview = item.graphic === "wallpaper" ? null : previews[item.graphic];
   return (
-    <Link
+    <ExperimentLink
       className={cn(
         "group block min-w-0 focus-visible:outline-ring",
         compact && "border-t py-5",
         className
       )}
-      to={item.to}
+      item={item}
     >
       {!compact && Preview && (
         <div className="dark mb-4 overflow-hidden rounded-xl bg-background">
@@ -391,6 +604,6 @@ export const PlaygroundCard = ({
       <p className="mt-2 max-w-sm text-sm leading-relaxed text-muted-foreground">
         {item.description}
       </p>
-    </Link>
+    </ExperimentLink>
   );
 };

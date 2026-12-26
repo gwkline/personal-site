@@ -6,6 +6,7 @@ import { CommitTower } from "@/components/home/commit-tower";
 import { TowerLedger } from "@/components/home/tower-ledger";
 import type { GitHubSnapshot } from "@/components/home/use-github-snapshot";
 import { Button } from "@/components/ui/button";
+import { HOME_COPY } from "@/content/copy";
 import { towerDays } from "@/lib/commit-tower";
 
 import type { ContributionCalendar } from "../../../convex/lib/contributions";
@@ -39,11 +40,10 @@ export const Hero = ({
     >
       <div>
         <h1 className="font-heading font-semibold text-5xl sm:text-6xl lg:text-7xl">
-          Gavin Kline
+          {HOME_COPY.hero.title}
         </h1>
         <p className="mt-5 max-w-md text-lg text-muted-foreground leading-relaxed text-pretty sm:mt-6 sm:text-xl sm:leading-relaxed">
-          Head of Engineering at GovDash. I architect the AI agent platform, run
-          the team, and stay in the code.
+          {HOME_COPY.hero.description}
         </p>
         <nav
           aria-label="Homepage destinations"
@@ -55,7 +55,7 @@ export const Hero = ({
             render={<Link to="/work" />}
             size="lg"
           >
-            Selected work
+            {HOME_COPY.hero.primaryAction}
             <ArrowRight />
           </Button>
           <Button
@@ -65,7 +65,7 @@ export const Hero = ({
             size="lg"
             variant="ghost"
           >
-            About
+            {HOME_COPY.hero.secondaryAction}
           </Button>
         </nav>
       </div>

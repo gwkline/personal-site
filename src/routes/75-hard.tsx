@@ -1,24 +1,23 @@
 import { createFileRoute } from "@tanstack/react-router";
 
 import { LongRunPage } from "@/components/75-hard/long-run-page";
+import { ROUTE_META } from "@/content/copy";
 
 export const Route = createFileRoute("/75-hard")({
   component: LongRunPage,
   head: () => ({
     meta: [
-      { title: "75 Hard — Gavin Kline" },
+      { title: ROUTE_META.hard75.title },
       {
-        content:
-          "75 days of daily discipline, marathon miles, and wedding prep—plotted along the NYC Marathon course.",
+        content: ROUTE_META.hard75.description,
         name: "description",
       },
       {
-        content: "75 Hard — Gavin Kline",
+        content: ROUTE_META.hard75.ogTitle,
         property: "og:title",
       },
       {
-        content:
-          "75 days from July to September 2026: training for the NYC Marathon and getting ready for my wedding.",
+        content: ROUTE_META.hard75.ogDescription,
         property: "og:description",
       },
       { content: "website", property: "og:type" },

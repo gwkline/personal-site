@@ -16,6 +16,7 @@ import {
 import type { CaseSection } from "@/components/work/case-sections";
 import { caseStudies } from "@/components/work/case-studies";
 import { getProjectTone } from "@/components/work/project-tones";
+import { SITE_META, WORK_COPY } from "@/content/copy";
 import { getProjectBySlug, getProjectsInIndexOrder } from "@/lib/projects";
 import type { Project } from "@/lib/projects";
 import { cn } from "@/lib/utils";
@@ -38,7 +39,7 @@ const ProjectLinks = ({ links }: { links: Project["links"] }) =>
           nativeButton={false}
           render={
             <a
-              aria-label="View live project"
+              aria-label={WORK_COPY.detail.liveAriaLabel}
               href={links.live}
               rel="noopener noreferrer"
               target="_blank"
@@ -47,7 +48,7 @@ const ProjectLinks = ({ links }: { links: Project["links"] }) =>
           size="sm"
         >
           <ExternalLink className="size-4" />
-          View live
+          {WORK_COPY.detail.liveLabel}
         </Button>
       ) : null}
       {links.github ? (
@@ -55,7 +56,7 @@ const ProjectLinks = ({ links }: { links: Project["links"] }) =>
           nativeButton={false}
           render={
             <a
-              aria-label="View source on GitHub"
+              aria-label={WORK_COPY.detail.sourceAriaLabel}
               href={links.github}
               rel="noopener noreferrer"
               target="_blank"
@@ -65,7 +66,7 @@ const ProjectLinks = ({ links }: { links: Project["links"] }) =>
           variant="outline"
         >
           <SiGithub className="size-4" />
-          Source
+          {WORK_COPY.detail.sourceLabel}
         </Button>
       ) : null}
     </div>
@@ -130,7 +131,7 @@ const ProjectDetailPage = () => {
         to="/work"
       >
         <ArrowLeft className="size-3.5 transition-transform duration-fast group-hover/back:-translate-x-0.5" />
-        Work
+        {WORK_COPY.detail.backLabel}
       </Link>
 
       <header className="pt-8 sm:pt-12">
@@ -177,7 +178,9 @@ const ProjectDetailPage = () => {
           );
         })}
         <section className="grid gap-x-12 gap-y-3 border-t pt-8 text-sm lg:grid-cols-[minmax(0,1fr)_minmax(0,2fr)]">
-          <h2 className="text-muted-foreground">Built with</h2>
+          <h2 className="text-muted-foreground">
+            {WORK_COPY.detail.builtWith}
+          </h2>
           <p>{project.tech.join(", ")}</p>
         </section>
       </div>
@@ -190,7 +193,7 @@ const ProjectDetailPage = () => {
         >
           <span>
             <span className="block text-muted-foreground text-sm">
-              Next project
+              {WORK_COPY.detail.nextProject}
             </span>
             <span className="mt-2 block text-balance font-heading font-medium text-2xl sm:text-3xl">
               {next.title}
@@ -209,13 +212,13 @@ export const Route = createFileRoute("/work/$slug")({
     return {
       meta: project
         ? [
-            { title: `${project.title} — Gavin Kline` },
+            { title: `${project.title} — ${SITE_META.author}` },
             {
               content: project.summary,
               name: "description",
             },
           ]
-        : [{ title: "Work — Gavin Kline" }],
+        : [{ title: WORK_COPY.meta.title }],
     };
   },
   loader: ({ params }) => {

@@ -4,6 +4,7 @@ import { Rss } from "lucide-react";
 import { PostIndex } from "@/components/post-index";
 import { Dither } from "@/components/ui/dither";
 import { MonoLabel } from "@/components/ui/mono-label";
+import { WRITING_COPY } from "@/content/copy";
 import { getPosts } from "@/lib/posts";
 
 const routeApi = getRouteApi("/posts/");
@@ -26,14 +27,13 @@ const WritingPage = () => {
         />
         <div>
           <MonoLabel tone="primary" tracking="eyebrow">
-            Field notes
+            {WRITING_COPY.eyebrow}
           </MonoLabel>
           <h1 className="mt-4 font-heading font-semibold text-6xl sm:text-7xl">
-            Writing
+            {WRITING_COPY.title}
           </h1>
           <p className="mt-5 max-w-xl text-lg text-muted-foreground leading-relaxed sm:text-xl">
-            Notes on engineering leadership, AI systems, and building software
-            that holds up.
+            {WRITING_COPY.description}
           </p>
         </div>
         <MonoLabel
@@ -50,7 +50,7 @@ const WritingPage = () => {
             href="/rss.xml"
           >
             <Rss className="size-3.5" />
-            RSS
+            {WRITING_COPY.rssLabel}
           </a>
         </MonoLabel>
       </header>
@@ -63,16 +63,14 @@ export const Route = createFileRoute("/posts/")({
   component: WritingPage,
   head: () => ({
     meta: [
-      { title: "Writing — Gavin Kline" },
+      { title: WRITING_COPY.meta.title },
       {
-        content:
-          "Field notes from Gavin Kline on engineering leadership, AI systems, and building software.",
+        content: WRITING_COPY.meta.description,
         name: "description",
       },
-      { content: "Writing — Gavin Kline", property: "og:title" },
+      { content: WRITING_COPY.meta.ogTitle, property: "og:title" },
       {
-        content:
-          "Field notes from Gavin Kline on engineering leadership, AI systems, and building software.",
+        content: WRITING_COPY.meta.ogDescription,
         property: "og:description",
       },
       { content: "website", property: "og:type" },
