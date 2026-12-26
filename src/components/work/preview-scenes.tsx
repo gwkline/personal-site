@@ -711,11 +711,75 @@ const ArtestianPreview = () => (
   </div>
 );
 
+const HOMELAB_CLUSTER_NODES = [
+  {
+    name: "k3s-01",
+    pods: ["deployer", "console", "postgres"],
+    role: "control",
+  },
+  { name: "k3s-02", pods: ["t3code", "hermes", "knowledge"], role: "worker" },
+  { name: "k3s-03", pods: ["work-t3code", "loki", "metrics"], role: "worker" },
+] as const;
+
+const HomelabPreview = () => (
+  <div className="absolute inset-0 flex flex-col justify-center gap-4 p-[6%] font-mono text-xs">
+    <Plate className="scene-rise flex items-center justify-between gap-3 px-4 py-3">
+      <span className="flex items-center gap-2.5 truncate">
+        <span className="size-2 shrink-0 rounded-full bg-(--tone)" />
+        <span className="font-medium text-foreground">main</span>
+        <span className="truncate text-muted-foreground">
+          ghcr.io/gwkline/homelab@sha256:9f2a…
+        </span>
+      </span>
+      <span className="scene-pop shrink-0 rounded-full border border-(--tone)/40 bg-(--tone)/10 px-2.5 py-0.5 text-(--tone-ink)">
+        cosign verified
+      </span>
+    </Plate>
+    <div className="grid grid-cols-3 gap-3">
+      {HOMELAB_CLUSTER_NODES.map((node, index) => (
+        <Plate
+          className={cn(
+            "scene-rise flex flex-col p-3.5 motion-safe:group-hover/stage:-translate-y-1",
+            HOVER
+          )}
+          key={node.name}
+          style={delay(160 + index * 100)}
+        >
+          <div className="flex items-center justify-between gap-2 border-b pb-2.5">
+            <span className="font-medium text-foreground">{node.name}</span>
+            <span className="text-micro text-muted-foreground">
+              {node.role}
+            </span>
+          </div>
+          <ul className="mt-2.5 space-y-2">
+            {node.pods.map((pod, podIndex) => (
+              <li
+                className="scene-fade flex items-center justify-between gap-2 text-muted-foreground"
+                key={pod}
+                style={delay(420 + (index * 3 + podIndex) * 70)}
+              >
+                <span className="truncate">{pod}</span>
+                <span
+                  className={cn(
+                    "size-1.5 shrink-0 rounded-full",
+                    podIndex === 0 ? "bg-(--tone)" : "bg-success"
+                  )}
+                />
+              </li>
+            ))}
+          </ul>
+        </Plate>
+      ))}
+    </div>
+  </div>
+);
+
 export const previewScenes: Record<string, ComponentType> = {
   artestian: ArtestianPreview,
   "full-stack-skeleton": SkeletonPreview,
   "gorjian-platform": GorjianPreview,
   "govdash-capture-cloud": GovDashPreview,
+  homelab: HomelabPreview,
   "personal-site": PersonalSitePreview,
   plantry: PlantryPreview,
   "pm-ivas": IvasPreview,

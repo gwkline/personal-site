@@ -287,3 +287,35 @@ export const StackScene = () => (
     />
   </Scene>
 );
+
+export const HomelabDeployScene = () => (
+  <Scene
+    caption="Merging to main deploys automatically; unverified or unpinned images are rejected at admission."
+    title="How a commit reaches the cluster"
+  >
+    <Flow
+      stages={[
+        {
+          art: <Chips items={["ci", "e2e"]} />,
+          detail: "Only changed images build.",
+          name: "Build",
+        },
+        {
+          art: <Chips items={["GHCR digest", "cosign"]} />,
+          detail: "Pushed and signed on main.",
+          name: "Sign",
+        },
+        {
+          art: <Chips items={["deploy/deployer"]} />,
+          detail: "Polls every minute, dry-runs first.",
+          name: "Reconcile",
+        },
+        {
+          art: <Chips items={["policy-controller", "k3s"]} />,
+          detail: "Verified before pods start.",
+          name: "Admit",
+        },
+      ]}
+    />
+  </Scene>
+);
