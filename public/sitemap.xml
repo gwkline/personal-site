@@ -58,6 +58,10 @@
     <priority>0.7</priority>
   </url>
   <url>
+    <loc>https://gavinkline.com/work/homelab</loc>
+    <priority>0.7</priority>
+  </url>
+  <url>
     <loc>https://gavinkline.com/work/full-stack-skeleton</loc>
     <priority>0.7</priority>
   </url>

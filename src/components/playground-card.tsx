@@ -349,111 +349,6 @@ const StorybookPreview = () => (
   </g>
 );
 
-const HOMELAB_CARD_BAR_WIDTHS = [48, 34, 54] as const;
-
-const HomelabCardPreview = () => (
-  <g>
-    <defs>
-      <linearGradient id="homelab-bg" x1="0" y1="0" x2="1" y2="1">
-        <stop className="[stop-color:var(--background)]" />
-        <stop offset=".6" className="[stop-color:var(--sunken)]" />
-        <stop
-          offset="1"
-          className="[stop-color:var(--info)]"
-          stopOpacity=".28"
-        />
-      </linearGradient>
-    </defs>
-    <rect width="400" height="200" fill="url(#homelab-bg)" />
-    <path
-      d="M0 40H400M0 80H400M0 120H400M0 160H400M80 0V200M160 0V200M240 0V200M320 0V200"
-      className="stroke-foreground/5"
-    />
-    <path
-      d="M92 56H308M92 56V78M200 56V78M308 56V78"
-      fill="none"
-      className="stroke-foreground/25"
-      strokeWidth="2"
-    />
-    <path
-      d="M92 56H308"
-      fill="none"
-      pathLength="1"
-      className="stroke-info [stroke-dasharray:1] [stroke-dashoffset:1] transition-[stroke-dashoffset] duration-reveal ease-in-out motion-safe:group-hover:[stroke-dashoffset:0] motion-safe:group-focus-visible:[stroke-dashoffset:0]"
-      strokeWidth="2.5"
-    />
-    <rect
-      x="136"
-      y="20"
-      width="128"
-      height="26"
-      rx="8"
-      className="fill-card stroke-foreground/25"
-    />
-    <circle cx="152" cy="33" r="4" className="fill-info" />
-    <rect
-      x="164"
-      y="30"
-      width="52"
-      height="6"
-      rx="3"
-      className="fill-foreground/65"
-    />
-    <rect
-      x="224"
-      y="30"
-      width="26"
-      height="6"
-      rx="3"
-      className="fill-success/70"
-    />
-    {[48, 156, 264].map((x, index) => (
-      <g key={x} transform={`translate(${x} 78)`}>
-        <rect
-          width="88"
-          height="96"
-          rx="12"
-          className="fill-card stroke-foreground/25 transition-colors duration-base group-hover:stroke-info/60 group-focus-visible:stroke-info/60"
-        />
-        <circle cx="16" cy="18" r="3.5" className="fill-success" />
-        <rect
-          x="28"
-          y="15"
-          width="44"
-          height="5"
-          rx="2.5"
-          className="fill-foreground/50"
-        />
-        {[36, 52, 68].map((y, row) => (
-          <g key={y}>
-            <rect
-              x="12"
-              y={y}
-              width="64"
-              height="7"
-              rx="3.5"
-              className="fill-fill-2"
-            />
-            <rect
-              x="12"
-              y={y}
-              width={HOMELAB_CARD_BAR_WIDTHS[row]}
-              height="7"
-              rx="3.5"
-              className={cn(
-                "origin-left [transform-box:fill-box] transition-transform duration-slow ease-out",
-                row === 0 ? "fill-info" : "fill-foreground/35",
-                index === 1 && row === 1 && "fill-primary",
-                "scale-x-75 motion-safe:group-hover:scale-x-100 motion-safe:group-focus-visible:scale-x-100"
-              )}
-            />
-          </g>
-        ))}
-      </g>
-    ))}
-  </g>
-);
-
 const NarrowingCardPreview = () => (
   <g>
     <defs>
@@ -556,7 +451,6 @@ const NarrowingCardPreview = () => (
 const previews = {
   depths: DepthsPreview,
   endurance: TrackPreview,
-  homelab: HomelabCardPreview,
   narrowing: NarrowingCardPreview,
   storybook: StorybookPreview,
 };

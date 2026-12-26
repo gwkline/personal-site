@@ -13,6 +13,7 @@
 - [Gorjian Software Platform](https://gavinkline.com/work/gorjian-platform): Led engineering end to end at Gorjian Acquisitions—building a Go, GraphQL, and React internal platform unifying automated outreach (~85% less compute, 30%+ replies), distributed lead enrichment, and fine-tuned AI follow-ups.
 - [PM IVAS Mission Software](https://gavinkline.com/work/pm-ivas): Computer vision and flight-telemetry software for defense mission reconnaissance—projecting drone footage onto 2D planes with OpenCV and NumPy, forecasting range with linear regression, and load testing alongside Microsoft.
 - [Plantry](https://gavinkline.com/work/plantry): Meal planning, pantry inventory, and automated grocery lists generated from the diff between what you plan to cook and what is already in the kitchen.
+- [Homelab](https://gavinkline.com/work/homelab): A k3s cluster on reclaimed servers built assuming any machine can die at any second. State lives on PersistentVolumes and in 1Password, dead nodes rebuild from bootstrap.sh, and green commits on main ship themselves as cosign-signed images.
 - [Full-Stack Skeleton](https://gavinkline.com/work/full-stack-skeleton): A dockerized full-stack starter pairing a Go and GraphQL backend with a Next.js frontend, PostgreSQL, and Redis.
 - [Artestian](https://gavinkline.com/work/artestian): A Go CLI that generates idiomatic TypeScript and Go test scaffolding from your own reference tests and types.
 - [Personal Site](https://gavinkline.com/work/personal-site): My home on the web—interactive case studies, WebGL shaders, a 75 Hard marathon log, an endless roguelike, and agent-ready discovery endpoints.
@@ -20,7 +21,7 @@
 ## Pages
 
 - [About](https://gavinkline.com/about): background, engineering leadership philosophy, and technical toolkit.
-- [Playground](https://gavinkline.com/playground): WebGL shaders, a self-deploying k3s homelab, upstream TypeScript work, and an endless roguelike.
+- [Playground](https://gavinkline.com/playground): WebGL shaders, upstream TypeScript and ts-pattern 5.9.1 work, an endless roguelike, and a 75 Hard marathon log.
 - [75 Hard](https://gavinkline.com/75-hard): 75-day discipline and NYC Marathon training log.
 - [Depths](https://gavinkline.com/depths): endless pixel-art roguelike with procedural floors, relic builds, and a public arcade leaderboard.
 - [Wallpaper Lab](https://gavinkline.com/wallpaper-lab): real-time WebGL shader and wallpaper studio.

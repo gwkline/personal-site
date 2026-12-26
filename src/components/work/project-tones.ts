@@ -15,6 +15,7 @@ export const projectTones: Record<string, keyof typeof TONES> = {
   "full-stack-skeleton": "blue",
   "gorjian-platform": "green",
   "govdash-capture-cloud": "blue",
+  homelab: "blue",
   "personal-site": "orange",
   plantry: "green",
   "pm-ivas": "amber",

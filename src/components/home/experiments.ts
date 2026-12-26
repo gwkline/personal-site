@@ -6,7 +6,7 @@ import type {
   PlaygroundRoute,
 } from "@/lib/playground";
 
-export type ExperimentGraphic = PlaygroundGraphic | "homelab" | "narrowing";
+export type ExperimentGraphic = PlaygroundGraphic | "narrowing";
 
 /** A row on Home or the Playground: a route on this site, or a repo off it. */
 export type Experiment = Pick<
@@ -20,11 +20,6 @@ export type Experiment = Pick<
 const onSite = (graphic: PlaygroundGraphic): Experiment[] =>
   playgroundItems.filter((item) => item.graphic === graphic);
 
-const homelab: Experiment = {
-  ...PLAYGROUND_COPY.externalItems.homelab,
-  graphic: "homelab",
-};
-
 const tsPattern: Experiment = {
   ...PLAYGROUND_COPY.externalItems.tsPattern,
   graphic: "narrowing",
@@ -32,15 +27,14 @@ const tsPattern: Experiment = {
 
 const featured: readonly Experiment[] = [
   ...onSite("wallpaper"),
-  homelab,
   tsPattern,
   ...onSite("depths"),
+  ...onSite("endurance"),
 ];
 
 export const HOME_EXPERIMENTS = featured;
 
 export const PLAYGROUND_EXPERIMENTS: readonly Experiment[] = [
   ...featured,
-  ...onSite("endurance"),
   ...onSite("storybook"),
 ];

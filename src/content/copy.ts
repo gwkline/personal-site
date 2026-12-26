@@ -28,7 +28,7 @@ export const SITE_META = {
     intro:
       "Personal site of Gavin Kline, Head of Engineering at GovDash. Shipped systems, leadership and architecture case studies, field notes, a 75 Hard marathon log, and interactive engineering experiments.",
     playgroundLine:
-      "WebGL shaders, a self-deploying k3s homelab, upstream TypeScript work, and an endless roguelike.",
+      "WebGL shaders, upstream TypeScript and ts-pattern 5.9.1 work, an endless roguelike, and a 75 Hard marathon log.",
     rssLine: "full-text feed of new field notes.",
     wallpaperLine: "real-time WebGL shader and wallpaper studio.",
   },
@@ -408,6 +408,47 @@ export const PROJECTS_COPY: readonly ProjectCopy[] = [
   {
     highlighted: false,
     links: {
+      github: "https://github.com/gwkline/homelab",
+    },
+    metrics: [],
+    outcome:
+      "A self-deploying k3s cluster on reclaimed servers, converged from one GitOps repo",
+    period: "2026 – Present",
+    role: "Creator & Developer",
+    sections: [
+      {
+        body: "CI only builds an image when its inputs change, pushes to GHCR by digest, and signs it with cosign before tagging the commit. Every minute, an in-cluster deployer checks for the newest main commit with green CI and end-to-end runs, pins each target to that build, dry-runs workloads through admission, and applies them server-side.\n\nEvery third-party image and Dockerfile base is pinned by digest and verified in CI. Rollbacks are a single git revert, while RBAC, Services, and the deployer itself stay human-applied.",
+        point: "green commits on main ship themselves as signed digests",
+        topic: "Deploy",
+      },
+      {
+        body: "Every workload namespace enforces restricted Pod Security and default-deny ingress, and sandboxed namespaces are locked to public-internet-only egress—no Kubernetes API, LAN, or tailnet access. Sigstore’s policy-controller blocks any homelab image whose digest wasn’t signed by main CI.\n\nLong-lived credentials stay in 1Password and sync in through External Secrets, default ServiceAccounts mount no API tokens, and nothing exposes a public port: Console and apps sit behind Tailscale HA Ingress on ClusterIP services.",
+        point: "restricted pods, default-deny networks, and signed admission",
+        topic: "Security",
+      },
+      {
+        body: "The cluster hosts persistent coding and messaging agents—t3code sessions with auto-cloned repos, an isolated work namespace, and hermes with read-only cluster access—alongside a CloudNativePG Postgres cluster backing a hybrid BM25 and vector knowledge base.\n\nA read-only Console over Tailscale surfaces node health, workloads, and 30 days of logs and metrics from Loki and VictoriaMetrics. If a box dies, bootstrap/bootstrap.sh brings a fresh Ubuntu node back into k3s and Tailscale, and the repo converges the rest.",
+        point: "persistent agents, hybrid search, and a read-only console",
+        topic: "Platform",
+      },
+    ],
+    slug: "homelab",
+    summary:
+      "A k3s cluster on reclaimed servers built assuming any machine can die at any second. State lives on PersistentVolumes and in 1Password, dead nodes rebuild from bootstrap.sh, and green commits on main ship themselves as cosign-signed images.",
+    tech: [
+      "Kubernetes (k3s)",
+      "TypeScript",
+      "Kustomize",
+      "PostgreSQL",
+      "Tailscale",
+      "Cosign",
+    ],
+    title: "Homelab",
+    type: "personal",
+  },
+  {
+    highlighted: false,
+    links: {
       github: "https://github.com/gwkline/full-stack-skeleton",
     },
     metrics: [],
@@ -498,14 +539,6 @@ export const PROJECTS_COPY: readonly ProjectCopy[] = [
 
 export const PLAYGROUND_COPY = {
   externalItems: {
-    homelab: {
-      description:
-        "A self-deploying k3s cluster running on reclaimed servers, declared in one GitOps repo. Green builds on main ship themselves as signed images, secrets sync from 1Password, and a read-only console monitors the cluster.",
-      eyebrow: "Open source · Kubernetes",
-      href: "https://github.com/gwkline/homelab",
-      navDescription: "Self-deploying k3s cluster on reclaimed servers.",
-      title: "Homelab",
-    },
     tsPattern: {
       description:
         "Upstream type-checking performance work shipped in ts-pattern 5.9.1—cutting type instantiations by 69–82% on large literal unions and 35% on discriminated unions.",
@@ -517,9 +550,9 @@ export const PLAYGROUND_COPY = {
   },
   meta: {
     description:
-      "Real-time WebGL shaders, a self-deploying k3s homelab, upstream TypeScript compiler & ts-pattern work, and an endless procedural roguelike.",
+      "Real-time WebGL shaders, upstream TypeScript & ts-pattern 5.9.1 work, an endless procedural roguelike, and a 75 Hard marathon log.",
     ogDescription:
-      "Real-time WebGL shaders, a self-deploying k3s homelab, upstream TypeScript work, and an endless procedural roguelike.",
+      "Real-time WebGL shaders, upstream TypeScript work, an endless procedural roguelike, and a 75 Hard marathon log.",
     ogTitle: "Playground — Gavin Kline",
     title: "Playground — Gavin Kline",
   },
@@ -819,7 +852,7 @@ ${HOME_COPY.meta.description}
 - /work: leadership and systems engineering case studies
 - /posts: field notes on engineering leadership and AI systems, newest first
 - /about: background, working style, and toolkit
-- /playground: WebGL shaders, k3s homelab, upstream TypeScript work, and an endless roguelike
+- /playground: WebGL shaders, upstream TypeScript work, an endless roguelike, and a 75 Hard marathon log
 - /llms.txt: machine-readable index of everything above
 `,
   "/75-hard": `# 75 Hard

@@ -1,5 +1,5 @@
 import { Link } from "@tanstack/react-router";
-import { ArrowRight, ArrowUpRight } from "lucide-react";
+import { ArrowRight } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import {
@@ -13,9 +13,11 @@ import {
 } from "@/components/ui/card";
 import { Dither } from "@/components/ui/dither";
 import { PLAYGROUND_COPY, STORYBOOK_COPY } from "@/content/copy";
+import { getProjectBySlug } from "@/lib/projects";
 import { cn } from "@/lib/utils";
 
-const { homelab, tsPattern } = PLAYGROUND_COPY.externalItems;
+const homelab = getProjectBySlug("homelab");
+const { tsPattern } = PLAYGROUND_COPY.externalItems;
 const { depths, endurance, wallpaper } = PLAYGROUND_COPY.onSiteItems;
 
 const Specimen = ({
@@ -41,32 +43,33 @@ const Specimen = ({
 /** Each card surface doing a real job, with its own anatomy. */
 export const CardSurfaces = () => (
   <div className="grid gap-x-4 gap-y-8 md:grid-cols-2">
-    <Specimen
-      className="md:col-span-2"
-      intent={STORYBOOK_COPY.surfaces.interactive}
-      name="interactive"
-    >
-      <a
-        aria-label={homelab.title}
-        className="group/link grid rounded-xl"
-        href={homelab.href}
-        rel="noopener"
-        target="_blank"
+    {homelab ? (
+      <Specimen
+        className="md:col-span-2"
+        intent={STORYBOOK_COPY.surfaces.interactive}
+        name="interactive"
       >
-        <Card variant="interactive">
-          <CardHeader>
-            <p className="text-muted-foreground text-xs">{homelab.eyebrow}</p>
-            <CardTitle variant="section">{homelab.title}</CardTitle>
-            <CardAction>
-              <ArrowUpRight className="size-5 text-muted-foreground transition-[color,transform] duration-base group-hover/link:text-foreground motion-safe:group-hover/link:translate-x-1 motion-safe:group-hover/link:-translate-y-1" />
-            </CardAction>
-          </CardHeader>
-          <CardContent className="max-w-xl text-muted-foreground leading-relaxed">
-            {homelab.description}
-          </CardContent>
-        </Card>
-      </a>
-    </Specimen>
+        <Link
+          aria-label={homelab.title}
+          className="group/link grid rounded-xl"
+          params={{ slug: homelab.slug }}
+          to="/work/$slug"
+        >
+          <Card variant="interactive">
+            <CardHeader>
+              <p className="text-muted-foreground text-xs">{homelab.period}</p>
+              <CardTitle variant="section">{homelab.title}</CardTitle>
+              <CardAction>
+                <ArrowRight className="size-5 text-muted-foreground transition-[color,transform] duration-base group-hover/link:text-foreground motion-safe:group-hover/link:translate-x-1" />
+              </CardAction>
+            </CardHeader>
+            <CardContent className="max-w-xl text-muted-foreground leading-relaxed">
+              {homelab.summary}
+            </CardContent>
+          </Card>
+        </Link>
+      </Specimen>
+    ) : null}
 
     <Specimen intent={STORYBOOK_COPY.surfaces.default} name="default">
       <Card>
