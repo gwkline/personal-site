@@ -47,6 +47,7 @@ export const StoryFrame = ({
       </div>
       <TabsContent
         className="rounded-xl border bg-background p-5 sm:p-8"
+        keepMounted
         value="preview"
       >
         {children}
