@@ -9,10 +9,10 @@ import { PLAYGROUND_COPY } from "@/content/copy";
 const PlaygroundPage = () => (
   <div className="space-y-6 sm:space-y-9">
     <h1 className={pageTitleVariants()}>{PLAYGROUND_COPY.title}</h1>
-    <Grid cols="3" gap="none" className="gap-x-6 gap-y-9">
+    <Grid cols="2" gap="none" className="gap-x-6 gap-y-9">
       {PLAYGROUND_EXPERIMENTS.map((item) => (
         <PlaygroundCard
-          className={item.graphic === "wallpaper" ? "md:col-span-3" : undefined}
+          className={item.graphic === "wallpaper" ? "md:col-span-2" : undefined}
           item={item}
           key={item.to ?? item.href}
         />
