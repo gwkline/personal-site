@@ -562,64 +562,73 @@ export const PLAYGROUND_COPY = {
 export const STORYBOOK_COPY = {
   chapters: {
     alerts: {
-      description: "Inline messaging with optional action slot.",
+      description:
+        "Inline callouts for operational notices and hard errors, with an optional action slot.",
       title: "Alert",
     },
     badges: {
       description:
-        "Status pills in two sizes. Ghost and link variants inherit interactive affordances.",
+        "Compact status pills in two sizes, with semantic tones and interactive ghost and link variants.",
       title: "Badge",
     },
     buttons: {
       description:
-        "Six intents across five sizes. Hover and press states carry the elevation language.",
+        "Six variants across five sizes, tuned with tactile press states and consistent icon spacing.",
       title: "Button",
     },
     cards: {
       description:
-        "Five surfaces and one emphasis layer, each shown doing a real job on this site.",
+        "Five surface treatments plus an elevated layer, each demonstrated with live site content.",
       title: "Card",
     },
     dither: {
       description:
-        "The site's surface material: a field of one token color thresholded against a Bayer matrix, the way the commit tower is drawn. Hover a swatch to grow its field.",
+        "Ordered Bayer-matrix dithering over a single semantic token—the same grain behind the commit tower. Hover a tile to expand the field.",
       title: "Dither",
     },
     feedback: {
-      description: "Loading surfaces, spinners, and progress bars.",
+      description:
+        "Skeleton placeholders, inline spinners, and determinate progress meters for async states.",
       title: "Feedback",
     },
     forms: {
       description:
-        "Field anatomy: labels, placeholders, disabled, and invalid rings.",
+        "Text inputs and textareas across default, filled, disabled, and invalid focus states.",
       title: "Input",
     },
     headers: {
-      description: "Page and section headers at every scale, plus the eyebrow.",
+      description:
+        "Page and section headers at every scale, paired with the site’s type stack.",
       title: "Headers",
     },
     identity: {
-      description: "Avatars, keyboard hints, separators, and tooltips.",
+      description:
+        "Avatars, keyboard shortcut caps, hairline rules, and hover tooltips.",
       title: "Identity",
     },
     layout: {
       description:
-        "Page width and column primitives. Every layout on the site composes from these.",
+        "Page shells, article measures, and asymmetric grid splits. Every route composes from these.",
       title: "Layout",
     },
     "micro-type": {
       description:
-        "Small labels. Sizes and tracking come from theme tokens; Eyebrow is a MonoLabel.",
+        "Monospace labels for metadata, tags, and eyebrows—sized and tracked directly from theme tokens.",
       title: "Micro-type",
     },
     stats: {
-      description: "Numeric callouts in three containers.",
+      description:
+        "Tabular metric readouts across bare, paneled, and surface containers.",
       title: "Stat",
     },
-    tabs: { description: "Pill and underline treatments.", title: "Tabs" },
+    tabs: {
+      description:
+        "Segmented pill tracks and minimal underline rails for switching views in place.",
+      title: "Tabs",
+    },
     tokens: {
       description:
-        "Theme primitives every component reads from. Click a swatch to copy its variable.",
+        "Semantic CSS variables shared across light and dark modes. Click any swatch to copy its token.",
       title: "Color",
     },
   },
@@ -636,8 +645,8 @@ export const STORYBOOK_COPY = {
   },
   hero: {
     description:
-      "Living gallery of site components. Tune the source, watch it land here.",
-    eyebrow: "Component lab",
+      "Every token, surface, and interactive primitive running gavinkline.com—rendered live from the same source.",
+    eyebrow: "Design system",
     source: "View source",
     start: "Start the walkthrough",
     title: "Storybook",
@@ -646,10 +655,11 @@ export const STORYBOOK_COPY = {
   samples: {
     alerts: {
       action: "View logs",
-      errorBody: "Type errors found in 2 files. Check the logs for details.",
+      errorBody:
+        "Two type errors in src/routes/storybook.tsx blocked the production bundle.",
       errorTitle: "Build failed",
-      infoBody: "Deploys queue behind the current build until it finishes.",
-      infoTitle: "Heads up",
+      infoBody: "New deploys queue behind the active run until checks clear.",
+      infoTitle: "Deploy queued",
     },
     badges: { beta: "Beta", failing: "Failing", passing: "Passing" },
     buttons: {
@@ -663,87 +673,103 @@ export const STORYBOOK_COPY = {
       xs: "Extra small",
     },
     feedback: {
-      loading: "Loading…",
+      loading: "Syncing…",
       migration: "Migration complete",
-      storage: "Storage used",
+      storage: "Cluster storage",
     },
     forms: {
       apiKey: "API key",
       bio: "Bio",
-      bioPlaceholder: "A few words about you…",
-      displayName: "Display name",
+      bioPlaceholder: "What you build and where you work…",
+      displayName: "Handle",
       email: "Email",
-      emailPlaceholder: "you@example.com",
+      emailPlaceholder: "you@domain.com",
       workspace: "Workspace",
     },
     headers: {
-      compactDescription: "Compact scales down for dense layouts.",
+      compactDescription: "Tightened spacing for dense lists and side rails.",
       compactTitle: "Compact section header",
-      defaultDescription: "The default workhorse for most pages.",
+      defaultDescription: "Standard hierarchy for primary content blocks.",
       defaultTitle: "Default section header",
       eyebrow: "Section",
       eyebrowLabel: "Eyebrow label",
-      headingFont: "Heading font",
-      largeAction: "Large action",
-      largeDescription: "Large headers open major page divisions.",
+      headingFont: "Heading display",
+      largeAction: "View all",
+      largeDescription: "Reserved for major bands that reset the page rhythm.",
       largeTitle: "Large section header",
-      monoFont: "Mono body 0123456789",
-      pageDescription: "Full page headers include their own separator.",
+      monoFont: "0123456789 · tabular mono",
+      pageDescription: "Full page intro with its own hairline divider.",
       pageEyebrow: "Page",
       pageTitle: "Embedded page header",
-      sansFont: "Sans body — the quick brown fox.",
+      sansFont: "Body copy set for fast, unhurried reading.",
     },
     identity: {
       hover: "Hover me",
-      left: "Left",
-      right: "Right",
+      left: "Source",
+      right: "Preview",
       theme: "Theme",
-      themeTooltip: "Change theme",
-      tooltip: "Tooltips float above",
+      themeTooltip: "Switch theme",
+      tooltip: "Floats cleanly above the trigger",
     },
     stats: {
-      posts: { detail: "Across 42 published notes", label: "Posts" },
-      readTime: { detail: "Median across sessions", label: "Read time" },
-      visitors: { detail: "+12% vs last week", label: "Visitors" },
+      posts: { detail: "Published field notes", label: "Posts" },
+      readTime: { detail: "Median session duration", label: "Read time" },
+      visitors: { detail: "+12% over last week", label: "Visitors" },
     },
     tabs: {
       line: [
         {
-          body: "Line tabs trade the track for an underline indicator.",
+          body: "Line tabs drop the filled track for a crisp underline indicator.",
           label: "Written",
         },
-        { body: "Second panel.", label: "Shipped" },
-        { body: "Third panel.", label: "Speaking" },
+        {
+          body: "Production systems, infrastructure, and open-source work.",
+          label: "Shipped",
+        },
+        {
+          body: "Talks, podcasts, and engineering leadership notes.",
+          label: "Speaking",
+        },
       ],
       pill: [
         {
-          body: "Pill tabs use the muted track with an elevated active state.",
+          body: "Pill tabs sit inside a muted track with a raised active state.",
           label: "Overview",
         },
-        { body: "Second panel.", label: "Analytics" },
-        { body: "Third panel.", label: "Settings" },
+        {
+          body: "Latency budgets, query profiles, and traffic trends.",
+          label: "Telemetry",
+        },
+        {
+          body: "Environment defaults, tokens, and feature flags.",
+          label: "Config",
+        },
       ],
     },
   },
   surfaces: {
-    default: "The baseline surface.",
-    elevated: "Larger radius and a soft shadow, stacked on any surface.",
-    glass: "Translucent with backdrop blur, for sitting on imagery.",
-    interactive: "Hover brightens the border and raises the surface.",
-    muted: "A quiet tint for secondary content.",
-    sunken: "A pressed-in well, darker with an inner highlight.",
+    default: "Standard card surface for primary content.",
+    elevated:
+      "Softer shadow and wider radius when a block needs to lift off the page.",
+    glass:
+      "Translucent blur surface built to stay legible over shaders and dither fields.",
+    interactive:
+      "Hover sharpens the border and lifts the card to signal a clickable target.",
+    muted: "Low-contrast tint for supporting context and secondary links.",
+    sunken:
+      "Recessed well with an inner shadow for code blocks, commands, and readouts.",
   },
   wall: {
     email: "Email me",
     motion: { replay: "Play", title: "Motion" },
     palette: { title: "Color" },
-    profile: { resume: "Résumé", role: "Head of Engineering at GovDash" },
+    profile: { resume: "Resume", role: "Head of Engineering, GovDash" },
     radius: { title: "Radius" },
     say: {
       action: "Open in mail",
-      label: "Message",
+      label: "Note",
       placeholder: "What are you building?",
-      subject: "Hello from your Storybook",
+      subject: "Hello from gavinkline.com",
       title: "Say hello",
     },
     theme: {
@@ -752,11 +778,11 @@ export const STORYBOOK_COPY = {
     },
     tsPattern: {
       rows: [
-        { label: "Large literal unions, best case", value: 82 },
-        { label: "Large literal unions, floor", value: 69 },
+        { label: "Large literal unions (peak)", value: 82 },
+        { label: "Large literal unions (floor)", value: 69 },
         { label: "Discriminated unions", value: 35 },
       ],
-      title: "Fewer type instantiations",
+      title: "Type instantiations cut",
     },
   },
 } as const;
