@@ -559,6 +559,208 @@ export const PLAYGROUND_COPY = {
   },
 } as const;
 
+export const STORYBOOK_COPY = {
+  chapters: {
+    alerts: {
+      description: "Inline messaging with optional action slot.",
+      title: "Alert",
+    },
+    badges: {
+      description:
+        "Status pills in two sizes. Ghost and link variants inherit interactive affordances.",
+      title: "Badge",
+    },
+    buttons: {
+      description:
+        "Six intents across five sizes. Hover and press states carry the elevation language.",
+      title: "Button",
+    },
+    cards: {
+      description:
+        "Five surfaces and one emphasis layer, each shown doing a real job on this site.",
+      title: "Card",
+    },
+    dither: {
+      description:
+        "The site's surface material: a field of one token color thresholded against a Bayer matrix, the way the commit tower is drawn. Hover a swatch to grow its field.",
+      title: "Dither",
+    },
+    feedback: {
+      description: "Loading surfaces, spinners, and progress bars.",
+      title: "Feedback",
+    },
+    forms: {
+      description:
+        "Field anatomy: labels, placeholders, disabled, and invalid rings.",
+      title: "Input",
+    },
+    headers: {
+      description: "Page and section headers at every scale, plus the eyebrow.",
+      title: "Headers",
+    },
+    identity: {
+      description: "Avatars, keyboard hints, separators, and tooltips.",
+      title: "Identity",
+    },
+    layout: {
+      description:
+        "Page width and column primitives. Every layout on the site composes from these.",
+      title: "Layout",
+    },
+    "micro-type": {
+      description:
+        "Small labels. Sizes and tracking come from theme tokens; Eyebrow is a MonoLabel.",
+      title: "Micro-type",
+    },
+    stats: {
+      description: "Numeric callouts in three containers.",
+      title: "Stat",
+    },
+    tabs: { description: "Pill and underline treatments.", title: "Tabs" },
+    tokens: {
+      description:
+        "Theme primitives every component reads from. Click a swatch to copy its variable.",
+      title: "Color",
+    },
+  },
+  frame: {
+    code: "Code",
+    copied: "Copied",
+    copy: "Copy code",
+    preview: "Preview",
+  },
+  groups: {
+    components: "Components",
+    foundations: "Foundations",
+    patterns: "Patterns",
+  },
+  hero: {
+    description:
+      "Living gallery of site components. Tune the source, watch it land here.",
+    eyebrow: "Component lab",
+    source: "View source",
+    start: "Start the walkthrough",
+    title: "Storybook",
+  },
+  navLabel: "Storybook sections",
+  samples: {
+    alerts: {
+      action: "View logs",
+      errorBody: "Type errors found in 2 files. Check the logs for details.",
+      errorTitle: "Build failed",
+      infoBody: "Deploys queue behind the current build until it finishes.",
+      infoTitle: "Heads up",
+    },
+    badges: { beta: "Beta", failing: "Failing", passing: "Passing" },
+    buttons: {
+      continue: "Continue",
+      default: "Default",
+      deploy: "Deploy",
+      disabled: "Disabled",
+      large: "Large",
+      saving: "Saving",
+      small: "Small",
+      xs: "Extra small",
+    },
+    feedback: {
+      loading: "Loading…",
+      migration: "Migration complete",
+      storage: "Storage used",
+    },
+    forms: {
+      apiKey: "API key",
+      bio: "Bio",
+      bioPlaceholder: "A few words about you…",
+      displayName: "Display name",
+      email: "Email",
+      emailPlaceholder: "you@example.com",
+      workspace: "Workspace",
+    },
+    headers: {
+      compactDescription: "Compact scales down for dense layouts.",
+      compactTitle: "Compact section header",
+      defaultDescription: "The default workhorse for most pages.",
+      defaultTitle: "Default section header",
+      eyebrow: "Section",
+      eyebrowLabel: "Eyebrow label",
+      headingFont: "Heading font",
+      largeAction: "Large action",
+      largeDescription: "Large headers open major page divisions.",
+      largeTitle: "Large section header",
+      monoFont: "Mono body 0123456789",
+      pageDescription: "Full page headers include their own separator.",
+      pageEyebrow: "Page",
+      pageTitle: "Embedded page header",
+      sansFont: "Sans body — the quick brown fox.",
+    },
+    identity: {
+      hover: "Hover me",
+      left: "Left",
+      right: "Right",
+      theme: "Theme",
+      themeTooltip: "Change theme",
+      tooltip: "Tooltips float above",
+    },
+    stats: {
+      posts: { detail: "Across 42 published notes", label: "Posts" },
+      readTime: { detail: "Median across sessions", label: "Read time" },
+      visitors: { detail: "+12% vs last week", label: "Visitors" },
+    },
+    tabs: {
+      line: [
+        {
+          body: "Line tabs trade the track for an underline indicator.",
+          label: "Written",
+        },
+        { body: "Second panel.", label: "Shipped" },
+        { body: "Third panel.", label: "Speaking" },
+      ],
+      pill: [
+        {
+          body: "Pill tabs use the muted track with an elevated active state.",
+          label: "Overview",
+        },
+        { body: "Second panel.", label: "Analytics" },
+        { body: "Third panel.", label: "Settings" },
+      ],
+    },
+  },
+  surfaces: {
+    default: "The baseline surface.",
+    elevated: "Larger radius and a soft shadow, stacked on any surface.",
+    glass: "Translucent with backdrop blur, for sitting on imagery.",
+    interactive: "Hover brightens the border and raises the surface.",
+    muted: "A quiet tint for secondary content.",
+    sunken: "A pressed-in well, darker with an inner highlight.",
+  },
+  wall: {
+    email: "Email me",
+    motion: { replay: "Play", title: "Motion" },
+    palette: { title: "Color" },
+    profile: { resume: "Résumé", role: "Head of Engineering at GovDash" },
+    radius: { title: "Radius" },
+    say: {
+      action: "Open in mail",
+      label: "Message",
+      placeholder: "What are you building?",
+      subject: "Hello from your Storybook",
+      title: "Say hello",
+    },
+    theme: {
+      options: { dark: "Dark", light: "Light", system: "System" },
+      title: "Appearance",
+    },
+    tsPattern: {
+      rows: [
+        { label: "Large literal unions, best case", value: 82 },
+        { label: "Large literal unions, floor", value: 69 },
+        { label: "Discriminated unions", value: 35 },
+      ],
+      title: "Fewer type instantiations",
+    },
+  },
+} as const;
+
 export const WRITING_COPY = {
   description:
     "Field notes on engineering leadership, AI agent architecture, and building software that holds up under load.",
