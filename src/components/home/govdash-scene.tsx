@@ -3,28 +3,41 @@ import { ArrowRight, Check } from "lucide-react";
 import { useScenePick } from "@/components/home/use-scene-pick";
 import { cn } from "@/lib/utils";
 
-/** An invented listing, so the scene can show real fields end to end. */
+const HARNESS_STEPS = [
+  { label: "run.start", state: "kept" },
+  { label: "sandbox.exec", state: "kept" },
+  { label: "tool.call", state: "retried" },
+  { label: "run.commit", state: "done" },
+] as const;
+
+const API_FIELDS = [
+  { label: "Protocol", value: "MCP + REST" },
+  { label: "Auth", value: "OAuth 2.1" },
+  { label: "Billing", value: "Credit ledger" },
+  { label: "Scope", value: "Agent-ready" },
+] as const;
+
+const PERF_ROWS = [
+  { after: "w-[28%]", before: "w-full", label: "CI/CD", readout: "25m → 7m" },
+  {
+    after: "w-[30%]",
+    before: "w-full",
+    label: "P90 API",
+    readout: "400ms → 118ms",
+  },
+  {
+    after: "w-[22%]",
+    before: "w-full",
+    label: "ts-pattern",
+    readout: "−82% types",
+  },
+] as const;
+
 const OPPORTUNITY = {
-  agency: "Department of the Interior",
-  due: "Jan 29",
-  naics: "541512",
-  setAside: "Small business",
-  title: "Water data modernization",
+  agency: "Federal health agency",
+  due: "21 days",
+  title: "Health records modernization",
 } as const;
-
-const RECORD = [
-  { label: "Agency", value: "Interior" },
-  { label: "NAICS", value: OPPORTUNITY.naics },
-  { label: "Set-aside", value: OPPORTUNITY.setAside },
-  { label: "Due", value: OPPORTUNITY.due },
-] as const;
-
-const RANKED = [
-  { fit: "w-full", title: OPPORTUNITY.title },
-  { fit: "w-3/5", title: "Cloud hosting renewal" },
-  { fit: "w-2/5", title: "Records digitization" },
-  { fit: "w-1/5", title: "Fleet maintenance support" },
-] as const;
 
 /** Paper: a light sheet inside the dark stage, in both themes. */
 const SHEET = "bg-foreground text-background shadow-dialog";
@@ -46,50 +59,63 @@ interface StageArtProps {
   isActive: boolean;
 }
 
-/** Text a marker runs over when its stage is lit: the part worth extracting. */
-const Highlighted = ({
-  children,
-  isActive,
-}: StageArtProps & { children: React.ReactNode }) => (
-  <span
-    className={cn(
-      "bg-linear-to-r bg-no-repeat from-info/45 to-info/45 transition-[background-size] duration-slow",
-      isActive ? "bg-size-[100%_100%]" : "bg-size-[0%_100%]"
-    )}
-  >
-    {children}
-  </span>
-);
-
-const SourceSheet = ({ isActive }: StageArtProps) => (
-  <div className={cn("rounded-sm px-4 py-3 lg:p-5 lg:pb-7", SHEET)}>
-    <p className="hidden items-center justify-between border-background/20 border-b pb-2 text-background/65 text-micro lg:flex">
-      Solicitation
-      <span>Posted now</span>
+const HarnessCard = ({ isActive }: StageArtProps) => (
+  <div className={cn("rounded-lg", MACHINE)}>
+    <p className="hidden items-center justify-between border-b px-4 py-3 font-medium text-xs lg:flex">
+      <span className="flex items-center gap-2">
+        <Mark />
+        Temporal run
+      </span>
+      <span className="font-mono text-micro text-muted-foreground">
+        durable
+      </span>
     </p>
-    <p className="text-pretty font-semibold text-sm lg:mt-4 lg:text-lg lg:leading-snug">
-      <Highlighted isActive={isActive}>{OPPORTUNITY.title}</Highlighted>
-    </p>
-    <p className="mt-0.5 text-background/70 text-xs lg:mt-1.5">
-      <Highlighted isActive={isActive}>{OPPORTUNITY.agency}</Highlighted>
-    </p>
-    <p className="mt-4 hidden border-background/20 border-t pt-3 text-background/65 text-micro lg:block">
-      The contractor shall migrate field sensor records to a shared cloud
-      platform and support it for five years.
-    </p>
+    <ol className="grid gap-2 px-4 py-3 text-xs lg:gap-2.5 lg:py-4">
+      {HARNESS_STEPS.map((step, index) => (
+        <li
+          className="flex items-center justify-between gap-3 font-mono text-micro"
+          key={step.label}
+        >
+          <span className="flex items-center gap-2 text-foreground">
+            <span
+              className={cn(
+                "size-1.5 rounded-full transition-colors duration-base delay-(--delay) motion-reduce:delay-0",
+                isActive ? "bg-info" : "bg-muted-foreground/60"
+              )}
+              style={staggered(isActive ? index : 0)}
+            />
+            {step.label}
+          </span>
+          <span
+            className={cn(
+              "transition-colors duration-base delay-(--delay) motion-reduce:delay-0",
+              isActive && step.state === "retried"
+                ? "text-info"
+                : "text-muted-foreground"
+            )}
+            style={staggered(isActive ? index : 0)}
+          >
+            {step.state}
+          </span>
+        </li>
+      ))}
+    </ol>
   </div>
 );
 
-const IngestionRecord = ({ isActive }: StageArtProps) => (
+const PublicApiCard = ({ isActive }: StageArtProps) => (
   <div className={cn("rounded-lg", MACHINE)}>
-    <p className="hidden items-center gap-2 border-b px-4 py-3 font-medium text-xs lg:flex">
-      <Mark />
-      Opportunity record
+    <p className="hidden items-center justify-between border-b px-4 py-3 font-medium text-xs lg:flex">
+      <span className="flex items-center gap-2">
+        <Mark />
+        Public API & MCP
+      </span>
+      <span className="font-mono text-micro text-info">200 OK</span>
     </p>
     <dl className="grid grid-cols-[auto_auto_auto] justify-between gap-x-4 px-4 py-3 text-xs lg:grid-cols-1 lg:justify-normal lg:gap-y-3 lg:py-4">
-      {RECORD.map((field, index) => (
+      {API_FIELDS.map((field, index) => (
         <div
-          className="grid gap-0.5 max-lg:first:hidden lg:grid-cols-[4rem_minmax(0,1fr)] lg:gap-2"
+          className="grid gap-0.5 max-lg:last:hidden lg:grid-cols-[4.25rem_minmax(0,1fr)] lg:gap-2"
           key={field.label}
         >
           <dt className="text-muted-foreground">{field.label}</dt>
@@ -108,33 +134,34 @@ const IngestionRecord = ({ isActive }: StageArtProps) => (
   </div>
 );
 
-const RankedList = ({ isActive }: StageArtProps) => (
+const DeliveryCard = ({ isActive }: StageArtProps) => (
   <ol className={cn("overflow-hidden rounded-lg", MACHINE)}>
-    {RANKED.map((row, index) => (
+    {PERF_ROWS.map((row, index) => (
       <li
         className={cn(
-          "grid grid-cols-[minmax(0,1fr)_2.25rem] items-center gap-x-3 gap-y-2 px-4 py-2 text-xs lg:grid-cols-1 lg:py-3",
-          index === 0
-            ? "bg-fill-2"
-            : "border-t text-muted-foreground max-lg:last:hidden"
+          "grid gap-2 px-4 py-2.5 text-xs lg:py-3",
+          index === 0 ? "bg-fill-2" : "border-t text-muted-foreground"
         )}
-        key={row.title}
+        key={row.label}
       >
-        <span className="flex items-center gap-2">
-          <span className="w-3 tabular-nums">{index + 1}</span>
-          <span className="truncate">{row.title}</span>
+        <span className="flex items-center justify-between gap-2">
+          <span className={cn(index === 0 && "font-medium text-foreground")}>
+            {row.label}
+          </span>
+          <span className="font-mono text-micro tabular-nums">
+            {row.readout}
+          </span>
         </span>
-        <span className="h-1 rounded-full bg-fill-2 lg:ml-5">
+        <span className="h-1.5 rounded-full bg-fill-2">
           <span
             className={cn(
               "block h-full origin-left rounded-full",
-              row.fit,
-              index === 0 ? "bg-info" : "bg-muted-foreground/60",
+              row.after,
+              index === 0 ? "bg-info" : "bg-info/70",
               isActive &&
                 "transition-[scale] duration-slow delay-(--delay) motion-reduce:delay-0 starting:scale-x-0"
             )}
-            // Remounting replays the bars each time ranking is lit.
-            key={isActive ? "scoring" : "scored"}
+            key={isActive ? "measuring" : "measured"}
             style={staggered(index)}
           />
         </span>
@@ -181,38 +208,42 @@ const DeliveredCard = ({ isActive }: StageArtProps) => (
 
 const STAGES = [
   {
-    Art: SourceSheet,
-    detail: "The notice exactly as the agency posted it",
-    name: "Source",
-    note: "A contract is posted",
+    Art: HarnessCard,
+    detail:
+      "Durable Temporal workflows and persistent sandboxes for every agent run",
+    name: "Harness",
+    note: "Durable agent runtime",
     packet: "lg:left-1/4",
   },
   {
-    Art: IngestionRecord,
-    detail: "Agency, NAICS, set-aside and due date, ready to match",
-    name: "Ingestion",
-    note: "Read into a record",
+    Art: PublicApiCard,
+    detail:
+      "Public REST API, OAuth MCP server, and credit ledger for external agents",
+    name: "Public API",
+    note: "OAuth MCP & billing",
     packet: "lg:left-1/2",
   },
   {
-    Art: RankedList,
-    detail: "Scored against other open contracts, best fit first",
-    name: "Ranking",
-    note: "Ordered by relevance",
+    Art: DeliveryCard,
+    detail:
+      "One monorepo with oxlint (70% faster CI), <120ms P90, and upstream OSS",
+    name: "Delivery",
+    note: "CI/CD & hot paths",
     packet: "lg:left-3/4",
   },
   {
     Art: DeliveredCard,
-    detail: "Only the customers it fits hear about it",
-    name: "Delivery",
-    note: "Sent to the customer",
+    detail:
+      "Federal solicitations ingested, ranked (+40% nDCG), and matched in <5m",
+    name: "Discover",
+    note: "Matched in <5 min",
     packet: "lg:left-7/8",
   },
 ] as const;
 
 type StageName = (typeof STAGES)[number]["name"];
 
-/** The contract itself. It passes behind each stage and waits on the far side. */
+/** The signal packet traveling across GovDash's platform layers. */
 const Packet = ({ className }: { className: string }) => (
   <span
     aria-hidden="true"
@@ -227,7 +258,7 @@ const Packet = ({ className }: { className: string }) => (
   </span>
 );
 
-/** One contract opportunity on its way from a government source to a customer. */
+/** GovDash's platform architecture from agent harness to Discover. */
 export const GovDashScene = () => {
   const { active, pickProps } = useScenePick<StageName>();
   const activeIndex = STAGES.findIndex((stage) => stage.name === active);
@@ -289,7 +320,7 @@ export const GovDashScene = () => {
               />
               <button
                 {...pickProps(stage.name)}
-                aria-label={`Follow the contract to ${stage.name}`}
+                aria-label={`Inspect ${stage.name}`}
                 className="absolute inset-0 z-10 cursor-pointer outline-ring -outline-offset-2 focus-visible:outline-2"
                 type="button"
               />
@@ -300,8 +331,10 @@ export const GovDashScene = () => {
       </ol>
       <figcaption className="flex flex-wrap items-center justify-between gap-x-6 gap-y-1 border-t px-5 py-4 text-muted-foreground text-xs lg:px-7">
         <span>
-          <span className="font-medium text-foreground">Under 5 minutes</span>{" "}
-          end to end
+          <span className="font-medium text-foreground">
+            Agent harness to Discover
+          </span>{" "}
+          platform stack
         </span>
         <span
           aria-live="polite"
@@ -310,9 +343,9 @@ export const GovDashScene = () => {
             activeStage && "text-foreground"
           )}
         >
-          {activeStage?.detail ?? "Pick a stage to follow the contract"}
+          {activeStage?.detail ?? "Pick a stage to inspect the platform"}
         </span>
-        <span>Example opportunity</span>
+        <span>Synthetic trace</span>
       </figcaption>
     </figure>
   );

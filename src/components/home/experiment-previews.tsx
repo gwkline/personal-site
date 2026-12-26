@@ -1,7 +1,7 @@
 import { useId } from "react";
 
+import type { ExperimentGraphic } from "@/components/home/experiments";
 import { WALLPAPER_PALETTES } from "@/components/wallpaper/wallpaper-types";
-import type { PlaygroundGraphic } from "@/lib/playground";
 import { cn } from "@/lib/utils";
 
 const STRANDS = Array.from({ length: 40 }, (_, index) => {
@@ -216,9 +216,217 @@ const StorybookPreview = () => (
   </div>
 );
 
-const PREVIEWS: Record<PlaygroundGraphic, () => React.ReactNode> = {
+const HOMELAB_NODES = [
+  { label: "k3s-01", x: 36 },
+  { label: "k3s-02", x: 124 },
+  { label: "k3s-03", x: 212 },
+] as const;
+
+const HOMELAB_BAR_WIDTHS = [38, 28, 44] as const;
+
+const HomelabPreview = () => (
+  <svg
+    aria-hidden="true"
+    className="size-full"
+    preserveAspectRatio="xMidYMid slice"
+    viewBox="0 0 320 200"
+  >
+    <path
+      className="fill-none stroke-foreground/15"
+      d="M72 52V78M160 52V78M248 52V78M72 52H248"
+      strokeWidth="2"
+    />
+    <path
+      className="fill-none stroke-info/60 transition-[stroke-dashoffset] duration-reveal ease-in-out [stroke-dasharray:1] [stroke-dashoffset:1] group-[:is(:hover,:focus-visible)]/item:[stroke-dashoffset:0]"
+      d="M72 52H248"
+      pathLength="1"
+      strokeWidth="2"
+    />
+    <rect
+      className="fill-raised stroke-foreground/20"
+      height="24"
+      rx="6"
+      width="112"
+      x="104"
+      y="20"
+    />
+    <circle
+      className="fill-info transition-transform duration-base group-[:is(:hover,:focus-visible)]/item:scale-125"
+      cx="118"
+      cy="32"
+      r="3.5"
+    />
+    <rect
+      className="fill-foreground/60"
+      height="4"
+      rx="2"
+      width="44"
+      x="128"
+      y="30"
+    />
+    <rect
+      className="fill-info/50"
+      height="4"
+      rx="2"
+      width="22"
+      x="182"
+      y="30"
+    />
+    {HOMELAB_NODES.map((node, index) => (
+      <g key={node.label} transform={`translate(${node.x} 78)`}>
+        <rect
+          className="fill-raised stroke-foreground/20 transition-colors duration-base group-[:is(:hover,:focus-visible)]/item:stroke-info/50"
+          height="92"
+          rx="10"
+          width="72"
+        />
+        <circle
+          className="fill-success transition-opacity duration-base delay-(--delay) motion-reduce:delay-0"
+          cx="14"
+          cy="16"
+          r="3"
+          style={{ "--delay": `${index * 60}ms` } as React.CSSProperties}
+        />
+        <rect
+          className="fill-foreground/45"
+          height="4"
+          rx="2"
+          width="34"
+          x="24"
+          y="14"
+        />
+        {[34, 48, 62].map((y, barIndex) => (
+          <g key={y}>
+            <rect
+              className="fill-fill-2"
+              height="6"
+              rx="3"
+              width="52"
+              x="10"
+              y={y}
+            />
+            <rect
+              className={cn(
+                "origin-left transition-[scale] duration-slow delay-(--delay) [transform-box:fill-box] motion-reduce:delay-0",
+                barIndex === 0 ? "fill-info" : "fill-foreground/35",
+                "scale-x-75 group-[:is(:hover,:focus-visible)]/item:scale-x-100"
+              )}
+              height="6"
+              rx="3"
+              style={
+                {
+                  "--delay": `${(index * 3 + barIndex) * 40}ms`,
+                } as React.CSSProperties
+              }
+              width={HOMELAB_BAR_WIDTHS[barIndex]}
+              x="10"
+              y={y}
+            />
+          </g>
+        ))}
+      </g>
+    ))}
+  </svg>
+);
+
+const NARROWING_BRANCHES = [
+  { active: false, width: 190, y: 84 },
+  { active: false, width: 140, y: 112 },
+  { active: true, width: 88, y: 140 },
+] as const;
+
+const NarrowingPreview = () => (
+  <svg
+    aria-hidden="true"
+    className="size-full"
+    preserveAspectRatio="xMidYMid slice"
+    viewBox="0 0 320 200"
+  >
+    <path
+      className="fill-none stroke-foreground/15"
+      d="M52 54V150M52 94H74M52 122H74M52 150H74"
+      strokeWidth="2"
+    />
+    <rect
+      className="fill-raised stroke-foreground/20"
+      height="26"
+      rx="6"
+      width="244"
+      x="38"
+      y="28"
+    />
+    {[0, 1, 2, 3, 4, 5].map((index) => (
+      <rect
+        className={cn(
+          "transition-opacity duration-base",
+          index === 2
+            ? "fill-info"
+            : "fill-foreground/30 group-[:is(:hover,:focus-visible)]/item:opacity-35"
+        )}
+        height="10"
+        key={index}
+        rx="3"
+        width="32"
+        x={48 + index * 38}
+        y="36"
+      />
+    ))}
+    {NARROWING_BRANCHES.map((branch, index) => (
+      <g key={branch.y}>
+        <rect
+          className={cn(
+            "transition-all duration-slow delay-(--delay) motion-reduce:delay-0",
+            branch.active
+              ? "fill-info/20 stroke-info"
+              : "fill-raised stroke-foreground/15 group-[:is(:hover,:focus-visible)]/item:opacity-45"
+          )}
+          height="20"
+          rx="5"
+          style={{ "--delay": `${index * 50}ms` } as React.CSSProperties}
+          width={branch.width}
+          x="74"
+          y={branch.y}
+        />
+        <rect
+          className={cn(
+            "origin-left transition-[scale] duration-slow delay-(--delay) [transform-box:fill-box] motion-reduce:delay-0",
+            branch.active
+              ? "fill-info group-[:is(:hover,:focus-visible)]/item:scale-x-100"
+              : "fill-foreground/35 group-[:is(:hover,:focus-visible)]/item:scale-x-50"
+          )}
+          height="6"
+          rx="3"
+          style={{ "--delay": `${index * 50}ms` } as React.CSSProperties}
+          width={branch.width - 20}
+          x="84"
+          y={branch.y + 7}
+        />
+      </g>
+    ))}
+    <rect
+      className="fill-primary/20 stroke-primary transition-transform duration-base group-[:is(:hover,:focus-visible)]/item:-translate-x-2"
+      height="20"
+      rx="5"
+      width="56"
+      x="226"
+      y="140"
+    />
+    <rect
+      className="fill-primary transition-transform duration-base group-[:is(:hover,:focus-visible)]/item:-translate-x-2"
+      height="6"
+      rx="3"
+      width="36"
+      x="236"
+      y="147"
+    />
+  </svg>
+);
+
+const PREVIEWS: Record<ExperimentGraphic, () => React.ReactNode> = {
   depths: DepthsPreview,
   endurance: EndurancePreview,
+  homelab: HomelabPreview,
+  narrowing: NarrowingPreview,
   storybook: StorybookPreview,
   wallpaper: WallpaperPreview,
 };
@@ -229,7 +437,7 @@ export const ExperimentPreview = ({
   graphic,
 }: {
   className?: string;
-  graphic: PlaygroundGraphic;
+  graphic: ExperimentGraphic;
 }) => {
   const Preview = PREVIEWS[graphic];
   return (

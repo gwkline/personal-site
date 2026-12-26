@@ -3,17 +3,14 @@ import { useState } from "react";
 
 import { getProjectTone } from "@/components/work/project-tones";
 import { getOutcome, WorkLead, WorkStage } from "@/components/work/work-stage";
+import { WORK_COPY } from "@/content/copy";
 import { getProjectsInIndexOrder } from "@/lib/projects";
 import type { Project } from "@/lib/projects";
 import { cn } from "@/lib/utils";
 
 const routeApi = getRouteApi("/work/");
 
-const groups = [
-  { label: "Professional", type: "work" },
-  { label: "Personal", type: "personal" },
-  { label: "Open Source", type: "oss" },
-] as const satisfies readonly { label: string; type: Project["type"] }[];
+const { groups } = WORK_COPY;
 
 const ProjectRow = ({
   isActive,
@@ -71,7 +68,9 @@ const WorkPage = () => {
 
   return (
     <div className="pb-8">
-      <h1 className="font-heading font-semibold text-4xl sm:text-5xl">Work</h1>
+      <h1 className="font-heading font-semibold text-4xl sm:text-5xl">
+        {WORK_COPY.title}
+      </h1>
       <div className="mt-8 grid gap-x-12 gap-y-10 sm:mt-12 lg:grid-cols-[minmax(0,5fr)_minmax(0,8fr)] xl:gap-x-16">
         {lead ? (
           <div className="lg:hidden">
@@ -124,10 +123,9 @@ export const Route = createFileRoute("/work/")({
   component: WorkPage,
   head: () => ({
     meta: [
-      { title: "Work — Gavin Kline" },
+      { title: WORK_COPY.meta.title },
       {
-        content:
-          "Shipped systems, platforms, and open-source tools built and led by Gavin Kline.",
+        content: WORK_COPY.meta.description,
         name: "description",
       },
     ],

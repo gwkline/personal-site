@@ -11,6 +11,7 @@ import { useState } from "react";
 
 import { pageTitleVariants } from "@/components/page-header";
 import { Button } from "@/components/ui/button";
+import { ABOUT_COPY, SITE_META } from "@/content/copy";
 
 // A ten-diamond pocket. Alternate rows are half a diamond narrower;
 // the center strings sag farther than the ones tied to the sidewalls.
@@ -256,13 +257,20 @@ const StickStudy = () => {
         <span className="self-start font-mono text-micro text-foreground/80 sm:text-xs">
           {wire ? (
             <span className="grid gap-0.5">
-              <span className="text-info">Pocket mesh</span>
-              <span>{vertices.length} vertices</span>
-              <span>{edges} edges</span>
+              <span className="text-info">
+                {ABOUT_COPY.stickStudy.meshLabel}
+              </span>
+              <span>
+                {vertices.length} {ABOUT_COPY.stickStudy.verticesLabel}
+              </span>
+              <span>
+                {edges} {ABOUT_COPY.stickStudy.edgesLabel}
+              </span>
             </span>
           ) : (
             <span className="flex items-center gap-1.5 motion-reduce:hidden">
-              <MoveHorizontal className="size-3.5" /> Drag to tilt
+              <MoveHorizontal className="size-3.5" />{" "}
+              {ABOUT_COPY.stickStudy.dragHint}
             </span>
           )}
         </span>
@@ -273,7 +281,7 @@ const StickStudy = () => {
           onClick={() => setWire(!wire)}
         >
           <Box className="transition-transform duration-slow ease-glide motion-safe:group-aria-pressed/button:rotate-90" />{" "}
-          Wireframe
+          {ABOUT_COPY.stickStudy.wireframeLabel}
         </Button>
       </figcaption>
     </figure>
@@ -303,34 +311,41 @@ const AboutPage = () => (
       id="background"
     >
       <div>
-        <h1 className={pageTitleVariants({ size: "lg" })}>Gavin Kline.</h1>
+        <h1 className={pageTitleVariants({ size: "lg" })}>
+          {ABOUT_COPY.title}
+        </h1>
         <p className="mt-6 max-w-xl text-xl text-pretty leading-relaxed sm:text-2xl">
-          Three years at Syracuse playing Division I lacrosse and studying
-          computer science.
+          {ABOUT_COPY.lead}
         </p>
         <p className="mt-4 max-w-lg text-pretty text-muted-foreground leading-relaxed sm:text-lg">
-          Now I lead engineering at GovDash. I still prefer being on the field,
-          so I write code alongside the team.
+          {ABOUT_COPY.sublead}
         </p>
         <div className="mt-7 flex flex-wrap gap-2">
           <Button
             nativeButton={false}
             render={
-              <a aria-label="Email me" href="mailto:hello@gavinkline.com" />
+              <a
+                aria-label={ABOUT_COPY.actions.email}
+                href={SITE_META.links.email}
+              />
             }
             size="lg"
           >
-            <Mail /> Email me
+            <Mail /> {ABOUT_COPY.actions.email}
           </Button>
           <Button
             nativeButton={false}
             render={
-              <a aria-label="Download resume" download href="/resume.pdf" />
+              <a
+                aria-label={ABOUT_COPY.actions.resume}
+                download
+                href={SITE_META.links.resume}
+              />
             }
             variant="outline"
             size="lg"
           >
-            <Download /> Download resume
+            <Download /> {ABOUT_COPY.actions.resume}
           </Button>
         </div>
       </div>
@@ -338,22 +353,26 @@ const AboutPage = () => (
     </header>
     <div className="mt-12 grid gap-10 border-t pt-8 sm:mt-16 sm:pt-10 md:grid-cols-2 lg:gap-20">
       <section id="working-style" className="scroll-mt-24">
-        <h2 className="text-2xl font-medium sm:text-3xl">How I work</h2>
+        <h2 className="text-2xl font-medium sm:text-3xl">
+          {ABOUT_COPY.sections.workingStyle.heading}
+        </h2>
         <p className="mt-3 text-pretty text-muted-foreground leading-relaxed sm:text-lg">
-          I want to hear the customer’s problem firsthand and read the pull
-          request that fixes it. At GovDash, I shape the roadmap with sales and
-          customer success, then review the code that ships.
+          {ABOUT_COPY.sections.workingStyle.body}
         </p>
-        <EditorialLink to="/work">Selected work</EditorialLink>
+        <EditorialLink to="/work">
+          {ABOUT_COPY.sections.workingStyle.linkLabel}
+        </EditorialLink>
       </section>
       <section id="toolkit" className="scroll-mt-24">
-        <h2 className="text-2xl font-medium sm:text-3xl">What I build with</h2>
+        <h2 className="text-2xl font-medium sm:text-3xl">
+          {ABOUT_COPY.sections.toolkit.heading}
+        </h2>
         <p className="mt-3 text-pretty text-muted-foreground leading-relaxed sm:text-lg">
-          Most days it’s TypeScript, React, and PostgreSQL. Off the clock, I
-          push how far a browser and a little math can go—the pocket in this
-          stick is just a mesh of points tied together in pairs.
+          {ABOUT_COPY.sections.toolkit.body}
         </p>
-        <EditorialLink to="/playground">Playground</EditorialLink>
+        <EditorialLink to="/playground">
+          {ABOUT_COPY.sections.toolkit.linkLabel}
+        </EditorialLink>
       </section>
     </div>
   </div>
@@ -363,10 +382,9 @@ export const Route = createFileRoute("/about")({
   component: AboutPage,
   head: () => ({
     meta: [
-      { title: "About — Gavin Kline" },
+      { title: ABOUT_COPY.meta.title },
       {
-        content:
-          "Syracuse lacrosse and computer science to Head of Engineering at GovDash. How Gavin Kline leads teams and writes code.",
+        content: ABOUT_COPY.meta.description,
         name: "description",
       },
     ],

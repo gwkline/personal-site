@@ -1,3 +1,4 @@
+import type { ProjectCopy } from "../content/copy";
 import { loadMarkdownEntries, requireFrontmatterString } from "./markdown";
 
 export interface Project {
@@ -83,3 +84,28 @@ export const buildProjects = (files: Record<string, string>): Project[] => {
   }
   return orderedProjects;
 };
+
+const formatSectionsMarkdown = (sections: ProjectCopy["sections"]): string =>
+  sections
+    .map(({ body, point, topic }) => {
+      const heading = point ? `${topic}: ${point}` : topic;
+      return `## ${heading}\n\n${body}`;
+    })
+    .join("\n\n");
+
+export const buildProjectsFromCopy = (
+  entries: readonly ProjectCopy[]
+): Project[] =>
+  entries.map((entry) => ({
+    description: formatSectionsMarkdown(entry.sections),
+    highlighted: entry.highlighted === true,
+    links: entry.links,
+    metrics: entry.metrics.map((metric) => ({ ...metric })),
+    period: entry.period,
+    role: entry.role,
+    slug: entry.slug,
+    summary: entry.summary,
+    tech: [...entry.tech],
+    title: entry.title,
+    type: entry.type,
+  }));

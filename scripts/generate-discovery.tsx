@@ -5,24 +5,11 @@ import path from "node:path";
 import { Resvg } from "@resvg/resvg-js";
 import satori from "satori";
 
+import { PROJECTS_COPY, SITE_META } from "../src/content/copy";
 import type { Post } from "../src/lib/posts-core";
 import { buildPosts } from "../src/lib/posts-core";
 import type { Project } from "../src/lib/projects-core";
-import { buildProjects } from "../src/lib/projects-core";
-
-const loadProjectFiles = (): Record<string, string> => {
-  const dir = path.resolve(import.meta.dir, "../src/content/projects");
-  const files: Record<string, string> = {};
-  for (const file of readdirSync(dir)) {
-    if (file.endsWith(".md")) {
-      files[`src/content/projects/${file}`] = readFileSync(
-        path.resolve(dir, file),
-        "utf-8"
-      );
-    }
-  }
-  return files;
-};
+import { buildProjectsFromCopy } from "../src/lib/projects-core";
 
 const loadPostFiles = (): Record<string, string> => {
   const dir = path.resolve(import.meta.dir, "../src/content/posts");
@@ -39,7 +26,7 @@ const loadPostFiles = (): Record<string, string> => {
 };
 
 const posts: Post[] = buildPosts(loadPostFiles());
-const projects: Project[] = buildProjects(loadProjectFiles());
+const projects: Project[] = buildProjectsFromCopy(PROJECTS_COPY);
 
 const OgCard = ({
   date,
@@ -124,10 +111,7 @@ const OgCard = ({
   </div>
 );
 
-const ORIGIN = (process.env.SITE_URL ?? "https://gavinkline.com").replace(
-  /\/$/u,
-  ""
-);
+const ORIGIN = (process.env.SITE_URL ?? SITE_META.origin).replace(/\/$/u, "");
 
 const escapeXml = (value: string): string =>
   value
@@ -177,9 +161,9 @@ await Promise.all(
 const rss = `<?xml version="1.0" encoding="UTF-8"?>
 <rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
   <channel>
-    <title>Gavin Kline — Writing</title>
+    <title>${escapeXml(SITE_META.rss.title)}</title>
     <link>${ORIGIN}/posts</link>
-    <description>Field notes on engineering leadership, AI systems, and building software.</description>
+    <description>${escapeXml(SITE_META.rss.description)}</description>
     <atom:link href="${ORIGIN}/rss.xml" rel="self" type="application/rss+xml"/>
     <language>en-us</language>
 ${posts
@@ -236,9 +220,9 @@ ${[
 `;
 writeFileSync(path.resolve(publicDir, "sitemap.xml"), sitemap);
 
-const llms = `# Gavin Kline
+const llms = `# ${SITE_META.author}
 
-> Personal site of Gavin Kline, Head of Engineering at GovDash. Hosts shipped systems and case studies, field notes on engineering and AI, a 75 Hard marathon log, and interactive WebGL and game experiments.
+> ${SITE_META.llms.intro}
 
 ## Blog
 
@@ -261,12 +245,12 @@ ${projects
 
 ## Pages
 
-- [About](${ORIGIN}/about): background, how I work, and what I build with.
-- [Playground](${ORIGIN}/playground): WebGL shaders, an endless roguelike, and live experiments.
-- [75 Hard](${ORIGIN}/75-hard): 75-day training log along the NYC Marathon course.
-- [Depths](${ORIGIN}/depths): endless pixel-art roguelike with relic builds and a leaderboard.
-- [Wallpaper Lab](${ORIGIN}/wallpaper-lab): real-time WebGL wallpaper studio.
-- [RSS](${ORIGIN}/rss.xml): full-text feed of new field notes.
+- [About](${ORIGIN}/about): ${SITE_META.llms.aboutLine}
+- [Playground](${ORIGIN}/playground): ${SITE_META.llms.playgroundLine}
+- [75 Hard](${ORIGIN}/75-hard): ${SITE_META.llms.hard75Line}
+- [Depths](${ORIGIN}/depths): ${SITE_META.llms.depthsLine}
+- [Wallpaper Lab](${ORIGIN}/wallpaper-lab): ${SITE_META.llms.wallpaperLine}
+- [RSS](${ORIGIN}/rss.xml): ${SITE_META.llms.rssLine}
 `;
 writeFileSync(path.resolve(publicDir, "llms.txt"), llms);
 

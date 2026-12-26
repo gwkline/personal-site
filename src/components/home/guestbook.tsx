@@ -3,6 +3,7 @@ import { useQuery } from "convex/react";
 
 import { AuthDialog } from "@/components/auth-dialog";
 import { Comments } from "@/components/comments";
+import { HOME_COPY } from "@/content/copy";
 import { authClient } from "@/lib/auth-client";
 
 import { api } from "../../../convex/_generated/api";
@@ -14,7 +15,7 @@ export const Guestbook = () => {
   const comments = useQuery(api.comments.list, {});
   const hasThread = Boolean(comments?.length) || Boolean(session?.user);
   if (hydrated && hasThread) {
-    return <Comments compact title="Guestbook" />;
+    return <Comments compact title={HOME_COPY.closing.guestbookHeading} />;
   }
   return (
     <div
@@ -22,9 +23,9 @@ export const Guestbook = () => {
       data-testid="comments-thread"
     >
       <p className="text-muted-foreground text-sm">
-        Leave a note—sign in to add your name to the book.
+        {HOME_COPY.closing.guestbookPrompt}
       </p>
-      <AuthDialog triggerLabel="Sign in" />
+      <AuthDialog triggerLabel={HOME_COPY.closing.guestbookSignIn} />
     </div>
   );
 };

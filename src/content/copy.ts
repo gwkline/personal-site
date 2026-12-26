@@ -1,0 +1,643 @@
+/**
+ * Single source of truth for all user-facing copy across gavinkline.com.
+ *
+ * Edit copy here — routes, components, metadata, and agent-discovery files
+ * all read from this module.
+ */
+
+export const SITE_META = {
+  author: "Gavin Kline",
+  copyrightStartYear: 2001,
+  defaultDescription:
+    "Head of Engineering at GovDash. Leading product, platform, and infrastructure teams while still shipping agent systems, distributed backends, and web software.",
+  email: "hello@gavinkline.com",
+  githubUsername: "gwkline",
+  links: {
+    email: "mailto:hello@gavinkline.com",
+    github: "https://github.com/gwkline",
+    linkedin: "https://linkedin.com/in/gavinkline",
+    resume: "/resume.pdf",
+    x: "https://x.com/washedkline",
+  },
+  llms: {
+    aboutLine:
+      "background, engineering leadership philosophy, and technical toolkit.",
+    depthsLine:
+      "endless pixel-art roguelike with procedural floors, relic builds, and a public arcade leaderboard.",
+    hard75Line: "75-day discipline and NYC Marathon training log.",
+    intro:
+      "Personal site of Gavin Kline, Head of Engineering at GovDash. Shipped systems, leadership and architecture case studies, field notes, a 75 Hard marathon log, and interactive engineering experiments.",
+    playgroundLine:
+      "WebGL shaders, a self-deploying k3s homelab, upstream TypeScript work, and an endless roguelike.",
+    rssLine: "full-text feed of new field notes.",
+    wallpaperLine: "real-time WebGL shader and wallpaper studio.",
+  },
+  origin: "https://gavinkline.com",
+  rss: {
+    description:
+      "Field notes on engineering leadership, AI agent architecture, and high-leverage software.",
+    title: "Gavin Kline — Writing",
+  },
+  siteTitle: "Gavin Kline",
+} as const;
+
+export const NAV_COPY = {
+  aboutSubitems: [
+    {
+      description: "Syracuse D1 lacrosse, 3-year CS, GovDash.",
+      hash: "background" as const,
+      title: "Background",
+    },
+    {
+      description: "Org strategy, customer calls, production code.",
+      hash: "working-style" as const,
+      title: "How I work",
+    },
+    {
+      description: "TypeScript, Go, Postgres, WebGL.",
+      hash: "toolkit" as const,
+      title: "What I build with",
+    },
+  ],
+  contactLabel: "Contact",
+  items: {
+    about: { allLabel: "View about", title: "About" },
+    playground: { allLabel: "View all experiments", title: "Playground" },
+    posts: { allLabel: "View all posts", title: "Posts" },
+    work: { allLabel: "View all work", title: "Work" },
+  },
+  menuTitle: "Menu",
+  openMenuLabel: "Open menu",
+  themeLabels: {
+    dark: "Dark mode",
+    light: "Light mode",
+    toggle: "Toggle theme",
+  },
+} as const;
+
+export const HOME_COPY = {
+  closing: {
+    guestbookHeading: "Guestbook",
+    guestbookPrompt: "Leave a note—sign in to add your name to the book.",
+    guestbookSignIn: "Sign in",
+    writingHeading: "Writing",
+  },
+  experiments: {
+    action: "Playground",
+    title: "Experiments",
+  },
+  hero: {
+    description:
+      "Head of Engineering at GovDash—leading product, platform, and infrastructure while still writing the hardest code in the repo.",
+    primaryAction: "Selected work",
+    secondaryAction: "About",
+    title: "Gavin Kline",
+  },
+  meta: {
+    description:
+      "Head of Engineering at GovDash. Scaling engineering orgs and shipping agent platforms, high-throughput backends, and interactive software.",
+    ogDescription:
+      "Head of Engineering at GovDash. Selected systems, leadership case studies, and interactive engineering experiments.",
+    ogTitle: "Gavin Kline",
+    title: "Gavin Kline",
+  },
+  work: {
+    action: "All work",
+    chapters: {
+      "gorjian-platform": {
+        outcome:
+          "Built the engineering org and automated outreach stack: 85% less compute, 30%+ reply rates.",
+      },
+      "govdash-capture-cloud": {
+        outcome:
+          "Leading engineering through an agentic pivot—and building the core systems underneath.",
+      },
+      "whop-backend": {
+        outcome:
+          "Scaled Rails and Postgres past 1M monthly users, cutting core query latency 70%.",
+      },
+    } as Record<string, { outcome: string }>,
+    title: "Selected work",
+  },
+} as const;
+
+export const ABOUT_COPY = {
+  actions: {
+    email: "Email me",
+    resume: "Download resume",
+  },
+  lead: "Three years at Syracuse earning a CS degree while playing Division I lacrosse for one of the winningest programs in NCAA history.",
+  meta: {
+    description:
+      "From Syracuse Division I lacrosse and a three-year CS degree to Head of Engineering at GovDash. How Gavin Kline builds teams and ships hard systems.",
+    title: "About — Gavin Kline",
+  },
+  sections: {
+    toolkit: {
+      body: "In production it’s TypeScript, Go, React, Temporal, and PostgreSQL—plus Ruby on Rails and Python where the problem calls for them. Off the clock I push browsers, compilers, and home infrastructure until something breaks: the pocket in this stick is a procedural mesh of points stitched together with math.",
+      heading: "What I build with",
+      linkLabel: "Playground",
+    },
+    workingStyle: {
+      body: "I run engineering from the front. I sit on customer calls with sales and CS to sharpen the roadmap, grow tech leads and raise the hiring bar across the org, and still review the gnarliest pull requests and write the foundational primitives myself. Strategy only counts when it ships.",
+      heading: "How I work",
+      linkLabel: "Selected work",
+    },
+  },
+  stickStudy: {
+    dragHint: "Drag to tilt",
+    edgesLabel: "edges",
+    meshLabel: "Pocket mesh",
+    verticesLabel: "vertices",
+    wireframeLabel: "Wireframe",
+  },
+  sublead:
+    "Today I’m Head of Engineering at GovDash, leading Product, Platform, and Infrastructure through an agentic shift. I believe the best engineering leaders stay dangerous in the codebase—setting org direction, growing tech leads, and shipping production systems alongside the team.",
+  title: "Gavin Kline.",
+} as const;
+
+export const WORK_COPY = {
+  detail: {
+    backLabel: "Work",
+    builtWith: "Built with",
+    liveAriaLabel: "View live project",
+    liveLabel: "View live",
+    nextProject: "Next project",
+    sourceAriaLabel: "View source on GitHub",
+    sourceLabel: "Source",
+  },
+  groups: [
+    { label: "Professional", type: "work" as const },
+    { label: "Personal", type: "personal" as const },
+    { label: "Open source", type: "oss" as const },
+  ],
+  meta: {
+    description:
+      "Engineering leadership, AI agent platforms, high-throughput backends, and open-source tools built and led by Gavin Kline.",
+    title: "Work — Gavin Kline",
+  },
+  title: "Work",
+} as const;
+
+export interface ProjectCopy {
+  highlighted?: boolean;
+  links?: {
+    github?: string;
+    live?: string;
+  };
+  metrics: readonly { label: string; value: string }[];
+  /** Headline outcome shown on the Work index and at the top of the case study. */
+  outcome: string;
+  period: string;
+  role: string;
+  sections: readonly {
+    body: string;
+    /** Rendered as `## {topic}: {point}` when `point` is present, else `## {topic}`. */
+    point?: string;
+    topic: string;
+  }[];
+  slug: string;
+  summary: string;
+  tech: readonly string[];
+  title: string;
+  type: "oss" | "personal" | "work";
+}
+
+export const PROJECTS_COPY: readonly ProjectCopy[] = [
+  {
+    highlighted: true,
+    metrics: [
+      { label: "CI/CD pipeline time (~25m to ~7m)", value: "70% faster" },
+      { label: "P90 API latency (down from >400ms)", value: "< 120ms" },
+      { label: "government data ingestion latency", value: "< 5 min" },
+    ],
+    outcome:
+      "Leading engineering through an agentic pivot—and building the systems underneath",
+    period: "May 2024 – Present",
+    role: "Head of Engineering @ GovDash",
+    sections: [
+      {
+        body: "As Head of Engineering, I lead Product, Platform, and Infrastructure through GovDash’s shift into an agent-native platform. That means setting technical direction, scaling org-wide shipping velocity, and keeping a clear pulse on team health as the company grows.\n\nI built out our competency framework, raised the hiring bar, and coached senior engineers into tech leads who own major product surfaces end to end. On the business side, I partner directly with Sales, Customer Success, and flagship customers so roadmap bets and major launches land with real commercial impact.",
+        point: "scaling the org and the bar through an agentic pivot",
+        topic: "Leadership",
+      },
+      {
+        body: "GovDash’s product is now built around agents, and I architected the harness underneath them: the runtime that orchestrates models and tools, the durable Temporal workflows carrying multi-step runs from start to finish, and the persistent sandboxes agents execute inside.\n\nAgent runs are long-lived and any downstream call can fail. Temporal records every step in an immutable event history, so a fault retries cleanly on its own and completed work is never repeated.",
+        point: "durable execution for every agent run",
+        topic: "Harness",
+      },
+      {
+        body: "I designed and shipped GovDash’s public API and a public MCP server with OAuth on top of it, opening the platform so customers’ own agents and internal workflows can operate GovDash programmatically. Alongside it, I built the credit-based billing ledger backing usage-based pricing.",
+        point: "the platform without the UI",
+        topic: "Public API",
+      },
+      {
+        body: "I unified our codebase into a single monorepo and migrated linting from ESLint and Biome to oxlint, cutting end-to-end CI/CD time by 70%—from roughly 25 minutes down to 7—while expanding unit, integration, and LLM prompt test coverage across critical flows.\n\nThe delivery loop also watches itself: automated workflows catch flaky tests and production alerts and triage them before an engineer has to drop context.",
+        point: "one monorepo, 70% faster CI/CD",
+        topic: "Delivery",
+      },
+      {
+        body: "I led a full-stack overhaul across frontend and backend hot paths that dropped P90 response times from over 400ms to under 120ms—making the proposal editor open faster, rebuilding the core data table, and propagating request cancellation all the way down the stack so abandoned work stops immediately.\n\nWhen the bottleneck lived upstream, I fixed it there. My type-checking speedup for ts-pattern shipped in v5.9.1, and I have an open pull request against the TypeScript compiler itself.",
+        point: "measure it, then delete the bottleneck",
+        topic: "Performance",
+      },
+      {
+        body: "Before stepping into the broader platform and org remit, I owned product and technical strategy for Discover—GovDash’s government opportunity intelligence product—and engineered an ingestion pipeline with sub-5-minute latency from federal data sources straight to the customers each solicitation fits.",
+        point: "federal source to customer in under 5 minutes",
+        topic: "Discover",
+      },
+      {
+        body: "I built the evaluation harness, relevance metrics, and ranking models together so search and recommendations gave customers a measurable edge, lifting recommendation nDCG by roughly 40%.",
+        point: "putting the right opportunities first",
+        topic: "Ranking",
+      },
+      {
+        body: "I started at GovDash as Lead Software Engineer and product owner for Capture Cloud, taking an underused feature set and turning it into the company’s largest product line and #1 driver of customer engagement and revenue.",
+        point: "from side feature to #1 revenue driver",
+        topic: "Capture",
+      },
+    ],
+    slug: "govdash-capture-cloud",
+    summary:
+      "Head of Engineering leading Product, Platform, and Infrastructure through GovDash’s agentic pivot—growing tech leads and org velocity while still writing core systems across the agent harness, Temporal, Public API & MCP, CI/CD, and performance.",
+    tech: ["TypeScript", "Effect", "Temporal", "PostgreSQL", "React"],
+    title: "GovDash Engineering",
+    type: "work",
+  },
+  {
+    highlighted: true,
+    metrics: [
+      { label: "lower latency on 10 core transactions", value: "70%" },
+      { label: "monthly active users supported", value: "1M+" },
+      { label: "average public REST API response", value: "< 30ms" },
+      { label: "average internal GraphQL req/min", value: "7k" },
+      { label: "paying customers with managed access", value: "300k+" },
+    ],
+    outcome:
+      "Ten core transactions cut 70% in latency, unlocking a 7.5s sitewide timeout",
+    period: "2022 – 2023",
+    role: "Backend Software Engineer @ Whop",
+    sections: [
+      {
+        body: "I took ownership of critical PostgreSQL maintenance and query tuning across Whop’s hottest paths. Cutting average response times by 70% across 10 core transactions gave the team the headroom to drop the sitewide timeout ceiling from 30 seconds down to 7.5.",
+        point: "slashing the timeout ceiling from 30s to 7.5s",
+        topic: "Database",
+      },
+      {
+        body: "I built and scaled the Ruby on Rails services, Sidekiq workers, and internal GraphQL APIs powering both Whop’s consumer marketplace and merchant dashboard—averaging 7k requests per minute as the platform grew past 1M monthly active users.\n\nI also built and maintained the Discord, Telegram, and TradingView integrations, moving millions of dollars in marketplace transactions and managing access for over 300k paying customers.",
+        point: "one engine powering 1M+ monthly users",
+        topic: "Backend",
+      },
+      {
+        body: "I owned the design, implementation, and latency budget of Whop’s public REST API, holding average response times under 30ms at 1k requests per minute with peaks up to 5k.",
+        point: "sub-30ms under 5k req/min peaks",
+        topic: "Public API",
+      },
+    ],
+    slug: "whop-backend",
+    summary:
+      "Scaled Ruby on Rails, PostgreSQL, and GraphQL infrastructure past 1M+ MAU at 7k req/min—cutting core query latency 70%, owning the sub-30ms public REST API, and running access integrations for 300k+ paying customers.",
+    tech: ["Ruby on Rails", "PostgreSQL", "GraphQL", "Redis", "Sidekiq"],
+    title: "Whop Marketplace",
+    type: "work",
+  },
+  {
+    highlighted: true,
+    metrics: [
+      { label: "less compute for automated outreach", value: "~85%" },
+      { label: "average broker response rate", value: "30%+" },
+      { label: "fewer email bounce-backs", value: "20%" },
+    ],
+    outcome:
+      "Built the engineering org and automated outreach stack: 85% less compute, 30%+ replies",
+    period: "2023 – 2024",
+    role: "VP of Software Engineering @ Gorjian Acquisitions",
+    sections: [
+      {
+        body: "I replaced a fragile, high-volume manual outreach workflow with automated sending infrastructure built for observability and reliability. Compute utilization dropped roughly 85% while holding an average broker response rate above 30%.",
+        point: "higher throughput on 85% less compute",
+        topic: "Outreach",
+      },
+      {
+        body: "I led a team of engineers building a distributed data collection and enrichment pipeline. Associates went from waiting days for stale spreadsheets to pulling clean, current leads in minutes—cutting email bounce-backs by 20%.",
+        point: "fresh, enriched leads in minutes instead of days",
+        topic: "Data",
+      },
+      {
+        body: "I engineered custom AI services backed by fine-tuned machine learning models to draft broker responses and follow-ups, keeping outreach fast and timely without sounding canned.",
+        point: "fine-tuned models for broker follow-ups",
+        topic: "Replies",
+      },
+      {
+        body: "I initiated and led the entire Gorjian Software Platform end to end: Go backend services behind a unified GraphQL API, paired with a TypeScript and React internal dashboard used daily by the acquisitions team.",
+        point: "Go, GraphQL, and React built from zero",
+        topic: "Platform",
+      },
+    ],
+    slug: "gorjian-platform",
+    summary:
+      "Led engineering end to end at Gorjian Acquisitions—building a Go, GraphQL, and React internal platform unifying automated outreach (~85% less compute, 30%+ replies), distributed lead enrichment, and fine-tuned AI follow-ups.",
+    tech: ["Go", "TypeScript", "GraphQL", "PostgreSQL", "React"],
+    title: "Gorjian Software Platform",
+    type: "work",
+  },
+  {
+    highlighted: false,
+    metrics: [],
+    outcome:
+      "Drone footage mapped onto a 2D plane for defense mission reconnaissance",
+    period: "2021 – 2022",
+    role: "Software Engineering Intern @ CACI Inc",
+    sections: [
+      {
+        body: "I developed mission reconnaissance software in Python with OpenCV and NumPy to programmatically project ingested aerial drone footage onto a calibrated 2D plane.",
+        point: "aerial drone video projected onto a 2D plane",
+        topic: "Mapping",
+      },
+      {
+        body: "I built flight-telemetry tooling that surfaced live drone statistics and used linear regression to forecast remaining flight time and range.",
+        point: "predicting remaining flight time and distance",
+        topic: "Telemetry",
+      },
+      {
+        body: "Holding a DoD Secret security clearance, I collaborated directly with Microsoft engineers to run load and performance testing on the program’s hardware and software.",
+        point: "load and performance validation with Microsoft",
+        topic: "Testing",
+      },
+    ],
+    slug: "pm-ivas",
+    summary:
+      "Computer vision and flight-telemetry software for defense mission reconnaissance—projecting drone footage onto 2D planes with OpenCV and NumPy, forecasting range with linear regression, and load testing alongside Microsoft.",
+    tech: ["Python", "OpenCV", "NumPy"],
+    title: "PM IVAS Mission Software",
+    type: "work",
+  },
+  {
+    highlighted: true,
+    links: {
+      live: "https://plantry.io",
+    },
+    metrics: [],
+    outcome: "A week of meals diffed against your pantry into one grocery list",
+    period: "2025 – Present",
+    role: "Creator & Developer",
+    sections: [
+      {
+        body: "Plantry eliminates the nightly dinner scramble and cuts food waste at the source. Plan the week’s meals, track what is already in your pantry, and let the app diff the two into a single clean grocery list.",
+        point: "diff the week’s menu against what you own",
+        topic: "Planning",
+      },
+      {
+        body: "An ingestion pipeline pulls structured recipes from web URLs and uploaded documents alike, so a blog link and a scanned family PDF live side by side in the same weekly plan.",
+        point: "paste a link or drop a PDF",
+        topic: "Recipes",
+      },
+      {
+        body: "Actively shipping, with one goal: compress an hour of Sunday meal planning and grocery list building down to two minutes.",
+        point: "in active development",
+        topic: "Status",
+      },
+    ],
+    slug: "plantry",
+    summary:
+      "Meal planning, pantry inventory, and automated grocery lists generated from the diff between what you plan to cook and what is already in the kitchen.",
+    tech: ["TypeScript", "React", "Node.js", "PostgreSQL"],
+    title: "Plantry",
+    type: "personal",
+  },
+  {
+    highlighted: false,
+    links: {
+      github: "https://github.com/gwkline/full-stack-skeleton",
+    },
+    metrics: [],
+    outcome: "A typed, dockerized starting point from Next.js to Go",
+    period: "2023 – 2024",
+    role: "Creator & Developer",
+    sections: [
+      {
+        body: "I built this template so a new web app can start shipping real features on day one instead of burning a week wiring auth, containers, and schemas. Opinionated defaults out of the box without boxing you in.",
+        point: "skip day-one infrastructure plumbing",
+        topic: "What",
+      },
+      {
+        body: "A Next.js and TypeScript frontend speaks to a Go backend over GraphQL, backed by PostgreSQL for storage and Redis for caching—all containerized in Docker so local dev and production share the same footprint.",
+        point: "end-to-end typed from browser to database",
+        topic: "Stack",
+      },
+    ],
+    slug: "full-stack-skeleton",
+    summary:
+      "A dockerized full-stack starter pairing a Go and GraphQL backend with a Next.js frontend, PostgreSQL, and Redis.",
+    tech: [
+      "Go",
+      "TypeScript",
+      "Next.js",
+      "GraphQL",
+      "PostgreSQL",
+      "Redis",
+      "Docker",
+    ],
+    title: "Full-Stack Skeleton",
+    type: "oss",
+  },
+  {
+    highlighted: false,
+    links: {
+      github: "https://github.com/gwkline/artestian",
+    },
+    metrics: [],
+    outcome: "Test suites generated from your own examples and types",
+    period: "2025",
+    role: "Creator & Developer",
+    sections: [
+      {
+        body: "The worst part of writing a test is the first thirty lines of setup. Artestian scaffolds the fixtures and boilerplate so engineers spend their judgment on assertions instead of wiring.",
+        point: "automate the scaffolding, keep the judgment",
+        topic: "Why",
+      },
+      {
+        body: "A per-project JSON config points Artestian at reference tests and local context—types, utilities, constants. It sends that tight slice to OpenAI or Anthropic and emits idiomatic test files for TypeScript and Go suites.",
+        point: "grounded in your own tests and types",
+        topic: "How",
+      },
+    ],
+    slug: "artestian",
+    summary:
+      "A Go CLI that generates idiomatic TypeScript and Go test scaffolding from your own reference tests and types.",
+    tech: ["Go"],
+    title: "Artestian",
+    type: "oss",
+  },
+  {
+    highlighted: false,
+    metrics: [],
+    outcome: "The site you are reading",
+    period: "2025 – Present",
+    role: "Creator & Developer",
+    sections: [
+      {
+        body: "Built for speed, restraint, and interactive craft—letting procedural WebGL shaders, interactive system diagrams, live GitHub activity, and bespoke micro-art speak louder than static hero banners.",
+        point: "restrained chrome, live craft",
+        topic: "Focus",
+      },
+      {
+        body: "TanStack Start and TanStack Router drive type-safe SSR and routing, Tailwind CSS and Base UI handle the interface, and Convex powers live presence, guestbook comments, and arcade leaderboards.",
+        point: "typed routes, live state, agent-ready endpoints",
+        topic: "Build",
+      },
+    ],
+    slug: "personal-site",
+    summary:
+      "My home on the web—interactive case studies, WebGL shaders, a 75 Hard marathon log, an endless roguelike, and agent-ready discovery endpoints.",
+    tech: ["TypeScript", "TanStack Start", "React", "Tailwind CSS"],
+    title: "Personal Site",
+    type: "personal",
+  },
+];
+
+export const PLAYGROUND_COPY = {
+  externalItems: {
+    homelab: {
+      description:
+        "A self-deploying k3s cluster running on reclaimed servers, declared in one GitOps repo. Green builds on main ship themselves as signed images, secrets sync from 1Password, and a read-only console monitors the cluster.",
+      eyebrow: "Open source · Kubernetes",
+      href: "https://github.com/gwkline/homelab",
+      navDescription: "Self-deploying k3s cluster on reclaimed servers.",
+      title: "Homelab",
+    },
+    tsPattern: {
+      description:
+        "Upstream type-checking performance work shipped in ts-pattern 5.9.1—cutting type instantiations by 69–82% on large literal unions and 35% on discriminated unions.",
+      eyebrow: "Open source · TypeScript",
+      href: "https://github.com/gvergnaud/ts-pattern/releases/tag/v5.9.1",
+      navDescription: "69–82% fewer type instantiations, shipped in 5.9.1.",
+      title: "ts-pattern",
+    },
+  },
+  meta: {
+    description:
+      "Real-time WebGL shaders, a self-deploying k3s homelab, upstream TypeScript compiler & ts-pattern work, and an endless procedural roguelike.",
+    ogDescription:
+      "Real-time WebGL shaders, a self-deploying k3s homelab, upstream TypeScript work, and an endless procedural roguelike.",
+    ogTitle: "Playground — Gavin Kline",
+    title: "Playground — Gavin Kline",
+  },
+  onSiteItems: {
+    depths: {
+      description:
+        "Pick a door, stack relics, and push an endless procedural pixel-art dungeon as deep as your build holds.",
+      eyebrow: "Playable · Endless",
+      navDescription: "Endless pixel-art roguelike.",
+      title: "Depths",
+    },
+    endurance: {
+      description:
+        "75 days of daily discipline and NYC Marathon training, plotted mile by mile across all five boroughs.",
+      eyebrow: "July–September 2026",
+      navDescription: "75 days on the NYC Marathon course.",
+      title: "75 Hard",
+    },
+    storybook: {
+      description:
+        "Every component, design token, and interaction state powering this site, live in one gallery.",
+      eyebrow: "Reference · Living docs",
+      navDescription: "Components and tokens for this site.",
+      title: "Storybook",
+    },
+    wallpaper: {
+      description:
+        "Sculpt flowing light, ASCII waves, contours, and virtual glass in real-time WebGL and export the result.",
+      eyebrow: "Interactive · WebGL",
+      navDescription: "Real-time WebGL shader & light studio.",
+      title: "Wallpaper Lab",
+    },
+  },
+  title: "Playground",
+  wallpaperFeature: {
+    launchLabel: "Launch lab",
+  },
+} as const;
+
+export const WRITING_COPY = {
+  description:
+    "Field notes on engineering leadership, AI agent architecture, and building software that holds up under load.",
+  eyebrow: "Field notes",
+  meta: {
+    description:
+      "Field notes from Gavin Kline on engineering leadership, AI agent systems, and building high-leverage software.",
+    ogDescription:
+      "Field notes from Gavin Kline on engineering leadership, AI agent systems, and building high-leverage software.",
+    ogTitle: "Writing — Gavin Kline",
+    title: "Writing — Gavin Kline",
+  },
+  rssLabel: "RSS",
+  title: "Writing",
+} as const;
+
+export const ROUTE_META = {
+  depths: {
+    description:
+      "An endless pixel-art roguelike with procedural floors, relic builds, and a public arcade leaderboard.",
+    ogDescription:
+      "Pick a door, stack relics, and chase the public high score in an endless procedural dungeon.",
+    ogTitle: "Depths — Gavin Kline",
+    title: "Depths — Gavin Kline",
+  },
+  hard75: {
+    description:
+      "75 days of daily discipline, marathon miles, and wedding prep—plotted along the NYC Marathon course.",
+    ogDescription:
+      "75 days from July to September 2026: training for the NYC Marathon and getting ready for my wedding.",
+    ogTitle: "75 Hard — Gavin Kline",
+    title: "75 Hard — Gavin Kline",
+  },
+  storybook: {
+    description:
+      "Live component gallery and design tokens powering gavinkline.com.",
+    title: "Storybook — Gavin Kline",
+  },
+  wallpaperLab: {
+    description:
+      "Real-time WebGL wallpaper studio: flowing light, ASCII waves, virtual glass, contours, and interference.",
+    ogDescription:
+      "Compose and export animated WebGL wallpapers from light, glass, and interference.",
+    ogTitle: "Wallpaper Lab — Gavin Kline",
+    title: "Wallpaper Lab — Gavin Kline",
+  },
+} as const;
+
+export const AGENT_MARKDOWN_COPY: Record<string, string> = {
+  "/": `# ${SITE_META.author}
+
+${HOME_COPY.meta.description}
+
+## Where to go next
+
+- /work: leadership and systems engineering case studies
+- /posts: field notes on engineering leadership and AI systems, newest first
+- /about: background, working style, and toolkit
+- /playground: WebGL shaders, k3s homelab, upstream TypeScript work, and an endless roguelike
+- /llms.txt: machine-readable index of everything above
+`,
+  "/75-hard": `# 75 Hard
+
+${ROUTE_META.hard75.description}
+`,
+  "/about": `# About ${SITE_META.author}
+
+${ABOUT_COPY.lead} ${ABOUT_COPY.sublead}
+
+See /work for shipped systems and /posts for field notes.
+`,
+  "/playground": `# ${PLAYGROUND_COPY.title}
+
+${PLAYGROUND_COPY.meta.description}
+`,
+  "/work": `# ${WORK_COPY.title}
+
+${WORK_COPY.meta.description}
+
+See /llms.txt for the full project index.
+`,
+};
